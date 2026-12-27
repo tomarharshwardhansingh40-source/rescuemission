@@ -192,6 +192,19 @@ export default function RegionMapInner({
   );
   const [links, setLinks] = useState<RegionLink[]>(INITIAL_REGION_LINKS);
   const [zoom, setZoom] = useState(isMini ? 11.8 : 11.8);
+  const [osrmRoutes, setOsrmRoutes] = useState<
+    Array<{
+      id: string;
+      label: string;
+      distanceKm: number;
+      durationMin: number;
+      coordinates: [number, number][];
+      statusLabel: string;
+    }>
+  >([]);
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [osrmLoading, setOsrmLoading] = useState(false);
+  const [osrmMessage, setOsrmMessage] = useState<string | null>(null);
 
   const activeId = isMini
     ? focusZoneId ?? null
@@ -229,6 +242,44 @@ export default function RegionMapInner({
     if (!activeZone || resources.length === 0) return null;
     return findNearestUnitAndPath(activeZone, zones, resources, links);
   }, [activeZone, zones, resources, links]);
+
+  // Clear stale OSRM routes whenever the active region changes
+  useEffect(() => {
+    setOsrmRoutes([]);
+    setSelectedRouteId(null);
+    setOsrmMessage(null);
+  }, [activeId]);
+
+  const loadOsrmRoutes = async () => {
+    if (!activeZone || !unitInfo?.unit) return;
+    setOsrmLoading(true);
+    setOsrmMessage(null);
+    try {
+      const qs = new URLSearchParams({
+        fromLat: String(unitInfo.unit.location.lat),
+        fromLng: String(unitInfo.unit.location.lng),
+        toLat: String(activeZone.center.lat),
+        toLng: String(activeZone.center.lng),
+      });
+      const res = await fetch(`/api/routes?${qs.toString()}`);
+      const data = await res.json();
+      const loaded = Array.isArray(data?.routes) ? data.routes.slice(0, 3) : [];
+      setOsrmRoutes(loaded);
+      setSelectedRouteId(loaded[0]?.id ?? null);
+      setOsrmMessage(
+        data?.message ??
+          "All OSRM road routes are unverified. Confirm safety before dispatch."
+      );
+    } catch {
+      setOsrmRoutes([]);
+      setSelectedRouteId(null);
+      setOsrmMessage(
+        "Could not reach live OSRM routing right now. No fake routes generated."
+      );
+    } finally {
+      setOsrmLoading(false);
+    }
+  };
 
   const pathEdges = useMemo(() => {
     const set = new Set<string>();
@@ -519,6 +570,42 @@ export default function RegionMapInner({
               );
             })}
 
+            {/* Real OSRM road route alternatives (up to 3), always marked Unverified */}
+            {osrmRoutes.map((route, idx) => {
+              const isSelected = route.id === selectedRouteId;
+              const palette = ["#8F5E21", "#F0A13B", "#6B5B4E"];
+              const color = palette[idx % palette.length];
+              return (
+                <Polyline
+                  key={route.id}
+                  positions={route.coordinates}
+                  pathOptions={{
+                    color,
+                    weight: isSelected ? 4.5 : 2.5,
+                    dashArray: "7 5",
+                    opacity: isSelected ? 0.95 : 0.55,
+                  }}
+                  eventHandlers={{
+                    click: () => setSelectedRouteId(route.id),
+                  }}
+                >
+                  <Popup>
+                    <div className="space-y-1 text-xs text-ink">
+                      <p className="font-semibold">
+                        {route.label} · {route.statusLabel}
+                      </p>
+                      <p className="tabular-nums text-muted">
+                        {route.distanceKm} km · ~{route.durationMin} min drive
+                      </p>
+                      <p className="text-[11px] text-marigold-ink">
+                        Check flood, debris, and bridge safety before dispatch.
+                      </p>
+                    </div>
+                  </Popup>
+                </Polyline>
+              );
+            })}
+
             {/* Few markers until zoomed in (>= 13) */}
             {showDetailMarkers &&
               reports
@@ -755,6 +842,59 @@ export default function RegionMapInner({
               )}
             </div>
           </div>
+
+          {unitInfo?.unit && viewMode === "map" && (
+            <div className="space-y-2 border-t border-rule pt-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={loadOsrmRoutes}
+                  disabled={osrmLoading}
+                  className="rounded-sm border border-water bg-panel px-2.5 py-1 text-[11px] font-semibold text-water hover:bg-water-wash disabled:opacity-50"
+                >
+                  {osrmLoading
+                    ? "Loading OSRM routes..."
+                    : "Load road routes (OSRM, unverified)"}
+                </button>
+                {osrmRoutes.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOsrmRoutes([]);
+                      setSelectedRouteId(null);
+                      setOsrmMessage(null);
+                    }}
+                    className="text-[11px] text-muted underline hover:text-ink"
+                  >
+                    Clear routes
+                  </button>
+                )}
+              </div>
+
+              {osrmRoutes.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {osrmRoutes.map((r) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => setSelectedRouteId(r.id)}
+                      className={`rounded-sm border px-2 py-1 text-[11px] font-medium tabular-nums ${
+                        r.id === selectedRouteId
+                          ? "border-marigold bg-[#FEF3E3] text-marigold-ink"
+                          : "border-rule bg-panel text-ink hover:bg-water-wash"
+                      }`}
+                    >
+                      {r.label}: {r.distanceKm} km · ~{r.durationMin}m (Unverified)
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {osrmMessage && (
+                <p className="text-[11px] text-muted">{osrmMessage}</p>
+              )}
+            </div>
+          )}
 
           {showLinkControls && activeLinksForSelection.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 border-t border-rule pt-2">
