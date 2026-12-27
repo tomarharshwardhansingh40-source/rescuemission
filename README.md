@@ -1,32 +1,31 @@
 # RescueMission
 
-**Simple AI-assisted flood rescue coordination dashboard for Indore district, India (Simulated Demo).**
+**Mission-control flood rescue coordination dashboard for Indore district, India (Simulated Demo).**
 
-> **Notice:** All zones, reports, responder units, and alerts are **simulated**. No external APIs are called by the dashboard and **no real authorities or emergency services are ever contacted**.
+> **Notice:** All zones, reports, responder units, and alerts are **simulated**. Dispatch alerts **never** contact real authorities or emergency services.
 
-## Single-Page Demo Flow
+## Features
 
-1. **Submit SOS** — Fill in the top SOS bar (Zone, message, people count, and optional *Verified life threat* toggle) to add a report, immediately recalculate zone priority, and update the dark Leaflet map.
-2. **Inspect Priority & Score Reasons** — Click any zone in the Ranked Zones list or on the dark OpenStreetMap map to inspect its transparent score out of 100:
-   - Immediate threat to life: **35**
-   - People affected: **20**
-   - Vulnerable people: **15**
-   - Hazard severity & forecast: **15**
-   - Isolation & access difficulty: **10**
-   - Time without help: **5**
-   - Any **verified life-threatening report** automatically escalates the zone to **Critical**.
-3. **Recommend Resources** — Click **Recommend resources** in the selected zone's details panel. Busy units (`assigned`, `en_route`, `deployed`, `maintenance`) are **never** assigned.
-4. **Approve & Send Simulated Alert** — Click **Approve & Send Simulated Alert** to mark those recommended units busy (`en_route`) and display a **SIMULATED** alert banner and log entry.
-5. **Reset** — Click **Reset Demo** in the top header at any time to clear `localStorage` changes and restore the original simulated dataset.
-
-## Tech Stack
-
-- **Next.js** (App Router) & **TypeScript**
-- **Tailwind CSS**
-- **Framer Motion**
-- **lucide-react**
-- **react-leaflet** & **Leaflet** with OpenStreetMap tiles (dark-styled)
-- In-memory React store with `localStorage` persistence (no database or login)
+- **Mission Control UI:** Glass panels, atmospheric dark tactical canvas, live stats bar, live IST clock, pulsing critical zone beacons on the map and priority queue, smooth Framer Motion transitions, and responsive mobile-first layout.
+- **Dark Leaflet Map (OpenStreetMap tiles):** Shows all 8 Indore flood zones colored by priority (`Critical`, `High`, `Moderate`, `Low`), dashed outline for Silent Zones, pulsing critical zone rings, and toggleable report/unit layers.
+- **Transparent Zone Scoring (out of 100):**
+  - Immediate threat to life: **35**
+  - People affected: **20**
+  - Vulnerable people: **15**
+  - Hazard severity & forecast: **15**
+  - Isolation & access difficulty: **10**
+  - Time without help: **5**
+  - Any **verified life-threatening report** automatically escalates the zone to **Critical**.
+- **Server-Side Gemini Triage Route (`POST /api/triage`):**
+  - Reads SOS messages in **Hindi**, **English**, or **Hinglish**.
+  - Returns strictly validated JSON: `people`, `vulnerablePeople`, `needs`, `urgency`, `possibleDuplicate`, `language`, and `summary`.
+  - Reads `GEMINI_API_KEY` and `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`) strictly on the server via the `x-goog-api-key` header.
+  - Falls back cleanly to local Hindi/English/Hinglish keyword rules if the key is missing or the API call fails. The SOS form works normally without clicking AI Parse.
+- **End-to-End Local Demo Flow:**
+  1. **Submit SOS** (optional **AI Parse** button or direct submit) to add a report and update zone scores & map immediately.
+  2. **Recommend resources** for the selected zone (never assigns a busy unit).
+  3. **Approve & Send Simulated Alert** to mark those units busy (`en_route`) and display a **SIMULATED** alert banner and log entry.
+  4. **Reset Demo** clears `localStorage` and restores the initial simulated dataset.
 
 ## Simulated Demo Data
 
@@ -41,18 +40,21 @@
 # 1. Install dependencies
 npm install
 
-# 2. (Optional) Copy env template (no keys are required for the demo)
+# 2. (Optional) Enable live Gemini SOS parsing
 cp .env.example .env.local
+# Add GEMINI_API_KEY and GEMINI_MODEL=gemini-3.5-flash-lite inside .env.local
 
 # 3. Start development server
 npm run dev
 
-# Or run the production build locally
+# Or build and run production
 npm run build
 npm run start
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+> **Security:** `.env*` files are excluded by `.gitignore`. Never commit `.env.local` or API keys.
 
 ## Reference
 

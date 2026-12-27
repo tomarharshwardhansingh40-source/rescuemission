@@ -9,12 +9,15 @@ import {
   CheckCircle2,
   Clock,
   CloudRain,
+  Loader2,
   MapPin,
+  Radio,
   RotateCcw,
   Send,
   ShieldAlert,
   Sparkles,
   TriangleAlert,
+  Truck,
   Users,
   X,
 } from "lucide-react";
@@ -39,31 +42,35 @@ import type {
 
 const DARK_SEVERITY_STYLES: Record<
   SeverityLevel,
-  { label: string; badge: string; bar: string; hex: string }
+  { label: string; badge: string; bar: string; hex: string; glow: string }
 > = {
   critical: {
     label: "Critical",
-    badge: "bg-red-500/15 text-red-300 border-red-500/40",
-    bar: "#ef4444",
+    badge: "bg-red-500/15 text-red-300 border-red-400/40",
+    bar: "linear-gradient(90deg, #ef4444, #f87171)",
     hex: "#f87171",
+    glow: "shadow-[0_0_18px_rgba(239,68,68,0.28)]",
   },
   high: {
     label: "High",
-    badge: "bg-orange-500/15 text-orange-300 border-orange-500/40",
-    bar: "#f97316",
+    badge: "bg-orange-500/15 text-orange-300 border-orange-400/40",
+    bar: "linear-gradient(90deg, #f97316, #fb923c)",
     hex: "#fb923c",
+    glow: "",
   },
   moderate: {
     label: "Moderate",
-    badge: "bg-yellow-500/15 text-yellow-200 border-yellow-500/40",
-    bar: "#eab308",
+    badge: "bg-yellow-500/15 text-yellow-200 border-yellow-400/40",
+    bar: "linear-gradient(90deg, #eab308, #facc15)",
     hex: "#facc15",
+    glow: "",
   },
   low: {
     label: "Low",
-    badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
-    bar: "#22c55e",
+    badge: "bg-emerald-500/15 text-emerald-300 border-emerald-400/40",
+    bar: "linear-gradient(90deg, #10b981, #4ade80)",
     hex: "#4ade80",
+    glow: "",
   },
 };
 
@@ -71,6 +78,23 @@ interface SuggestedUnit {
   resource: Resource;
   distanceKm: number;
   etaMinutes: number;
+}
+
+interface TriagePreview {
+  mode: "gemini" | "fallback";
+  model: string;
+  language: string;
+  people: number;
+  vulnerablePeople: number;
+  needs: string[];
+  urgency: SeverityLevel;
+  possibleDuplicate: {
+    isDuplicate: boolean;
+    matchedReportId: string | null;
+    reason: string;
+  };
+  summary: string;
+  note: string;
 }
 
 /**
@@ -124,12 +148,33 @@ export function DashboardClient() {
     state.zones[0]?.id ?? null
   );
 
+  // Live clock for mission control header (IST)
+  const [clockIST, setClockIST] = useState<string>("");
+  useEffect(() => {
+    const update = () => {
+      setClockIST(
+        new Date().toLocaleTimeString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        })
+      );
+    };
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
   // Step 1: Inline SOS Form state
   const [sosMessage, setSosMessage] = useState("");
   const [sosZoneId, setSosZoneId] = useState(state.zones[0]?.id ?? "Z-01");
   const [sosPeople, setSosPeople] = useState(6);
   const [sosLifeThreat, setSosLifeThreat] = useState(false);
   const [sosFeedback, setSosFeedback] = useState<string | null>(null);
+  const [analyzingSos, setAnalyzingSos] = useState(false);
+  const [triagePreview, setTriagePreview] = useState<TriagePreview | null>(null);
 
   // Step 2 & 3: Local Recommend + Approve flow per zone
   const [suggestedZoneId, setSuggestedZoneId] = useState<string | null>(null);
@@ -190,13 +235,61 @@ export function DashboardClient() {
     };
   }, [state]);
 
+  const handleAnalyzeSos = async () => {
+    const message = sosMessage.trim();
+    if (!message) return;
+    setAnalyzingSos(true);
+    setTriagePreview(null);
+    const zone = state.zones.find((z) => z.id === sosZoneId);
+    const existingReports = state.reports
+      .filter((r) => r.zoneId === sosZoneId && r.status !== "merged")
+      .slice(0, 10)
+      .map((r) => ({
+        id: r.id,
+        title: r.title,
+        description: r.description,
+        peopleAffected: r.peopleAffected,
+      }));
+
+    try {
+      const res = await fetch("/api/triage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message,
+          zoneName: zone?.name,
+          existingReports,
+        }),
+      });
+      if (!res.ok) throw new Error("Triage failed");
+      const data = (await res.json()) as TriagePreview;
+      setTriagePreview(data);
+      setSosPeople(data.people);
+      if (data.urgency === "critical") {
+        setSosLifeThreat(true);
+      }
+    } catch {
+      setSosFeedback("AI parse unavailable — you can submit the SOS form directly.");
+    } finally {
+      setAnalyzingSos(false);
+    }
+  };
+
   const handleSosSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const message = sosMessage.trim();
     if (!message) return;
 
     const count = Math.max(1, Number(sosPeople) || 1);
-    const shortTitle = message.length > 68 ? `${message.slice(0, 65)}...` : message;
+    const shortTitle =
+      triagePreview?.summary ||
+      (message.length > 68 ? `${message.slice(0, 65)}...` : message);
+    const extractedNeeds =
+      triagePreview && triagePreview.needs.length > 0
+        ? (triagePreview.needs as ("boat" | "evacuation" | "medical" | "food" | "water" | "shelter" | "power")[])
+        : sosLifeThreat
+        ? (["boat", "evacuation"] as const)
+        : (["evacuation"] as const);
 
     actions.addReport({
       zoneId: sosZoneId,
@@ -207,8 +300,9 @@ export function DashboardClient() {
       source: "app",
       landmark: "Submitted via SOS form",
       peopleAffected: count,
-      vulnerableCount: sosLifeThreat ? Math.min(count, 2) : 0,
-      needs: sosLifeThreat ? ["boat", "evacuation"] : ["evacuation"],
+      vulnerableCount:
+        triagePreview?.vulnerablePeople ?? (sosLifeThreat ? Math.min(count, 2) : 0),
+      needs: [...extractedNeeds],
       waterDepthCm: sosLifeThreat ? 140 : 85,
       immediateLifeThreat: sosLifeThreat,
       initialStatus: sosLifeThreat ? "verified" : "unverified",
@@ -219,6 +313,7 @@ export function DashboardClient() {
     setSosMessage("");
     setSosPeople(6);
     setSosLifeThreat(false);
+    setTriagePreview(null);
     setSosFeedback(
       `Added SOS to ${targetZone?.name ?? sosZoneId} (${count} people). Scores & map updated.`
     );
@@ -240,7 +335,6 @@ export function DashboardClient() {
   const handleApprove = () => {
     if (!selectedZone || suggestedUnits.length === 0) return;
 
-    // Double-check live store state so a busy unit is never dispatched
     const availablePicks = suggestedUnits.filter((pick) =>
       state.resources.some(
         (r) => r.id === pick.resource.id && r.status === "available"
@@ -271,52 +365,41 @@ export function DashboardClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070c17] text-slate-100">
-      {/* Compact Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <div className="mission-canvas min-h-screen text-slate-100">
+      {/* Glass Command Header */}
+      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-slate-950/75 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1540px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500 text-slate-950">
-              <Activity className="h-5 w-5 stroke-[2.5]" />
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-cyan-600 text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.4)]">
+              <Activity className="h-5 w-5 stroke-[2.6]" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-white">
+                <h1 className="bg-gradient-to-r from-white via-slate-100 to-sky-200 bg-clip-text text-base font-bold tracking-tight text-transparent sm:text-lg">
                   RescueMission
                 </h1>
-                <span className="rounded-full border border-amber-400/40 bg-amber-400/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                  Simulated
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                  Live Sim
+                </span>
+                <span className="hidden rounded-full border border-amber-400/35 bg-amber-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300 sm:inline-flex">
+                  Simulated Data
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Indore District, India · Flood Priority Dashboard · No External APIs
+                Indore District, India · Flood Mission Control · Gemini HI/EN/Hinglish
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs">
-            <div className="hidden items-center gap-4 text-slate-300 md:flex">
-              <span>
-                <strong className="font-mono text-red-400">{summary.criticalZones}</strong>{" "}
-                critical
-              </span>
-              <span>
-                <strong className="font-mono text-white">{summary.peopleAffected}</strong>{" "}
-                affected
-              </span>
-              <span>
-                <strong className="font-mono text-emerald-400">{summary.availableUnits}</strong>{" "}
-                free
-              </span>
-              <span>
-                <strong className="font-mono text-sky-400">{summary.busyUnits}</strong>{" "}
-                busy
-              </span>
-              <span>
-                <strong className="font-mono text-amber-300">{summary.unackedAlerts}</strong>{" "}
-                alerts
-              </span>
-            </div>
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            {clockIST && (
+              <div className="hidden items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 font-mono text-xs text-slate-300 sm:inline-flex">
+                <Radio className="h-3.5 w-3.5 text-sky-400" />
+                <span>{clockIST}</span>
+                <span className="text-[10px] text-slate-500">IST</span>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -324,33 +407,89 @@ export function DashboardClient() {
                 setSuggestedUnits([]);
                 setSimulatedAlertBanner(null);
                 setSosFeedback(null);
+                setTriagePreview(null);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset Demo
+              <span className="hidden sm:inline">Reset Demo</span>
+              <span className="sm:hidden">Reset</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1520px] space-y-4 px-4 py-4 sm:px-6">
+      <main className="mx-auto max-w-[1540px] space-y-4 px-3.5 py-4 sm:px-6 sm:py-5">
+        {/* Live Mission Control Stats Bar */}
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28 }}
+          className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 sm:gap-3"
+        >
+          <StatTile
+            label="Critical Zones"
+            value={summary.criticalZones}
+            sub={`of ${state.zones.length} sectors`}
+            tone="red"
+            pulse={summary.criticalZones > 0}
+            icon={<ShieldAlert className="h-4 w-4" />}
+          />
+          <StatTile
+            label="People Affected"
+            value={summary.peopleAffected}
+            sub="active reports"
+            tone="sky"
+            icon={<Users className="h-4 w-4" />}
+          />
+          <StatTile
+            label="Active Reports"
+            value={summary.activeReports}
+            sub={`${state.reports.length} total logged`}
+            tone="slate"
+            icon={<Activity className="h-4 w-4" />}
+          />
+          <StatTile
+            label="Units Available"
+            value={summary.availableUnits}
+            sub="ready to deploy"
+            tone="emerald"
+            icon={<Truck className="h-4 w-4" />}
+          />
+          <StatTile
+            label="Units Busy"
+            value={summary.busyUnits}
+            sub="en route / deployed"
+            tone="indigo"
+            icon={<Radio className="h-4 w-4" />}
+          />
+          <StatTile
+            label="Open Alerts"
+            value={summary.unackedAlerts}
+            sub="unacknowledged"
+            tone="amber"
+            pulse={summary.unackedAlerts > 0}
+            icon={<BellRing className="h-4 w-4" />}
+          />
+        </motion.section>
+
         {/* SIMULATED Alert Banner after Approval */}
         <AnimatePresence>
           {simulatedAlertBanner && (
             <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="flex items-start justify-between gap-3 rounded-xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-xs text-amber-100 shadow-lg"
+              initial={{ opacity: 0, y: -10, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.99 }}
+              transition={{ type: "spring", stiffness: 360, damping: 30 }}
+              className="flex items-start justify-between gap-3 rounded-2xl border border-amber-400/45 bg-gradient-to-r from-amber-500/20 via-amber-500/12 to-transparent px-4 py-3 text-xs text-amber-100 shadow-[0_0_28px_rgba(245,158,11,0.18)] backdrop-blur-xl"
             >
               <div className="flex items-start gap-2.5">
-                <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                <BellRing className="mt-0.5 h-4 w-4 shrink-0 animate-bounce text-amber-300" />
                 <div>
                   <p className="font-bold tracking-wide text-amber-200">
                     SIMULATED ALERT SENT TO AUTHORITIES ({simulatedAlertBanner.id})
                   </p>
-                  <p className="mt-0.5 text-amber-100/90">
+                  <p className="mt-0.5 leading-relaxed text-amber-100/90">
                     Zone: <strong>{simulatedAlertBanner.zoneName}</strong> · Units marked busy:{" "}
                     <strong>{simulatedAlertBanner.units.join(", ")}</strong> ·{" "}
                     {formatTimeIST(simulatedAlertBanner.timestamp)} IST.{" "}
@@ -363,7 +502,7 @@ export function DashboardClient() {
               <button
                 type="button"
                 onClick={() => setSimulatedAlertBanner(null)}
-                className="rounded p-1 text-amber-200 hover:bg-amber-400/20"
+                className="rounded-lg p-1 text-amber-200 transition hover:bg-amber-400/20"
                 aria-label="Dismiss alert banner"
               >
                 <X className="h-4 w-4" />
@@ -372,39 +511,46 @@ export function DashboardClient() {
           )}
         </AnimatePresence>
 
-        {/* STEP 1: Inline SOS Form */}
-        <section className="rounded-xl border border-slate-800 bg-slate-900/90 p-3.5 shadow-lg">
+        {/* STEP 1: Glass SOS Intake Bar */}
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.05 }}
+          className="glass-panel rounded-2xl p-3.5 sm:p-4"
+        >
           <form
             onSubmit={handleSosSubmit}
-            className="flex flex-col gap-2.5 lg:flex-row lg:items-center"
+            className="flex flex-col gap-2.5 xl:flex-row xl:items-center"
           >
             <div className="flex shrink-0 items-center gap-2 text-xs font-semibold text-white">
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-500 font-mono text-[10px] font-bold text-white">
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-rose-600 font-mono text-[10px] font-bold text-white shadow-[0_0_12px_rgba(239,68,68,0.5)]">
                 1
               </span>
-              SOS Report
+              SOS Intake
             </div>
 
-            <select
-              aria-label="Select zone for SOS"
-              value={sosZoneId}
-              onChange={(e) => setSosZoneId(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none lg:w-56"
-            >
-              {state.zones.map((z) => (
-                <option key={z.id} value={z.id}>
-                  {z.id} — {z.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+              <select
+                aria-label="Select zone for SOS"
+                value={sosZoneId}
+                onChange={(e) => setSosZoneId(e.target.value)}
+                className="rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus:border-sky-400 focus:outline-none sm:w-56"
+              >
+                {state.zones.map((z) => (
+                  <option key={z.id} value={z.id}>
+                    {z.id} — {z.name}
+                  </option>
+                ))}
+              </select>
 
-            <input
-              required
-              value={sosMessage}
-              onChange={(e) => setSosMessage(e.target.value)}
-              placeholder="SOS message (e.g. Family trapped on roof, water rising fast)"
-              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
-            />
+              <input
+                required
+                value={sosMessage}
+                onChange={(e) => setSosMessage(e.target.value)}
+                placeholder="Type SOS in English, Hindi or Hinglish (e.g. '6 log chhat par phanse hain, 2 bacche, paani badh raha')"
+                className="flex-1 rounded-xl border border-white/10 bg-slate-950/80 px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+              />
+            </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
@@ -415,11 +561,11 @@ export function DashboardClient() {
                   max={500}
                   value={sosPeople}
                   onChange={(e) => setSosPeople(Number(e.target.value))}
-                  className="w-16 rounded-lg border border-slate-700 bg-slate-950 px-2 py-2 font-mono text-xs text-white focus:border-sky-500 focus:outline-none"
+                  className="w-16 rounded-xl border border-white/10 bg-slate-950/80 px-2.5 py-2 font-mono text-xs text-white focus:border-sky-400 focus:outline-none"
                 />
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-2 text-[11px] font-medium text-red-200">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-red-400/30 bg-red-500/10 px-2.5 py-2 text-[11px] font-medium text-red-200 transition hover:bg-red-500/15">
                 <input
                   type="checkbox"
                   checked={sosLifeThreat}
@@ -430,58 +576,146 @@ export function DashboardClient() {
               </label>
 
               <button
+                type="button"
+                disabled={analyzingSos || !sosMessage.trim()}
+                onClick={handleAnalyzeSos}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+                title="Parse Hindi, English, or Hinglish SOS with Gemini (falls back safely if unavailable)"
+              >
+                {analyzingSos ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                AI Parse
+              </button>
+
+              <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-red-500"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(239,68,68,0.3)] transition hover:from-red-500 hover:to-rose-500 sm:flex-initial"
               >
                 <Send className="h-3.5 w-3.5" />
                 Submit SOS
               </button>
             </div>
           </form>
-          {sosFeedback && (
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-emerald-300">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              {sosFeedback}
-            </p>
-          )}
-        </section>
 
-        {/* Main 3-Pane Dashboard */}
+          <AnimatePresence>
+            {triagePreview && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/25 bg-sky-950/35 px-3 py-2 text-[11px] text-slate-200">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                        triagePreview.mode === "gemini"
+                          ? "bg-sky-400 text-slate-950"
+                          : "bg-amber-400/25 text-amber-200"
+                      }`}
+                    >
+                      {triagePreview.mode === "gemini" ? "Gemini" : "Fallback"} ·{" "}
+                      {triagePreview.language}
+                    </span>
+                    <span>
+                      People: <strong>{triagePreview.people}</strong>
+                    </span>
+                    <span>
+                      Vulnerable: <strong>{triagePreview.vulnerablePeople}</strong>
+                    </span>
+                    <span>
+                      Urgency:{" "}
+                      <strong className="uppercase">{triagePreview.urgency}</strong>
+                    </span>
+                    <span>
+                      Needs:{" "}
+                      <strong>
+                        {triagePreview.needs
+                          .map((n) => NEED_LABELS[n as keyof typeof NEED_LABELS] ?? n)
+                          .join(", ")}
+                      </strong>
+                    </span>
+                    {triagePreview.possibleDuplicate.isDuplicate && (
+                      <span className="rounded border border-purple-400/40 bg-purple-500/20 px-1.5 py-0.5 font-semibold text-purple-200">
+                        Possible dup: {triagePreview.possibleDuplicate.matchedReportId}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[10px] text-slate-400">{triagePreview.note}</span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {sosFeedback && (
+              <motion.p
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-emerald-300"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {sosFeedback}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </motion.section>
+
+        {/* Main 3-Pane Mission Control Grid */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          {/* LEFT: Ranked Zone List */}
-          <section className="flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/90 shadow-lg lg:col-span-3">
-            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+          {/* LEFT: Ranked Zones */}
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32, delay: 0.1 }}
+            className="glass-panel order-2 flex flex-col overflow-hidden rounded-2xl lg:order-1 lg:col-span-3"
+          >
+            <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
               <div>
-                <h2 className="text-sm font-semibold text-white">Ranked Zones</h2>
-                <p className="text-[11px] text-slate-400">Sorted by score / 100</p>
+                <h2 className="text-sm font-semibold text-white">Priority Queue</h2>
+                <p className="text-[11px] text-slate-400">Ranked out of 100</p>
               </div>
-              <span className="font-mono text-[11px] text-slate-400">
-                {state.zones.length}
+              <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                {state.zones.length} zones
               </span>
             </div>
 
-            <div className="max-h-[600px] divide-y divide-slate-800/80 overflow-y-auto">
+            <div className="max-h-[420px] divide-y divide-white/[0.05] overflow-y-auto lg:max-h-[590px]">
               {state.zones.map((zone, idx) => {
                 const st = DARK_SEVERITY_STYLES[zone.severity];
                 const isSelected = selectedZone?.id === zone.id;
+                const isCritical = zone.severity === "critical";
                 return (
                   <button
                     key={zone.id}
                     type="button"
                     onClick={() => setSelectedZoneId(zone.id)}
-                    className={`flex w-full items-start gap-3 px-4 py-3 text-left transition ${
-                      isSelected
-                        ? "bg-slate-800/90 ring-1 ring-inset ring-sky-500/40"
-                        : "hover:bg-slate-800/50"
+                    className={`relative flex w-full items-start gap-3 px-4 py-3 text-left transition ${
+                      isSelected ? "text-white" : "hover:bg-white/[0.03]"
                     }`}
                   >
+                    {isSelected && (
+                      <motion.div
+                        layoutId="selectedZoneHighlight"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 bg-gradient-to-r from-sky-500/15 via-sky-500/8 to-transparent ring-1 ring-inset ring-sky-400/30"
+                      />
+                    )}
+
                     <div
-                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold text-slate-950"
+                      className={`relative z-10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-extrabold text-slate-950 ${
+                        isCritical ? "shadow-[0_0_16px_rgba(239,68,68,0.5)]" : ""
+                      }`}
                       style={{ backgroundColor: st.hex }}
                     >
                       {idx + 1}
                     </div>
-                    <div className="min-w-0 flex-1 space-y-1">
+
+                    <div className="relative z-10 min-w-0 flex-1 space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-xs font-semibold text-slate-100">
                           {zone.name}
@@ -490,14 +724,21 @@ export function DashboardClient() {
                           {zone.score}
                         </span>
                       </div>
+
                       <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                         <span
-                          className={`rounded-full border px-1.5 py-0.5 font-semibold uppercase ${st.badge}`}
+                          className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-semibold uppercase ${st.badge}`}
                         >
+                          {isCritical && (
+                            <span className="relative flex h-1.5 w-1.5">
+                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-80" />
+                              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500" />
+                            </span>
+                          )}
                           {st.label}
                         </span>
                         {zone.hasConfirmedLifeThreat && (
-                          <span className="inline-flex items-center gap-0.5 rounded bg-red-600 px-1.5 py-0.5 font-semibold text-white">
+                          <span className="inline-flex items-center gap-0.5 rounded bg-red-600/90 px-1.5 py-0.5 font-semibold text-white">
                             <ShieldAlert className="h-2.5 w-2.5" /> Life Threat
                           </span>
                         )}
@@ -507,6 +748,7 @@ export function DashboardClient() {
                           </span>
                         )}
                       </div>
+
                       <p className="line-clamp-1 text-[11px] text-slate-400">
                         {zone.scoreBreakdown.reasons[0]}
                       </p>
@@ -515,372 +757,405 @@ export function DashboardClient() {
                 );
               })}
             </div>
-          </section>
+          </motion.section>
 
-          {/* CENTER: Dark Leaflet Map */}
-          <section className="lg:col-span-5">
+          {/* CENTER: Dark Tactical Leaflet Map */}
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.34, delay: 0.14 }}
+            className="order-1 lg:order-2 lg:col-span-5"
+          >
             <RescueMap
               zones={state.zones}
               reports={state.reports}
               resources={state.resources}
               selectedZoneId={selectedZone?.id ?? null}
               onSelectZone={setSelectedZoneId}
-              heightClassName="h-[580px]"
+              heightClassName="h-[360px] sm:h-[460px] lg:h-[580px]"
             />
-          </section>
+          </motion.section>
 
-          {/* RIGHT: Zone Details + Recommend & Approve Flow */}
-          <section className="flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/90 shadow-lg lg:col-span-4">
-            {selectedZone && (
-              <motion.div
-                key={selectedZone.id}
-                initial={{ opacity: 0.4, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.16 }}
-                className="flex h-full flex-col"
-              >
-                {/* Details Header */}
-                <div className="border-b border-slate-800 bg-slate-950/70 px-4 py-3.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-semibold text-sky-400">
-                          {selectedZone.id} · {selectedZone.wardRange}
-                        </span>
-                        <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                            DARK_SEVERITY_STYLES[selectedZone.severity].badge
-                          }`}
-                        >
-                          {DARK_SEVERITY_STYLES[selectedZone.severity].label}
-                        </span>
-                      </div>
-                      <h2 className="mt-1 text-base font-bold text-white">
-                        {selectedZone.name}
-                      </h2>
-                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-400">
-                        <MapPin className="h-3 w-3" />
-                        {selectedZone.center.lat.toFixed(4)}°N,{" "}
-                        {selectedZone.center.lng.toFixed(4)}°E
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-mono text-3xl font-bold leading-none text-white">
-                        {selectedZone.score}
-                      </div>
-                      <div className="mt-1 text-[10px] font-medium uppercase text-slate-400">
-                        / 100
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Quick Metrics */}
-                  <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                    <div className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2">
-                      <span className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <Users className="h-3 w-3" /> Affected
-                      </span>
-                      <p className="mt-0.5 font-mono text-sm font-bold text-white">
-                        {selectedZone.estimatedPeopleAffected}
-                      </p>
-                      <p className="text-[10px] text-slate-500">
-                        {selectedZone.estimatedVulnerable} vuln.
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2">
-                      <span className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <CloudRain className="h-3 w-3" /> Rain
-                      </span>
-                      <p className="mt-0.5 font-mono text-sm font-bold text-white">
-                        {selectedZone.rainfallMmPerHr}
-                      </p>
-                      <p className="text-[10px] capitalize text-slate-500">
-                        mm/hr · {selectedZone.forecastTrend}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2">
-                      <span className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <Clock className="h-3 w-3" /> Wait
-                      </span>
-                      <p className="mt-0.5 font-mono text-sm font-bold text-white">
-                        {selectedZone.minutesWithoutHelp}m
-                      </p>
-                      <p className="text-[10px] capitalize text-slate-500">
-                        {selectedZone.accessDifficulty} access
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Scrollable Body */}
-                <div className="max-h-[455px] flex-1 space-y-4 overflow-y-auto p-4">
-                  {/* STEP 2 & 3: Recommend Resources + Approve */}
-                  <div className="space-y-2.5 rounded-xl border border-sky-500/30 bg-sky-950/25 p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-sky-200">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-sky-500 font-mono text-[10px] font-bold text-slate-950">
-                          2
-                        </span>
-                        Dispatch Flow ({summary.availableUnits} free)
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleRecommend}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-2.5 py-1.5 text-[11px] font-semibold text-slate-950 transition hover:bg-sky-400"
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        Recommend resources
-                      </button>
-                    </div>
-
-                    {noUnitsMsg && (
-                      <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-200">
-                        {noUnitsMsg}
-                      </p>
-                    )}
-
-                    {suggestedUnits.length > 0 && (
-                      <div className="space-y-2">
-                        {suggestedUnits.map((pick) => (
-                          <div
-                            key={pick.resource.id}
-                            className="flex items-center justify-between gap-2 rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-2 text-xs"
+          {/* RIGHT: Zone Details + Recommend & Approve */}
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, delay: 0.18 }}
+            className="glass-panel order-3 flex flex-col overflow-hidden rounded-2xl lg:col-span-4"
+          >
+            <AnimatePresence mode="wait">
+              {selectedZone && (
+                <motion.div
+                  key={selectedZone.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                  className="flex h-full flex-col"
+                >
+                  {/* Details Header */}
+                  <div className="border-b border-white/[0.07] bg-slate-950/45 px-4 py-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[11px] font-semibold text-sky-400">
+                            {selectedZone.id} · {selectedZone.wardRange}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                              DARK_SEVERITY_STYLES[selectedZone.severity].badge
+                            }`}
                           >
-                            <div className="min-w-0">
-                              <p className="truncate font-semibold text-white">
-                                {pick.resource.name}
-                              </p>
-                              <p className="text-[10px] text-slate-400">
-                                {RESOURCE_TYPE_LABELS[pick.resource.type]} ·{" "}
-                                {pick.distanceKm} km · ETA ~{pick.etaMinutes}m ·{" "}
-                                <span className="text-emerald-400">Available</span>
-                              </p>
-                            </div>
-                            <span className="shrink-0 font-mono text-[10px] text-slate-400">
-                              {pick.resource.callsign}
-                            </span>
-                          </div>
-                        ))}
+                            {selectedZone.severity === "critical" && (
+                              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" />
+                            )}
+                            {DARK_SEVERITY_STYLES[selectedZone.severity].label}
+                          </span>
+                        </div>
+                        <h2 className="mt-1 text-base font-bold text-white">
+                          {selectedZone.name}
+                        </h2>
+                        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-400">
+                          <MapPin className="h-3 w-3" />
+                          {selectedZone.center.lat.toFixed(4)}°N,{" "}
+                          {selectedZone.center.lng.toFixed(4)}°E
+                        </p>
+                      </div>
+                      <div
+                        className={`rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-right ${
+                          DARK_SEVERITY_STYLES[selectedZone.severity].glow
+                        }`}
+                      >
+                        <div className="font-mono text-2xl font-bold leading-none text-white sm:text-3xl">
+                          {selectedZone.score}
+                        </div>
+                        <div className="mt-1 text-[10px] font-medium uppercase text-slate-400">
+                          / 100
+                        </div>
+                      </div>
+                    </div>
 
+                    {/* Quick Metrics */}
+                    <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-2.5 py-2">
+                        <span className="flex items-center gap-1 text-[10px] text-slate-400">
+                          <Users className="h-3 w-3 text-sky-400" /> Affected
+                        </span>
+                        <p className="mt-0.5 font-mono text-sm font-bold text-white">
+                          {selectedZone.estimatedPeopleAffected}
+                        </p>
+                        <p className="text-[10px] text-slate-500">
+                          {selectedZone.estimatedVulnerable} vuln.
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-2.5 py-2">
+                        <span className="flex items-center gap-1 text-[10px] text-slate-400">
+                          <CloudRain className="h-3 w-3 text-cyan-400" /> Rain
+                        </span>
+                        <p className="mt-0.5 font-mono text-sm font-bold text-white">
+                          {selectedZone.rainfallMmPerHr}
+                        </p>
+                        <p className="text-[10px] capitalize text-slate-500">
+                          mm/hr · {selectedZone.forecastTrend}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-2.5 py-2">
+                        <span className="flex items-center gap-1 text-[10px] text-slate-400">
+                          <Clock className="h-3 w-3 text-amber-400" /> Wait
+                        </span>
+                        <p className="mt-0.5 font-mono text-sm font-bold text-white">
+                          {selectedZone.minutesWithoutHelp}m
+                        </p>
+                        <p className="text-[10px] capitalize text-slate-500">
+                          {selectedZone.accessDifficulty} access
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Scrollable Body */}
+                  <div className="max-h-[480px] flex-1 space-y-4 overflow-y-auto p-4">
+                    {/* STEP 2 & 3: Recommend Resources + Approve */}
+                    <div className="space-y-2.5 rounded-xl border border-sky-400/25 bg-gradient-to-b from-sky-500/10 to-slate-950/30 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-sky-200">
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-sky-400 font-mono text-[10px] font-bold text-slate-950 shadow-[0_0_10px_rgba(56,189,248,0.5)]">
+                            2
+                          </span>
+                          Dispatch ({summary.availableUnits} free)
+                        </div>
                         <button
                           type="button"
-                          onClick={handleApprove}
-                          className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+                          onClick={handleRecommend}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-2.5 py-1.5 text-[11px] font-bold text-slate-950 shadow-sm shadow-sky-400/30 transition hover:bg-sky-300"
                         >
-                          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/20 font-mono text-[10px]">
-                            3
-                          </span>
-                          <Check className="h-3.5 w-3.5 stroke-[3]" />
-                          Approve &amp; Send Simulated Alert
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Recommend resources
                         </button>
                       </div>
-                    )}
 
-                    {assignedToSelectedZone.length > 0 && (
-                      <div className="border-t border-slate-800/80 pt-2">
-                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                          Busy Units Assigned to {selectedZone.id} (
-                          {assignedToSelectedZone.length})
+                      {noUnitsMsg && (
+                        <p className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-200">
+                          {noUnitsMsg}
                         </p>
-                        <div className="space-y-1">
-                          {assignedToSelectedZone.map((u) => (
-                            <div
-                              key={u.id}
-                              className="flex items-center justify-between text-[11px] text-slate-300"
-                            >
-                              <span className="truncate">{u.name}</span>
-                              <span
-                                className={`rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
-                                  RESOURCE_STATUS_STYLES[u.status].className
-                                }`}
+                      )}
+
+                      <AnimatePresence>
+                        {suggestedUnits.length > 0 && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            className="space-y-2"
+                          >
+                            {suggestedUnits.map((pick) => (
+                              <div
+                                key={pick.resource.id}
+                                className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-slate-950/75 px-2.5 py-2 text-xs"
                               >
-                                {RESOURCE_STATUS_STYLES[u.status].label}
+                                <div className="min-w-0">
+                                  <p className="truncate font-semibold text-white">
+                                    {pick.resource.name}
+                                  </p>
+                                  <p className="text-[10px] text-slate-400">
+                                    {RESOURCE_TYPE_LABELS[pick.resource.type]} ·{" "}
+                                    {pick.distanceKm} km · ETA ~{pick.etaMinutes}m ·{" "}
+                                    <span className="text-emerald-400">Available</span>
+                                  </p>
+                                </div>
+                                <span className="shrink-0 font-mono text-[10px] text-slate-400">
+                                  {pick.resource.callsign}
+                                </span>
+                              </div>
+                            ))}
+
+                            <button
+                              type="button"
+                              onClick={handleApprove}
+                              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-3 py-2 text-xs font-bold text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.28)] transition hover:from-emerald-300 hover:to-teal-300"
+                            >
+                              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/20 font-mono text-[10px]">
+                                3
                               </span>
-                            </div>
-                          ))}
+                              <Check className="h-3.5 w-3.5 stroke-[3]" />
+                              Approve &amp; Send Simulated Alert
+                            </button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      {assignedToSelectedZone.length > 0 && (
+                        <div className="border-t border-white/[0.07] pt-2">
+                          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            Busy Units Assigned ({assignedToSelectedZone.length})
+                          </p>
+                          <div className="space-y-1">
+                            {assignedToSelectedZone.map((u) => (
+                              <div
+                                key={u.id}
+                                className="flex items-center justify-between text-[11px] text-slate-300"
+                              >
+                                <span className="truncate">{u.name}</span>
+                                <span
+                                  className={`rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
+                                    RESOURCE_STATUS_STYLES[u.status].className
+                                  }`}
+                                >
+                                  {RESOURCE_STATUS_STYLES[u.status].label}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Verified Life-Threat Escalation Banner */}
-                  {selectedZone.hasConfirmedLifeThreat && (
-                    <div className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-2.5 text-xs text-red-200">
-                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-                      <div>
-                        <p className="font-semibold">
-                          Critical Rule Applied: Verified Life-Threatening Report
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-red-300/90">
-                          {selectedZone.scoreBreakdown.overrideApplied
-                            ? `Weighted sum was ${Object.values(
-                                selectedZone.scoreBreakdown.weightedContributions
-                              )
-                                .reduce((a, b) => a + b, 0)
-                                .toFixed(1)} → escalated to ${selectedZone.score} (Critical) per policy.`
-                            : "Verified life-threatening report confirms Critical priority."}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Silent Zone Warning */}
-                  {selectedZone.isSilentZone && (
-                    <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200">
-                      <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                      <div>
-                        <p className="font-semibold">Silent Zone Flag</p>
-                        <p className="mt-0.5 text-[11px] text-amber-300/90">
-                          {selectedZone.silentZoneReason}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Score Breakdown out of 100 */}
-                  <div className="space-y-2.5">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Score Breakdown (out of 100)
-                    </h3>
-                    <div className="space-y-2">
-                      {(Object.keys(SCORING_WEIGHTS) as (keyof ZoneScoringFactors)[]).map(
-                        (key) => {
-                          const maxPts = Math.round(SCORING_WEIGHTS[key] * 100);
-                          const contrib =
-                            selectedZone.scoreBreakdown.weightedContributions[key];
-                          const pct = Math.min(100, (contrib / maxPts) * 100);
-                          return (
-                            <div key={key} className="space-y-1">
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="text-slate-300">
-                                  {FACTOR_LABELS[key]}
-                                </span>
-                                <span className="font-mono text-slate-200">
-                                  <strong>{contrib.toFixed(1)}</strong> / {maxPts}
-                                </span>
-                              </div>
-                              <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
-                                <div
-                                  className="h-full rounded-full transition-all duration-300"
-                                  style={{
-                                    width: `${pct}%`,
-                                    backgroundColor:
-                                      DARK_SEVERITY_STYLES[selectedZone.severity].bar,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          );
-                        }
                       )}
                     </div>
-                  </div>
 
-                  {/* Score Reasons */}
-                  <div className="space-y-1.5 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Score Reasons
-                    </h3>
-                    <ul className="space-y-1 text-xs text-slate-300">
-                      {selectedZone.scoreBreakdown.reasons.map((reason, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span
-                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
-                            style={{
-                              backgroundColor:
-                                DARK_SEVERITY_STYLES[selectedZone.severity].bar,
-                            }}
-                          />
-                          <span>{reason}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Zone Reports with live Verify toggle */}
-                  <div className="space-y-2">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Reports in {selectedZone.id} ({selectedZoneReports.length})
-                    </h3>
-                    <div className="space-y-2">
-                      {selectedZoneReports.map((r) => (
-                        <div
-                          key={r.id}
-                          className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5 text-xs"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[10px] text-slate-400">
-                              {r.id} · {r.source.toUpperCase()} ·{" "}
-                              {formatRelativeTime(r.createdAt)}
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                              {r.immediateLifeThreat && (
-                                <span className="rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
-                                  Life Threat
-                                </span>
-                              )}
-                              {r.status !== "verified" ? (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    actions.setReportStatus(
-                                      r.id,
-                                      "verified",
-                                      "Verified from zone details panel."
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/30"
-                                >
-                                  <CheckCircle2 className="h-3 w-3" /> Verify
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    actions.setReportStatus(
-                                      r.id,
-                                      "unverified",
-                                      "Marked unverified for re-check."
-                                    )
-                                  }
-                                  className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 hover:bg-slate-800"
-                                >
-                                  Verified
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                          <p className="mt-1 font-medium text-slate-100">{r.title}</p>
-                          <p className="mt-0.5 text-[11px] text-slate-400">
-                            {r.peopleAffected} affected · {r.vulnerableCount} vulnerable ·{" "}
-                            {r.needs.map((n) => NEED_LABELS[n]).join(", ")}
+                    {/* Verified Life-Threat Escalation Banner */}
+                    {selectedZone.hasConfirmedLifeThreat && (
+                      <div className="flex items-start gap-2 rounded-xl border border-red-400/35 bg-red-500/12 p-2.5 text-xs text-red-200">
+                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 animate-pulse text-red-400" />
+                        <div>
+                          <p className="font-semibold">
+                            Critical Rule Applied: Verified Life-Threatening Report
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-red-300/90">
+                            {selectedZone.scoreBreakdown.overrideApplied
+                              ? `Weighted sum was ${Object.values(
+                                  selectedZone.scoreBreakdown.weightedContributions
+                                )
+                                  .reduce((a, b) => a + b, 0)
+                                  .toFixed(1)} → escalated to ${selectedZone.score} (Critical) per policy.`
+                              : "Verified life-threatening report confirms Critical priority."}
                           </p>
                         </div>
-                      ))}
+                      </div>
+                    )}
+
+                    {/* Silent Zone Warning */}
+                    {selectedZone.isSilentZone && (
+                      <div className="flex items-start gap-2 rounded-xl border border-amber-400/35 bg-amber-500/10 p-2.5 text-xs text-amber-200">
+                        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                        <div>
+                          <p className="font-semibold">Silent Zone Flag</p>
+                          <p className="mt-0.5 text-[11px] text-amber-300/90">
+                            {selectedZone.silentZoneReason}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Score Breakdown out of 100 */}
+                    <div className="space-y-2.5">
+                      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Score Breakdown (out of 100)
+                      </h3>
+                      <div className="space-y-2">
+                        {(Object.keys(SCORING_WEIGHTS) as (keyof ZoneScoringFactors)[]).map(
+                          (key) => {
+                            const maxPts = Math.round(SCORING_WEIGHTS[key] * 100);
+                            const contrib =
+                              selectedZone.scoreBreakdown.weightedContributions[key];
+                            const pct = Math.min(100, (contrib / maxPts) * 100);
+                            return (
+                              <div key={key} className="space-y-1">
+                                <div className="flex items-center justify-between text-[11px]">
+                                  <span className="text-slate-300">
+                                    {FACTOR_LABELS[key]}
+                                  </span>
+                                  <span className="font-mono text-slate-200">
+                                    <strong>{contrib.toFixed(1)}</strong> / {maxPts}
+                                  </span>
+                                </div>
+                                <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                                  <motion.div
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${pct}%` }}
+                                    transition={{ duration: 0.45, ease: "easeOut" }}
+                                    className="h-full rounded-full"
+                                    style={{
+                                      background:
+                                        DARK_SEVERITY_STYLES[selectedZone.severity].bar,
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          }
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Score Reasons */}
+                    <div className="space-y-1.5 rounded-xl border border-white/[0.07] bg-slate-950/50 p-3">
+                      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Score Reasons
+                      </h3>
+                      <ul className="space-y-1 text-xs text-slate-300">
+                        {selectedZone.scoreBreakdown.reasons.map((reason, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                              style={{
+                                backgroundColor:
+                                  DARK_SEVERITY_STYLES[selectedZone.severity].hex,
+                              }}
+                            />
+                            <span>{reason}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {/* Zone Reports with live Verify toggle */}
+                    <div className="space-y-2">
+                      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Reports in {selectedZone.id} ({selectedZoneReports.length})
+                      </h3>
+                      <div className="space-y-2">
+                        {selectedZoneReports.map((r) => (
+                          <div
+                            key={r.id}
+                            className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-2.5 text-xs transition hover:border-white/[0.12]"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-mono text-[10px] text-slate-400">
+                                {r.id} · {r.source.toUpperCase()} ·{" "}
+                                {formatRelativeTime(r.createdAt)}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {r.immediateLifeThreat && (
+                                  <span className="rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                                    Life Threat
+                                  </span>
+                                )}
+                                {r.status !== "verified" ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      actions.setReportStatus(
+                                        r.id,
+                                        "verified",
+                                        "Verified from zone details panel."
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 transition hover:bg-emerald-500/30"
+                                  >
+                                    <CheckCircle2 className="h-3 w-3" /> Verify
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      actions.setReportStatus(
+                                        r.id,
+                                        "unverified",
+                                        "Marked unverified for re-check."
+                                      )
+                                    }
+                                    className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 transition hover:bg-white/10"
+                                  >
+                                    Verified
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            <p className="mt-1 font-medium text-slate-100">{r.title}</p>
+                            <p className="mt-0.5 text-[11px] text-slate-400">
+                              {r.peopleAffected} affected · {r.vulnerableCount} vulnerable ·{" "}
+                              {r.needs.map((n) => NEED_LABELS[n]).join(", ")}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            )}
-          </section>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.section>
         </div>
 
         {/* Simulated Alerts Log */}
-        <section className="rounded-xl border border-slate-800 bg-slate-900/90 p-4 shadow-lg">
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.36, delay: 0.22 }}
+          className="glass-panel rounded-2xl p-4"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
               <BellRing className="h-3.5 w-3.5 text-amber-400" />
               Simulated Authority Alerts ({state.alerts.length})
             </h2>
-            <span className="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
-              LOCAL SIMULATION ONLY · NO REAL SERVICES CONTACTED
+            <span className="rounded-full border border-amber-400/25 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
+              LOCAL SIMULATION · NO REAL SERVICES CONTACTED
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
             {state.alerts.slice(0, 4).map((alert) => (
               <div
                 key={alert.id}
-                className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 text-xs"
+                className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3 text-xs transition hover:border-white/[0.12]"
               >
                 <div className="flex items-center justify-between gap-2 text-[10px]">
                   <span className="font-mono font-semibold text-amber-300">
@@ -899,12 +1174,12 @@ export function DashboardClient() {
               </div>
             ))}
           </div>
-        </section>
+        </motion.section>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 pb-2 text-[11px] text-slate-500">
           <span>
-            RescueMission simulated demo · localStorage persistence · No external APIs or
-            real emergency services contacted.
+            RescueMission simulated demo · localStorage persistence · No real emergency
+            services contacted.
           </span>
           <span>
             Map tiles &copy;{" "}
@@ -919,6 +1194,72 @@ export function DashboardClient() {
           </span>
         </footer>
       </main>
+    </div>
+  );
+}
+
+function StatTile({
+  label,
+  value,
+  sub,
+  tone,
+  pulse = false,
+  icon,
+}: {
+  label: string;
+  value: number;
+  sub: string;
+  tone: "red" | "sky" | "slate" | "emerald" | "indigo" | "amber";
+  pulse?: boolean;
+  icon: React.ReactNode;
+}) {
+  const toneStyles: Record<typeof tone, string> = {
+    red: "text-red-400 bg-red-500/12 border-red-400/20",
+    sky: "text-sky-400 bg-sky-500/12 border-sky-400/20",
+    slate: "text-slate-300 bg-white/[0.06] border-white/[0.08]",
+    emerald: "text-emerald-400 bg-emerald-500/12 border-emerald-400/20",
+    indigo: "text-indigo-400 bg-indigo-500/12 border-indigo-400/20",
+    amber: "text-amber-300 bg-amber-500/12 border-amber-400/20",
+  };
+  const valueColor: Record<typeof tone, string> = {
+    red: "text-red-300",
+    sky: "text-white",
+    slate: "text-white",
+    emerald: "text-emerald-300",
+    indigo: "text-indigo-200",
+    amber: "text-amber-200",
+  };
+
+  return (
+    <div className="glass-tile group rounded-2xl p-3 transition hover:border-white/[0.14]">
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          {label}
+        </span>
+        <span
+          className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${toneStyles[tone]}`}
+        >
+          {pulse && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-2 w-2">
+              <span
+                className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
+                  tone === "red" ? "bg-red-400" : "bg-amber-400"
+                }`}
+              />
+              <span
+                className={`relative inline-flex h-2 w-2 rounded-full ${
+                  tone === "red" ? "bg-red-500" : "bg-amber-400"
+                }`}
+              />
+            </span>
+          )}
+          {icon}
+        </span>
+      </div>
+      <p className={`mt-1.5 font-mono text-2xl font-bold leading-none ${valueColor[tone]}`}>
+        {value}
+      </p>
+      <p className="mt-1 truncate text-[10px] text-slate-500">{sub}</p>
     </div>
   );
 }
