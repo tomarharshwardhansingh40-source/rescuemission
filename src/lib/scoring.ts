@@ -1,3 +1,8 @@
+import {
+  getDisasterLabel,
+  getDisasterScoringWeights,
+  getDominantDisasterType,
+} from "@/lib/disasters";
 import type {
   Report,
   SeverityLevel,
@@ -150,25 +155,31 @@ export function calculateZoneScore(
     timeWithoutHelp: timeRaw,
   };
 
+  const dominantDisaster = getDominantDisasterType(
+    activeReports,
+    zone.disasterType ?? "flood"
+  );
+  const weights = getDisasterScoringWeights(dominantDisaster);
+
   const weightedContributions: ZoneScoringFactors = {
     immediateThreatToLife: +(
-      factors.immediateThreatToLife * SCORING_WEIGHTS.immediateThreatToLife
+      factors.immediateThreatToLife * weights.immediateThreatToLife
     ).toFixed(1),
     peopleAffected: +(
-      factors.peopleAffected * SCORING_WEIGHTS.peopleAffected
+      factors.peopleAffected * weights.peopleAffected
     ).toFixed(1),
     vulnerablePeople: +(
-      factors.vulnerablePeople * SCORING_WEIGHTS.vulnerablePeople
+      factors.vulnerablePeople * weights.vulnerablePeople
     ).toFixed(1),
     hazardSeverityAndForecast: +(
       factors.hazardSeverityAndForecast *
-      SCORING_WEIGHTS.hazardSeverityAndForecast
+      weights.hazardSeverityAndForecast
     ).toFixed(1),
     isolationAndAccess: +(
-      factors.isolationAndAccess * SCORING_WEIGHTS.isolationAndAccess
+      factors.isolationAndAccess * weights.isolationAndAccess
     ).toFixed(1),
     timeWithoutHelp: +(
-      factors.timeWithoutHelp * SCORING_WEIGHTS.timeWithoutHelp
+      factors.timeWithoutHelp * weights.timeWithoutHelp
     ).toFixed(1),
   };
 
@@ -199,6 +210,15 @@ export function calculateZoneScore(
   }
 
   const reasons: string[] = [];
+  if (dominantDisaster !== "flood") {
+    reasons.push(
+      `Using ${getDisasterLabel(dominantDisaster)} priority weights (${Math.round(
+        weights.immediateThreatToLife * 100
+      )}% threat, ${Math.round(weights.vulnerablePeople * 100)}% vulnerable, ${Math.round(
+        weights.isolationAndAccess * 100
+      )}% access)`
+    );
+  }
   if (hasConfirmedLifeThreat) {
     reasons.push(
       `${confirmedLifeThreatReports.length} verified life-threatening SOS report${

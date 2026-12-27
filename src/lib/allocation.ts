@@ -1,3 +1,4 @@
+import { DISASTER_CONFIGS, getDominantDisasterType } from "@/lib/disasters";
 import type {
   AllocationRecommendation,
   GeoPoint,
@@ -24,6 +25,13 @@ function preferredResourceTypesForZone(zone: Zone, reports: Report[]): ResourceT
   const zoneReports = reports.filter(
     (r) => r.zoneId === zone.id && r.status !== "merged" && r.status !== "duplicate"
   );
+  const dominantDisaster = getDominantDisasterType(
+    zoneReports,
+    zone.disasterType ?? "flood"
+  );
+  if (dominantDisaster !== "flood") {
+    return DISASTER_CONFIGS[dominantDisaster].preferredResources;
+  }
   const needs = new Set(zoneReports.flatMap((r) => r.needs));
   const preferred: ResourceType[] = [];
 

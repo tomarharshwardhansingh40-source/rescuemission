@@ -1,5 +1,15 @@
 export type SeverityLevel = "critical" | "high" | "moderate" | "low";
 
+export type DisasterType =
+  | "flood"
+  | "earthquake"
+  | "cyclone"
+  | "landslide"
+  | "fire"
+  | "building_collapse"
+  | "heatwave"
+  | "industrial_accident";
+
 export type ReportSource = "app" | "web" | "sms" | "call" | "field";
 
 export type VerificationStatus = "verified" | "unverified" | "duplicate" | "merged";
@@ -21,6 +31,8 @@ export interface GeoPoint {
 export interface Report {
   id: string;
   zoneId: string;
+  disasterType?: DisasterType;
+  disasterDetails?: Record<string, string>;
   title: string;
   description: string;
   reporterName: string;
@@ -66,6 +78,7 @@ export interface Zone {
   id: string;
   name: string;
   wardRange: string;
+  disasterType?: DisasterType;
   center: GeoPoint;
   radiusMeters: number;
   populationAtRisk: number;

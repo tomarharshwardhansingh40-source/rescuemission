@@ -17,6 +17,7 @@ import type {
   AuditEntry,
   Complaint,
   ComplaintCategory,
+  DisasterType,
   Report,
   ReportNeed,
   ReportSource,
@@ -48,6 +49,8 @@ function makeAudit(
 
 export interface NewReportInput {
   zoneId: string;
+  disasterType?: DisasterType;
+  disasterDetails?: Record<string, string>;
   title: string;
   description: string;
   reporterName: string;
@@ -218,6 +221,8 @@ function reducer(state: RescueState, action: Action): RescueState {
       const newReport: Report = {
         id,
         zoneId: action.payload.zoneId,
+        disasterType: action.payload.disasterType ?? "flood",
+        disasterDetails: action.payload.disasterDetails,
         title: action.payload.title.trim(),
         description: action.payload.description.trim(),
         reporterName: action.payload.reporterName.trim() || "Anonymous Citizen",

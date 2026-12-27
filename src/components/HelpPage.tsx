@@ -3,13 +3,19 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Loader2, PhoneCall } from "lucide-react";
+import {
+  DISASTER_CONFIGS,
+  DISASTER_TYPES,
+} from "@/lib/disasters";
 import { useRescueStore } from "@/lib/store";
 import { shortZoneLabel } from "@/lib/ui";
-import type { ReportNeed } from "@/types/rescue";
+import type { DisasterType, ReportNeed } from "@/types/rescue";
 
 export function HelpPage() {
   const { state, actions } = useRescueStore();
 
+  const [disasterType, setDisasterType] = useState<DisasterType>("flood");
+  const [disasterDetails, setDisasterDetails] = useState<Record<string, string>>({});
   const [zoneId, setZoneId] = useState(state.zones[0]?.id ?? "Z-01");
   const [message, setMessage] = useState("");
   const [people, setPeople] = useState(4);
@@ -17,6 +23,8 @@ export function HelpPage() {
   const [reading, setReading] = useState(false);
   const [readNote, setReadNote] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+
+  const disasterConfig = DISASTER_CONFIGS[disasterType];
 
   const handleReadMessage = async () => {
     if (!message.trim()) return;
@@ -52,13 +60,20 @@ export function HelpPage() {
     if (!clean) return;
     const count = Math.max(1, Number(people) || 1);
     const newId = `R-${101 + state.reports.length}`;
-    const needs: ReportNeed[] = immediateDanger
-      ? ["boat", "evacuation"]
-      : ["evacuation"];
+    const needs: ReportNeed[] = Array.from(
+      new Set([
+        ...disasterConfig.defaultNeeds,
+        ...(immediateDanger ? (["evacuation", "medical"] as ReportNeed[]) : []),
+      ])
+    );
 
     actions.addReport({
       zoneId,
-      title: clean.length > 68 ? `${clean.slice(0, 65)}...` : clean,
+      disasterType,
+      disasterDetails,
+      title: `${disasterConfig.label}: ${
+        clean.length > 56 ? `${clean.slice(0, 53)}...` : clean
+      }`,
       description: clean,
       reporterName: "Citizen Request (Demo)",
       reporterPhone: "Demo Local",
@@ -67,7 +82,8 @@ export function HelpPage() {
       peopleAffected: count,
       vulnerableCount: immediateDanger ? Math.min(count, 2) : 0,
       needs,
-      waterDepthCm: immediateDanger ? 140 : 85,
+      waterDepthCm:
+        disasterType === "flood" ? (immediateDanger ? 140 : 85) : 0,
       immediateLifeThreat: immediateDanger,
       initialStatus: immediateDanger ? "verified" : "unverified",
     });
@@ -135,6 +151,85 @@ export function HelpPage() {
             <p className="text-base text-muted">
               Tell us where you are and how many people need help.
             </p>
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="help-disaster" className="block text-sm font-medium text-ink">
+              What kind of emergency?
+            </label>
+            <select
+              id="help-disaster"
+              value={disasterType}
+              onChange={(e) => {
+                setDisasterType(e.target.value as DisasterType);
+                setDisasterDetails({});
+              }}
+              className="w-full rounded-sm border border-rule bg-panel px-3 py-3 text-base text-ink"
+            >
+              {DISASTER_TYPES.map((dt) => (
+                <option key={dt} value={dt}>
+                  {DISASTER_CONFIGS[dt].label} ({DISASTER_CONFIGS[dt].hindi})
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted">
+              {disasterConfig.summary} Typical help: {disasterConfig.resourceGuidance}.
+            </p>
+          </div>
+
+          <div className="space-y-3 rounded-sm border border-rule bg-canvas p-3.5">
+            {disasterConfig.questions.map((q) => (
+              <div key={q.key} className="space-y-1">
+                <label
+                  htmlFor={`q-${q.key}`}
+                  className="block text-sm font-medium text-ink"
+                >
+                  {q.label}
+                </label>
+                {q.type === "select" && q.options ? (
+                  <select
+                    id={`q-${q.key}`}
+                    value={disasterDetails[q.key] ?? ""}
+                    onChange={(e) =>
+                      setDisasterDetails((prev) => ({
+                        ...prev,
+                        [q.key]: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-sm border border-rule bg-panel px-3 py-2.5 text-sm text-ink"
+                  >
+                    <option value="">{q.placeholder || "Choose option"}</option>
+                    {q.options.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className="flex gap-2">
+                    {["Yes", "No", "Not sure"].map((choice) => (
+                      <button
+                        key={choice}
+                        type="button"
+                        onClick={() =>
+                          setDisasterDetails((prev) => ({
+                            ...prev,
+                            [q.key]: choice,
+                          }))
+                        }
+                        className={`rounded-sm border px-3 py-1.5 text-sm font-medium ${
+                          disasterDetails[q.key] === choice
+                            ? "border-water bg-water text-panel"
+                            : "border-rule bg-panel text-ink hover:bg-water-wash"
+                        }`}
+                      >
+                        {choice}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
 
           <div className="space-y-1.5">
