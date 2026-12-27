@@ -12,6 +12,7 @@ export function AlertsPage() {
   const { nowMs, sessionStartMs } = useDutyClock();
   const [filter, setFilter] = useState<"all" | "unacked" | "escalated" | "acked">("all");
   const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
+  const [showHistory, setShowHistory] = useState(false);
 
   const pendingRecs = useMemo(
     () => state.recommendations.filter((r) => r.status === "pending"),
@@ -142,135 +143,143 @@ export function AlertsPage() {
         )}
       </section>
 
-      {/* Alerts + History */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <section className="rounded-sm border border-rule bg-panel xl:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-2.5">
-            <h2 className="font-display text-lg font-bold text-ink">
-              Alert status ({filteredAlerts.length})
-            </h2>
-            <div className="flex flex-wrap gap-1">
-              {(["all", "unacked", "escalated", "acked"] as const).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => setFilter(k)}
-                  className={`rounded-sm border px-2 py-1 text-[11px] font-medium ${
-                    filter === k
-                      ? "border-ink bg-ink text-panel"
-                      : "border-rule bg-panel text-ink hover:bg-canvas"
-                  }`}
-                >
-                  {k === "all"
-                    ? "All"
-                    : k === "unacked"
-                    ? "Open"
-                    : k === "escalated"
-                    ? "Escalated"
-                    : "Acknowledged"}
-                </button>
-              ))}
-            </div>
+      {/* Alerts list + collapsible Duty history */}
+      <section className="rounded-sm border border-rule bg-panel">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-2.5">
+          <h2 className="font-display text-lg font-bold text-ink">
+            Alert status ({filteredAlerts.length})
+          </h2>
+          <div className="flex flex-wrap gap-1">
+            {(["all", "unacked", "escalated", "acked"] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setFilter(k)}
+                className={`rounded-sm border px-2 py-1 text-xs font-medium ${
+                  filter === k
+                    ? "border-ink bg-ink text-panel"
+                    : "border-rule bg-panel text-ink hover:bg-canvas"
+                }`}
+              >
+                {k === "all"
+                  ? "All"
+                  : k === "unacked"
+                  ? "Open"
+                  : k === "escalated"
+                  ? "Escalated"
+                  : "Acknowledged"}
+              </button>
+            ))}
           </div>
+        </div>
 
-          <div className="divide-y divide-rule">
-            {filteredAlerts.map((alert) => {
-              const createdMs = new Date(alert.createdAt).getTime();
-              const isSessionAlert = createdMs >= sessionStartMs - 2000;
-              const elapsedSec = Math.max(0, Math.floor((nowMs - createdMs) / 1000));
-              const remainingSec = Math.max(0, 30 - elapsedSec);
-              const isUnacked =
-                alert.status === "delivered" || alert.status === "pending";
-              const isEscalated = alert.status === "escalated";
+        <div className="divide-y divide-rule">
+          {filteredAlerts.map((alert) => {
+            const createdMs = new Date(alert.createdAt).getTime();
+            const isSessionAlert = createdMs >= sessionStartMs - 2000;
+            const elapsedSec = Math.max(0, Math.floor((nowMs - createdMs) / 1000));
+            const remainingSec = Math.max(0, 30 - elapsedSec);
+            const isUnacked =
+              alert.status === "delivered" || alert.status === "pending";
+            const isEscalated = alert.status === "escalated";
 
-              return (
-                <div
-                  key={alert.id}
-                  className={`flex flex-col justify-between gap-2 px-4 py-3 text-xs sm:flex-row sm:items-start ${
-                    isEscalated ? "border-l-[3px] border-l-critical bg-[#FBEAEA]" : ""
-                  }`}
-                >
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums">
-                      <span className="font-semibold text-ink">
-                        {alert.id} ·{" "}
-                        <Link
-                          href={`/zones/${alert.zoneId}`}
-                          className="text-water hover:underline"
-                        >
-                          {shortZoneLabel(alert.zoneId)}
-                        </Link>
-                      </span>
-                      <span
-                        className={`rounded-sm border px-1.5 py-[1px] font-semibold ${
-                          alert.status === "acknowledged"
-                            ? "border-rule bg-canvas text-muted"
-                            : isEscalated
-                            ? "border-critical bg-critical text-panel"
-                            : "border-warning bg-[#FDF5E1] text-warning-ink"
-                        }`}
+            return (
+              <div
+                key={alert.id}
+                className={`flex flex-col justify-between gap-2 px-4 py-3 text-xs sm:flex-row sm:items-start ${
+                  isEscalated ? "border-l-[3px] border-l-critical bg-[#FBEAEA]" : ""
+                }`}
+              >
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums">
+                    <span className="font-semibold text-ink">
+                      {alert.id} ·{" "}
+                      <Link
+                        href={`/zones/${alert.zoneId}`}
+                        className="text-water hover:underline"
                       >
-                        {alert.status === "acknowledged"
-                          ? "Acknowledged"
+                        {shortZoneLabel(alert.zoneId)}
+                      </Link>
+                    </span>
+                    <span
+                      className={`rounded-sm border px-1.5 py-[1px] font-semibold ${
+                        alert.status === "acknowledged"
+                          ? "border-rule bg-canvas text-muted"
                           : isEscalated
-                          ? `Escalated L${alert.escalationLevel}`
-                          : alert.status === "pending"
-                          ? "Pending"
-                          : "Delivered"}
+                          ? "border-critical bg-critical text-panel"
+                          : "border-warning bg-[#FDF5E1] text-warning-ink"
+                      }`}
+                    >
+                      {alert.status === "acknowledged"
+                        ? "Acknowledged"
+                        : isEscalated
+                        ? `Escalated L${alert.escalationLevel}`
+                        : alert.status === "pending"
+                        ? "Pending"
+                        : "Delivered"}
+                    </span>
+                    {isUnacked && isSessionAlert && remainingSec > 0 && (
+                      <span className="font-semibold text-warning-ink">
+                        Escalates in {remainingSec}s
                       </span>
-                      {isUnacked && isSessionAlert && remainingSec > 0 && (
-                        <span className="font-semibold text-warning-ink">
-                          Escalates in {remainingSec}s
-                        </span>
-                      )}
-                      <span className="text-muted">
-                        {formatTimeIST(alert.createdAt)} IST ·{" "}
-                        {alert.channels.join(", ")}
-                      </span>
-                    </div>
-                    <p className="font-semibold text-ink">{alert.title}</p>
-                    <p className="text-muted">{alert.message}</p>
-                    <p className="text-[11px] text-muted">
-                      To: {alert.recipientGroup}
-                      {alert.acknowledgedBy ? ` · Ack by ${alert.acknowledgedBy}` : ""}
-                    </p>
+                    )}
+                    <span className="text-muted">
+                      {formatTimeIST(alert.createdAt)} IST
+                    </span>
                   </div>
-
-                  {alert.status !== "acknowledged" && (
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => actions.acknowledgeAlert(alert.id)}
-                        className="rounded-sm border border-water bg-water px-2.5 py-1.5 text-xs font-medium text-panel hover:bg-[#245974]"
-                      >
-                        Acknowledge alert
-                      </button>
-                      {!isEscalated && (
-                        <button
-                          type="button"
-                          onClick={() => actions.escalateAlert(alert.id)}
-                          className="rounded-sm border border-rule bg-panel px-2 py-1.5 text-xs font-medium text-ink hover:bg-canvas"
-                        >
-                          Escalate now
-                        </button>
-                      )}
-                    </div>
+                  <p className="text-sm font-semibold text-ink">{alert.title}</p>
+                  <p className="text-muted">{alert.message}</p>
+                  {alert.acknowledgedBy && (
+                    <p className="text-[11px] text-water">
+                      Acknowledged by {alert.acknowledgedBy}
+                    </p>
                   )}
                 </div>
-              );
-            })}
-          </div>
-        </section>
 
-        {/* Duty history / audit log */}
-        <section className="rounded-sm border border-rule bg-panel xl:col-span-5">
-          <div className="flex items-center justify-between border-b border-rule px-4 py-2.5">
-            <h2 className="font-display text-lg font-bold text-ink">
-              Duty history ({state.auditLog.length})
-            </h2>
-            <span className="text-xs text-muted">IST</span>
-          </div>
-          <div className="max-h-[640px] divide-y divide-rule overflow-y-auto">
+                {alert.status !== "acknowledged" && (
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => actions.acknowledgeAlert(alert.id)}
+                      className="rounded-sm border border-water bg-water px-2.5 py-1.5 text-xs font-medium text-panel hover:bg-[#245974]"
+                    >
+                      Acknowledge alert
+                    </button>
+                    {!isEscalated && (
+                      <button
+                        type="button"
+                        onClick={() => actions.escalateAlert(alert.id)}
+                        className="rounded-sm border border-rule bg-panel px-2 py-1.5 text-xs font-medium text-ink hover:bg-canvas"
+                      >
+                        Escalate now
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Duty history moved behind a click */}
+      <section className="rounded-sm border border-rule bg-panel">
+        <button
+          type="button"
+          onClick={() => setShowHistory((v) => !v)}
+          aria-expanded={showHistory}
+          className="flex w-full items-center justify-between px-4 py-3 text-left"
+        >
+          <span className="font-display text-lg font-bold text-ink">
+            Duty history ({state.auditLog.length})
+          </span>
+          <span className="text-sm font-medium text-water">
+            {showHistory ? "Hide history" : "Show history"}
+          </span>
+        </button>
+
+        {showHistory && (
+          <div className="max-h-[520px] divide-y divide-rule overflow-y-auto border-t border-rule">
             {state.auditLog.map((entry) => (
               <div key={entry.id} className="px-4 py-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums text-muted">
@@ -285,8 +294,8 @@ export function AlertsPage() {
               </div>
             ))}
           </div>
-        </section>
-      </div>
+        )}
+      </section>
     </div>
   );
 }

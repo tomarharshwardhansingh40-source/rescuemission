@@ -126,8 +126,50 @@ export function ResourcesPage() {
         </div>
       </section>
 
-      {/* Inventory table */}
-      <section className="overflow-x-auto rounded-sm border border-rule bg-panel">
+      {/* Inventory list: stacked rows on mobile (no horizontal scroll), table on desktop */}
+      <section className="divide-y divide-rule rounded-sm border border-rule bg-panel md:hidden">
+        {filtered.map((res) => (
+          <div key={res.id} className="space-y-2 p-3.5 text-sm">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-semibold text-ink">{res.name}</p>
+                <p className="text-xs text-muted">
+                  {RESOURCE_TYPE_LABELS[res.type]} · {res.capacity} {res.capacityUnit}
+                </p>
+              </div>
+              <span
+                className={`shrink-0 rounded-sm border px-1.5 py-[1px] text-xs font-semibold ${
+                  STATUS_BADGE[res.status]
+                }`}
+              >
+                {STATUS_TEXT[res.status]}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2 text-xs text-muted">
+              <span className="truncate">{res.baseName}</span>
+              <select
+                aria-label={`Change status for ${res.name}`}
+                value={res.status}
+                onChange={(e) =>
+                  actions.updateResourceStatus(
+                    res.id,
+                    e.target.value as ResourceStatus
+                  )
+                }
+                className="rounded-sm border border-rule bg-panel px-2 py-1 text-xs text-ink"
+              >
+                <option value="available">Available</option>
+                <option value="assigned">Assigned</option>
+                <option value="en_route">En route</option>
+                <option value="deployed">Deployed</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="hidden overflow-x-auto rounded-sm border border-rule bg-panel md:block">
         <table className="w-full min-w-[760px] border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-rule bg-canvas text-xs font-medium text-muted">

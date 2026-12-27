@@ -20,14 +20,14 @@ const COPY = {
     call112: "Call 112",
     demoBanner:
       "Demo tracker only: no real authority is connected. Complainant name and phone are never shown publicly.",
-    heading: "Track complaint",
-    subheading: "Enter your complaint ID to check live demo status.",
+    heading: "Track my report",
+    subheading: "Enter a report ID (R-...) or complaint ID (CMP-...) to check status.",
     fileLink: "File a complaint",
     officerLink: "Officer view",
-    placeholder: "Complaint ID (e.g. CMP-2026-001)",
+    placeholder: "Report or complaint ID (e.g. R-101 or CMP-2026-001)",
     search: "Check status",
     demoIds: "Demo IDs:",
-    notFound: "No complaint found with that ID.",
+    notFound: "No report or complaint found with that ID.",
     escalatedTitle: "Escalated to senior officer",
     escalatedSub: "No reply arrived within 30 seconds (demo timing).",
     identityNote: "Privacy: complainant details are hidden on public tracking.",
@@ -85,6 +85,12 @@ export function TrackComplaintPage() {
     if (!clean) return null;
     return state.complaints.find((c) => c.id.toUpperCase() === clean) ?? null;
   }, [state.complaints, queryId]);
+
+  const trackedReport = useMemo(() => {
+    const clean = queryId.trim().toUpperCase();
+    if (!clean || complaint) return null;
+    return state.reports.find((r) => r.id.toUpperCase() === clean) ?? null;
+  }, [state.reports, queryId, complaint]);
 
   const handleLookup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,7 +189,20 @@ export function TrackComplaintPage() {
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
           <span>{t.demoIds}</span>
-          {state.complaints.slice(0, 5).map((c) => (
+          {state.reports.slice(0, 2).map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => {
+                setInputId(r.id);
+                setQueryId(r.id);
+              }}
+              className="rounded-sm border border-rule bg-canvas px-2 py-0.5 tabular-nums text-ink hover:bg-[#DFE6E9]"
+            >
+              {r.id}
+            </button>
+          ))}
+          {state.complaints.slice(0, 3).map((c) => (
             <button
               key={c.id}
               type="button"
@@ -199,12 +218,52 @@ export function TrackComplaintPage() {
         </div>
       </section>
 
-      {/* Public complaint status card — strictly NO complainant name or phone */}
-      {!complaint ? (
+      {/* Public status card — strictly NO name or phone shown */}
+      {!complaint && !trackedReport ? (
         <section className="rounded-sm border border-rule bg-panel p-6 text-center text-sm text-muted">
           {t.notFound}
         </section>
-      ) : (
+      ) : trackedReport ? (
+        <section className="space-y-4 rounded-sm border border-rule bg-panel p-4 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-rule pb-3">
+            <div>
+              <p className="font-display text-sm font-bold tabular-nums text-muted">
+                {trackedReport.id} · {shortZoneLabel(trackedReport.zoneId)}
+              </p>
+              <h2 className="font-display text-2xl font-bold text-ink">
+                {trackedReport.title}
+              </h2>
+            </div>
+            <span className="rounded-sm border border-water bg-[#EBF3F7] px-2.5 py-1 text-xs font-semibold capitalize text-water">
+              {trackedReport.status}
+            </span>
+          </div>
+          <p className="text-sm leading-relaxed text-ink">
+            {trackedReport.description}
+          </p>
+          <dl className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+            <div>
+              <dt className="text-muted">{t.location}</dt>
+              <dd className="font-semibold text-ink">{trackedReport.landmark}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">People</dt>
+              <dd className="font-semibold tabular-nums text-ink">
+                {trackedReport.peopleAffected}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted">{t.filed}</dt>
+              <dd className="font-semibold tabular-nums text-ink">
+                {formatTimeIST(trackedReport.createdAt)} IST
+              </dd>
+            </div>
+          </dl>
+          <p className="border-l-2 border-water bg-[#EBF3F7] px-3 py-1.5 text-xs text-ink">
+            {t.identityNote}
+          </p>
+        </section>
+      ) : complaint ? (
         <section className="space-y-4 rounded-sm border border-rule bg-panel p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2 border-b border-rule pb-3">
             <div>
@@ -311,7 +370,7 @@ export function TrackComplaintPage() {
             </div>
           )}
         </section>
-      )}
+      ) : null}
     </div>
   );
 }

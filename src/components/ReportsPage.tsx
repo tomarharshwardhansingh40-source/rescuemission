@@ -54,8 +54,9 @@ export function ReportsPage() {
   const [triagePreview, setTriagePreview] = useState<TriagePreview | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  // Per-row duplicate merge selection
+  // Per-row duplicate merge selection & disclosure toggle
   const [dupTargetById, setDupTargetById] = useState<Record<string, string>>({});
+  const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
 
   const zoneMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -405,81 +406,101 @@ export function ReportsPage() {
                   )}
                 </div>
 
-                {/* Actions: verify / mark duplicate */}
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                  {report.status !== "verified" && report.status !== "merged" && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        actions.setReportStatus(
-                          report.id,
-                          "verified",
-                          "Verified from Reports page."
-                        )
-                      }
-                      className="rounded-sm border border-water bg-water px-2.5 py-1.5 text-xs font-medium text-panel hover:bg-[#245974]"
-                    >
-                      Verify report
-                    </button>
-                  )}
-                  {report.status === "verified" && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        actions.setReportStatus(
-                          report.id,
-                          "unverified",
-                          "Marked unverified for re-check."
-                        )
-                      }
-                      className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas"
-                    >
-                      Mark unverified
-                    </button>
-                  )}
-
-                  {report.status !== "duplicate" && report.status !== "merged" && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        actions.setReportStatus(
-                          report.id,
-                          "duplicate",
-                          "Flagged as duplicate on Reports page."
-                        )
-                      }
-                      className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas"
-                    >
-                      Mark duplicate
-                    </button>
-                  )}
-
-                  {report.status !== "merged" && mergeCandidates.length > 0 && (
-                    <div className="flex items-center gap-1">
-                      <select
-                        aria-label={`Target report to merge ${report.id} into`}
-                        value={selectedTarget}
-                        onChange={(e) =>
-                          setDupTargetById((prev) => ({
-                            ...prev,
-                            [report.id]: e.target.value,
-                          }))
-                        }
-                        className="rounded-sm border border-rule bg-panel px-1.5 py-1 text-[11px] text-ink"
-                      >
-                        {mergeCandidates.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.id}
-                          </option>
-                        ))}
-                      </select>
+                {/* Actions: one main action visible, secondary controls behind click */}
+                <div className="flex shrink-0 flex-col items-start gap-2 lg:items-end">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {report.status !== "verified" && report.status !== "merged" && (
                       <button
                         type="button"
-                        onClick={() => actions.mergeDuplicate(report.id, selectedTarget)}
-                        className="rounded-sm border border-ink bg-panel px-2 py-1 text-[11px] font-medium text-ink hover:bg-canvas"
+                        onClick={() =>
+                          actions.setReportStatus(
+                            report.id,
+                            "verified",
+                            "Verified from Reports page."
+                          )
+                        }
+                        className="rounded-sm border border-water bg-water px-3 py-1.5 text-xs font-medium text-panel hover:bg-[#245974]"
                       >
-                        Merge into {selectedTarget}
+                        Verify report
                       </button>
+                    )}
+                    {report.status === "verified" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          actions.setReportStatus(
+                            report.id,
+                            "unverified",
+                            "Marked unverified for re-check."
+                          )
+                        }
+                        className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas"
+                      >
+                        Mark unverified
+                      </button>
+                    )}
+
+                    {report.status !== "merged" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedRowId((prev) =>
+                            prev === report.id ? null : report.id
+                          )
+                        }
+                        className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-canvas hover:text-ink"
+                      >
+                        {expandedRowId === report.id ? "Hide actions" : "More actions"}
+                      </button>
+                    )}
+                  </div>
+
+                  {expandedRowId === report.id && report.status !== "merged" && (
+                    <div className="flex flex-wrap items-center gap-1.5 border border-rule bg-canvas p-2">
+                      {report.status !== "duplicate" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            actions.setReportStatus(
+                              report.id,
+                              "duplicate",
+                              "Flagged as duplicate on Reports page."
+                            )
+                          }
+                          className="rounded-sm border border-rule bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-[#DFE6E9]"
+                        >
+                          Mark duplicate
+                        </button>
+                      )}
+
+                      {mergeCandidates.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1">
+                          <select
+                            aria-label={`Target report to merge ${report.id} into`}
+                            value={selectedTarget}
+                            onChange={(e) =>
+                              setDupTargetById((prev) => ({
+                                ...prev,
+                                [report.id]: e.target.value,
+                              }))
+                            }
+                            className="rounded-sm border border-rule bg-panel px-1.5 py-1 text-xs text-ink"
+                          >
+                            {mergeCandidates.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.id}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => actions.mergeDuplicate(report.id, selectedTarget)}
+                            className="rounded-sm border border-ink bg-panel px-2 py-1 text-xs font-medium text-ink hover:bg-[#DFE6E9]"
+                          >
+                            Merge into {selectedTarget}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

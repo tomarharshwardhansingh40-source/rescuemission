@@ -6,9 +6,10 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   FileText,
-  Map as MapIcon,
+  Home,
   MapPin,
   MessageSquareWarning,
+  MoreHorizontal,
   RotateCcw,
   Truck,
   Waves,
@@ -31,12 +32,17 @@ export function useDutyClock(): ClockContextValue {
   return React.useContext(ClockContext);
 }
 
+const PUBLIC_PATHS = new Set(["/", "/help", "/complaints", "/track"]);
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { state, actions } = useRescueStore();
 
+  const isPublicPage = PUBLIC_PATHS.has(pathname);
+
   const [clockIST, setClockIST] = useState("");
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [toolsOpen, setToolsOpen] = useState(false);
   const sessionStartRef = useRef<number>(Date.now());
   const autoEscalatedRef = useRef<Set<string>>(new Set());
   const autoEscalatedComplaintsRef = useRef<Set<string>>(new Set());
@@ -50,7 +56,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           timeZone: "Asia/Kolkata",
           hour: "2-digit",
           minute: "2-digit",
-          second: "2-digit",
           hour12: false,
         })
       );
@@ -95,63 +100,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         (r) => r.status === "unverified" || r.status === "duplicate"
       ).length,
       criticalZones: state.zones.filter((z) => z.severity === "critical").length,
-      freeUnits: state.resources.filter((r) => r.status === "available").length,
       unackedAlerts: state.alerts.filter((a) => a.status !== "acknowledged").length,
       openComplaints: state.complaints.filter((c) => c.status !== "closed").length,
     };
-  }, [state.reports, state.zones, state.resources, state.alerts, state.complaints]);
-
-  const navItems = [
-    {
-      href: "/",
-      label: "Overview",
-      icon: MapIcon,
-      match: pathname === "/",
-      badge: undefined as number | undefined,
-      badgeTone: "neutral" as const,
-    },
-    {
-      href: "/reports",
-      label: "Reports",
-      icon: FileText,
-      match: pathname.startsWith("/reports"),
-      badge: counts.reportsPending,
-      badgeTone: "warning" as const,
-    },
-    {
-      href: "/zones",
-      label: "Zones",
-      icon: MapPin,
-      match: pathname.startsWith("/zones"),
-      badge: counts.criticalZones,
-      badgeTone: "critical" as const,
-    },
-    {
-      href: "/resources",
-      label: "Resources",
-      icon: Truck,
-      match: pathname.startsWith("/resources"),
-      badge: counts.freeUnits,
-      badgeTone: "neutral" as const,
-    },
-    {
-      href: "/alerts",
-      label: "Alerts",
-      icon: Bell,
-      match: pathname.startsWith("/alerts"),
-      badge: counts.unackedAlerts,
-      badgeTone: "critical" as const,
-    },
-    {
-      href: "/complaints",
-      label: "Complaints",
-      shortLabel: "File",
-      icon: MessageSquareWarning,
-      match: pathname.startsWith("/complaints") || pathname.startsWith("/track"),
-      badge: counts.openComplaints,
-      badgeTone: "warning" as const,
-    },
-  ];
+  }, [state.reports, state.zones, state.alerts, state.complaints]);
 
   const elapsedSessionMinutes = Math.max(
     0,
@@ -167,6 +119,86 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [nowMs, elapsedSessionMinutes]
   );
 
+  // Calm public layout (no officer sidebar clutter on Home, Help, Track, File a complaint)
+  if (isPublicPage) {
+    return (
+      <ClockContext.Provider value={clockValue}>
+        <div className="min-h-screen w-full overflow-x-hidden bg-canvas text-ink">
+          {pathname !== "/" && (
+            <header className="border-b border-rule bg-panel">
+              <div className="mx-auto flex max-w-[760px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+                <Link
+                  href="/"
+                  className="font-display text-xl font-bold leading-none text-ink hover:text-water"
+                >
+                  RescueMission
+                </Link>
+                <Link
+                  href="/"
+                  className="text-sm font-medium text-water hover:underline"
+                >
+                  Home
+                </Link>
+              </div>
+            </header>
+          )}
+          <main className="w-full min-w-0">{children}</main>
+        </div>
+      </ClockContext.Provider>
+    );
+  }
+
+  const navItems = [
+    {
+      href: "/officer",
+      label: "Overview",
+      icon: Home,
+      match: pathname === "/officer",
+      badge: undefined as number | undefined,
+      tone: "neutral" as const,
+    },
+    {
+      href: "/reports",
+      label: "Reports",
+      icon: FileText,
+      match: pathname.startsWith("/reports"),
+      badge: counts.reportsPending,
+      tone: "warning" as const,
+    },
+    {
+      href: "/zones",
+      label: "Areas",
+      icon: MapPin,
+      match: pathname.startsWith("/zones"),
+      badge: counts.criticalZones,
+      tone: "critical" as const,
+    },
+    {
+      href: "/resources",
+      label: "Units",
+      icon: Truck,
+      match: pathname.startsWith("/resources"),
+      badge: undefined as number | undefined,
+      tone: "neutral" as const,
+    },
+    {
+      href: "/alerts",
+      label: "Alerts",
+      icon: Bell,
+      match: pathname.startsWith("/alerts"),
+      badge: counts.unackedAlerts,
+      tone: "critical" as const,
+    },
+    {
+      href: "/complaints/officer",
+      label: "Complaints",
+      icon: MessageSquareWarning,
+      match: pathname.startsWith("/complaints/officer"),
+      badge: counts.openComplaints,
+      tone: "warning" as const,
+    },
+  ];
+
   const badgeClass = (tone: "neutral" | "warning" | "critical") => {
     if (tone === "critical") return "border-critical bg-[#FBEAEA] text-critical";
     if (tone === "warning") return "border-warning bg-[#FDF5E1] text-warning-ink";
@@ -176,24 +208,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <ClockContext.Provider value={clockValue}>
       <div className="flex min-h-screen w-full overflow-x-hidden bg-canvas text-ink">
-        {/* Slim left sidebar (desktop/tablet) */}
+        {/* Slim left sidebar (desktop) */}
         <aside
-          aria-label="Primary navigation"
-          className="sticky top-0 hidden h-screen w-[68px] shrink-0 flex-col border-r border-rule bg-panel md:flex lg:w-[192px]"
+          aria-label="Officer navigation"
+          className="sticky top-0 hidden h-screen w-[196px] shrink-0 flex-col border-r border-rule bg-panel md:flex"
         >
-          <div className="border-b border-rule px-3 py-3 lg:px-4">
-            <Link href="/" className="block">
-              <span className="font-display text-xl font-bold leading-none tracking-tight text-ink">
-                <span className="lg:hidden">RM</span>
-                <span className="hidden lg:inline">RescueMission</span>
+          <div className="border-b border-rule px-4 py-4">
+            <Link href="/officer" className="block">
+              <span className="font-display text-xl font-bold leading-none text-ink">
+                RescueMission
               </span>
-              <span className="mt-1 hidden text-[11px] text-muted lg:block">
-                Indore duty board
-              </span>
+              <span className="mt-1 block text-xs text-muted">Officer view</span>
             </Link>
           </div>
 
-          <nav className="flex-1 divide-y divide-rule/60 py-1">
+          <nav className="flex-1 py-2">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -201,7 +230,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={item.match ? "page" : undefined}
-                  className={`relative flex items-center justify-center gap-2.5 px-3 py-3 text-sm font-medium transition-colors lg:justify-between lg:px-4 ${
+                  className={`relative flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium transition-colors ${
                     item.match
                       ? "bg-[#EBF3F7] text-ink"
                       : "text-muted hover:bg-[#F5F8F9] hover:text-ink"
@@ -219,12 +248,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         item.match ? "text-water" : "text-muted"
                       }`}
                     />
-                    <span className="hidden lg:inline">{item.label}</span>
+                    <span>{item.label}</span>
                   </span>
                   {typeof item.badge === "number" && item.badge > 0 && (
                     <span
-                      className={`hidden rounded-sm border px-1.5 py-[1px] font-display text-xs font-bold leading-tight tabular-nums lg:inline ${badgeClass(
-                        item.badgeTone
+                      className={`rounded-sm border px-1.5 py-[1px] font-display text-xs font-bold leading-tight tabular-nums ${badgeClass(
+                        item.tone
                       )}`}
                     >
                       {item.badge}
@@ -235,79 +264,105 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="hidden border-t border-rule px-4 py-3 text-[11px] leading-snug text-muted lg:block">
-            Simulated data only. No real emergency services are contacted.
+          <div className="border-t border-rule px-4 py-3 text-xs">
+            <Link href="/" className="font-medium text-water hover:underline">
+              Public home page
+            </Link>
+            <p className="mt-1.5 text-[11px] leading-snug text-muted">
+              Simulated data only. No real services contacted.
+            </p>
           </div>
         </aside>
 
-        {/* Main column */}
+        {/* Main content column */}
         <div className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
-          {/* Compact top duty bar */}
+          {/* Calm compact officer header with tools tucked behind a click */}
           <header className="sticky top-0 z-30 border-b border-rule bg-panel">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5">
+            <div className="flex items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
               <div className="flex min-w-0 items-baseline gap-2.5">
                 <Link
-                  href="/"
+                  href="/officer"
                   className="font-display text-lg font-bold leading-none text-ink md:hidden"
                 >
                   RescueMission
                 </Link>
-                <span className="text-xs font-medium text-ink">
-                  Indore district flood duty board
-                </span>
-                <span className="hidden border-l border-rule pl-2.5 text-xs text-muted sm:inline">
-                  Simulated exercise
+                <span className="truncate text-xs text-muted sm:text-sm">
+                  Indore flood demo
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="relative flex shrink-0 items-center gap-2">
                 {clockIST && (
-                  <span className="hidden font-display text-sm font-semibold tabular-nums text-ink sm:inline">
+                  <span className="hidden font-display text-sm font-semibold tabular-nums text-muted sm:inline">
                     {clockIST} IST
                   </span>
                 )}
                 <button
                   type="button"
-                  onClick={() => actions.simulateFloodWave()}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-water bg-water px-2.5 py-1.5 text-xs font-medium text-panel transition-colors hover:bg-[#245974]"
+                  onClick={() => setToolsOpen((v) => !v)}
+                  aria-expanded={toolsOpen}
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas"
                 >
-                  <Waves className="h-3.5 w-3.5" />
-                  Simulate flood
+                  <MoreHorizontal className="h-4 w-4" />
+                  Tools
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    autoEscalatedRef.current.clear();
-                    autoEscalatedComplaintsRef.current.clear();
-                    sessionStartRef.current = Date.now();
-                    actions.resetDemoData();
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-canvas"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset demo
-                </button>
+
+                {toolsOpen && (
+                  <div className="absolute right-0 top-10 z-40 w-52 divide-y divide-rule rounded-sm border border-ink bg-panel">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        actions.simulateFloodWave();
+                        setToolsOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-medium text-water hover:bg-[#EBF3F7]"
+                    >
+                      <Waves className="h-4 w-4" />
+                      Simulate flood surge
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        autoEscalatedRef.current.clear();
+                        autoEscalatedComplaintsRef.current.clear();
+                        sessionStartRef.current = Date.now();
+                        actions.resetDemoData();
+                        setToolsOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-medium text-ink hover:bg-canvas"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      Reset demo data
+                    </button>
+                    <Link
+                      href="/"
+                      onClick={() => setToolsOpen(false)}
+                      className="block px-3 py-2.5 text-sm text-muted hover:bg-canvas hover:text-ink"
+                    >
+                      Go to public home
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           </header>
 
-          <main className="min-w-0 flex-1">{children}</main>
+          <main className="w-full min-w-0 flex-1">{children}</main>
         </div>
 
-        {/* Bottom navigation bar (mobile) */}
+        {/* Clean 5-item bottom bar on mobile (Complaints accessible from header/Alerts/Home) */}
         <nav
-          aria-label="Mobile navigation"
-          className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-6 border-t border-rule bg-panel md:hidden"
+          aria-label="Mobile officer navigation"
+          className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-5 border-t border-rule bg-panel md:hidden"
         >
-          {navItems.map((item) => {
+          {navItems.slice(0, 5).map((item) => {
             const Icon = item.icon;
-            const mobileLabel = "shortLabel" in item && item.shortLabel ? item.shortLabel : item.label;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={item.match ? "page" : undefined}
-                className={`relative flex flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] font-medium ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
                   item.match ? "bg-[#EBF3F7] text-water" : "text-muted"
                 }`}
               >
@@ -317,12 +372,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className="absolute inset-x-0 top-0 h-[2px] bg-water"
                   />
                 )}
-                <Icon className="h-[17px] w-[17px]" />
-                <span className="leading-none">{mobileLabel}</span>
+                <Icon className="h-[18px] w-[18px]" />
+                <span className="leading-none">{item.label}</span>
                 {typeof item.badge === "number" &&
                   item.badge > 0 &&
-                  item.badgeTone === "critical" && (
-                    <span className="absolute right-2 top-1.5 h-2 w-2 rounded-sm bg-critical" />
+                  item.tone === "critical" && (
+                    <span className="absolute right-3 top-1.5 h-2 w-2 rounded-sm bg-critical" />
                   )}
               </Link>
             );

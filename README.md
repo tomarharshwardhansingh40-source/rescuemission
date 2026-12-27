@@ -8,8 +8,10 @@
 
 A slim left sidebar on desktop (bottom navigation bar on mobile) connects all pages to one shared in-memory store with `localStorage` persistence:
 
-- **`/` (Overview):** Full-screen light OpenStreetMap survey map, inline key numbers strip, and the top 5 urgent zones with crimson waiting-time bars on critical rows.
-- **`/reports` (Reports):** All SOS reports with search, status/zone filters, add SOS form (Hindi/English/Hinglish with optional `Read message` via `/api/triage`), verify / mark unverified, mark duplicate, and merge duplicate.
+- **`/` (Home):** Calm public landing screen with only two large buttons (**`I need help`**, **`Report a problem`**) and smaller links for **`Track my report`**, **`File a complaint`**, and **`Officer view`**.
+- **`/help` (I need help):** Spacious single-action help request form with `Call 112` alert and optional message reader.
+- **`/officer` (Officer Overview):** One-sentence situation summary, top 3 urgent areas (with crimson waiting-time bars), and pending approvals. Map and demo tools (`Simulate flood`, `Reset demo`) are tucked behind clicks.
+- **`/reports` (Reports):** All SOS reports with search, status/zone filters, add SOS form (Hindi/English/Hinglish with optional `Read message` via `/api/triage`), verify / mark unverified, and duplicate actions behind **More actions**.
 - **`/zones` (Zones):** Ranked list of all 8 Indore zones with waiting-time bars on critical zones, silent-zone `Check now` flags, and links to individual zone pages.
 - **`/zones/[id]` (Zone Detail):** Operational summary, 6-factor score breakdown (35 / 20 / 15 / 15 / 10 / 5), score reasons, verified life-threat Critical rule notice, silent-zone check/verify actions, dispatch recommendation (**Approve**, **Edit**, **Reject** — never assigns busy units), assigned units, and zone reports.
 - **`/resources` (Resources):** Rescue teams, boats, ambulances, supplies, and shelters with availability counts, filters, severe-flood access, and live status updates.
