@@ -26,9 +26,9 @@ const hind = Hind({
 });
 
 export const metadata: Metadata = {
-  title: "RescueMission — Waterline Flood Coordination (Simulated)",
+  title: "RescueMission — District Rescue Coordination (Simulated)",
   description:
-    "Indore district flood rescue coordination — report, verify, route, and rescue with clear priorities and officer-approved dispatch.",
+    "Indore district emergency rescue coordination — report, verify, route, and rescue with clear priorities and officer-approved dispatch.",
 };
 
 export default function RootLayout({

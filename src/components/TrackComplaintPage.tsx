@@ -106,7 +106,7 @@ export function TrackComplaintPage() {
       {/* Persistent Call 112 Safety Bar */}
       <div
         role="alert"
-        className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-critical bg-[#FBEAEA] px-3.5 py-2.5 text-ink"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-critical bg-[#FDECEC] px-3.5 py-2.5 text-ink"
       >
         <p className="font-display text-lg font-bold leading-tight text-critical">
           {t.emergencyTitle}
@@ -120,7 +120,7 @@ export function TrackComplaintPage() {
         </a>
       </div>
 
-      <div className="border-l-[3px] border-warning bg-[#FDF5E1] px-3 py-2 text-xs text-ink">
+      <div className="border-l-[3px] border-warning bg-[#FEF1E2] px-3 py-2 text-xs text-ink">
         {t.demoBanner}
       </div>
 
@@ -279,7 +279,7 @@ export function TrackComplaintPage() {
                 complaint.status === "closed"
                   ? "border-rule bg-canvas text-ink"
                   : complaint.escalatedToSenior && complaint.status !== "replied"
-                  ? "border-critical bg-[#FBEAEA] text-critical"
+                  ? "border-critical bg-[#FDECEC] text-critical"
                   : "border-water bg-[#EBF3F7] text-water"
               }`}
             >
@@ -313,7 +313,7 @@ export function TrackComplaintPage() {
           </ol>
 
           {complaint.escalatedToSenior && complaint.status !== "closed" && (
-            <div className="border-l-[3px] border-critical bg-[#FBEAEA] px-3 py-2 text-xs text-ink">
+            <div className="border-l-[3px] border-critical bg-[#FDECEC] px-3 py-2 text-xs text-ink">
               <p className="font-semibold text-critical">{t.escalatedTitle}</p>
               <p className="text-muted">{t.escalatedSub}</p>
             </div>

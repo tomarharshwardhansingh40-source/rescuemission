@@ -3,7 +3,7 @@ import type { Resource, ResourceType, SeverityLevel, Zone } from "@/types/rescue
 
 /**
  * Priority styling strictly follows DESIGN.md:
- * red (#C62828) and amber (#E8A317 / #8C5E00) are reserved for priority only.
+ * red (#D32F2F) is reserved strictly for critical priority and emergency Call 112.
  * Always communicate priority with text as well as colour.
  */
 export const PRIORITY_META: Record<
@@ -12,27 +12,27 @@ export const PRIORITY_META: Record<
 > = {
   critical: {
     label: "Critical",
-    badgeClass: "border-critical bg-[#FBEAEA] text-critical",
-    barHex: "#C62828",
-    textHex: "#C62828",
+    badgeClass: "border-critical bg-[#FDECEC] text-critical",
+    barHex: "#D32F2F",
+    textHex: "#D32F2F",
   },
   high: {
     label: "High",
-    badgeClass: "border-marigold bg-[#FEF6DF] text-marigold-ink",
-    barHex: "#F2A900",
-    textHex: "#7A5300",
+    badgeClass: "border-marigold bg-[#FEF1E2] text-marigold-ink",
+    barHex: "#F08A24",
+    textHex: "#8A4500",
   },
   moderate: {
     label: "Moderate",
     badgeClass: "border-water bg-water-wash text-water",
-    barHex: "#0F3D3E",
-    textHex: "#0F3D3E",
+    barHex: "#6E1F28",
+    textHex: "#6E1F28",
   },
   low: {
     label: "Low",
     badgeClass: "border-rule bg-canvas text-muted",
-    barHex: "#455D5E",
-    textHex: "#455D5E",
+    barHex: "#695650",
+    textHex: "#695650",
   },
 };
 

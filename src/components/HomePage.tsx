@@ -68,11 +68,11 @@ export function HomePage() {
           alt="NDRF rescue boat evacuating families during flooding in India"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        {/* Deep river teal scrim for sharp contrast */}
+        {/* Deep maroon scrim for sharp contrast */}
         <div
           aria-hidden="true"
           className="absolute inset-0"
-          style={{ backgroundColor: "rgba(8, 36, 37, 0.72)" }}
+          style={{ backgroundColor: "rgba(74, 19, 26, 0.72)" }}
         />
 
         {/* Hero header */}
@@ -81,13 +81,13 @@ export function HomePage() {
             <span className="font-display text-xl font-bold leading-none tracking-tight text-panel sm:text-2xl">
               RescueMission
             </span>
-            <span className="hidden text-xs text-[#C7D8D8] sm:inline">
+            <span className="hidden text-xs text-[#EEDAD8] sm:inline">
               Indore district · simulated demo
             </span>
           </div>
           <a
             href="tel:112"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3.5 py-2 text-sm font-semibold text-panel transition-colors hover:bg-[#a92020]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3.5 py-2 text-sm font-semibold text-panel transition-colors hover:bg-[#b52727]"
           >
             <PhoneCall className="h-4 w-4" />
             Call 112
@@ -98,14 +98,14 @@ export function HomePage() {
         <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 py-16 sm:px-8">
           <div className="max-w-[740px] space-y-6">
             <p className="inline-block border-b-2 border-marigold pb-1 font-display text-sm font-semibold tracking-wide text-marigold">
-              Waterline · बाढ़ राहत समन्वय (Simulated)
+              राहत समन्वय · District rescue demo (Simulated)
             </p>
 
             <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.03] tracking-tight text-panel sm:text-6xl lg:text-7xl">
               When the water rises, every minute counts.
             </h1>
 
-            <p className="max-w-[540px] text-lg leading-relaxed text-[#E3ECEC] sm:text-xl">
+            <p className="max-w-[540px] text-lg leading-relaxed text-[#F8EEE8] sm:text-xl">
               Report, verify, route, and rescue across Indore district with clear
               priorities and officer-approved dispatch.
             </p>
@@ -113,7 +113,7 @@ export function HomePage() {
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
               <Link
                 href="/help"
-                className="flex min-h-[58px] items-center justify-center rounded-sm border border-marigold bg-marigold px-8 py-3.5 font-display text-xl font-bold text-water-deep transition-colors hover:bg-[#df9c00]"
+                className="flex min-h-[58px] items-center justify-center rounded-sm border border-marigold bg-marigold px-8 py-3.5 font-display text-xl font-bold text-water-deep transition-colors hover:bg-[#db7b1c]"
               >
                 I need help
               </Link>
@@ -127,7 +127,7 @@ export function HomePage() {
 
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-2 pt-4 text-sm text-[#C7D8D8] hover:text-panel"
+              className="inline-flex items-center gap-2 pt-4 text-sm text-[#EEDAD8] hover:text-panel"
             >
               <ArrowDown className="h-4 w-4 text-marigold" />
               Scroll to see how it works
@@ -135,12 +135,12 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Slow animated waterline along the bottom of the hero */}
+        {/* Gentle wave divider along the bottom of the hero */}
         <div className="relative z-10 w-full overflow-hidden leading-none" aria-hidden="true">
           <div className="waterline-track-slow -mb-7 opacity-45">
             <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="block h-12 w-full sm:h-16">
               <path
-                fill="#0F3D3E"
+                fill="#6E1F28"
                 d="M0,40 C180,10 360,70 540,40 C720,10 900,70 1080,40 C1260,10 1350,55 1440,40 L1440,80 L0,80 Z"
               />
             </svg>
@@ -148,7 +148,7 @@ export function HomePage() {
           <div className="waterline-track">
             <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="block h-12 w-full sm:h-16">
               <path
-                fill="#F4F8F7"
+                fill="#FFF9F2"
                 d="M0,44 C240,12 480,74 720,44 C960,14 1200,72 1440,44 L1440,80 L0,80 Z"
               />
             </svg>
@@ -230,7 +230,7 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* CLOSING TEAL BAND */}
+      {/* CLOSING MAROON BAND */}
       <footer className="border-t border-water-deep bg-water text-panel">
         <div className="mx-auto max-w-[1160px] space-y-6 px-5 py-12 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -238,14 +238,14 @@ export function HomePage() {
               <h2 className="font-display text-3xl font-bold leading-tight text-panel">
                 Ready to test the Indore flood drill?
               </h2>
-              <p className="text-sm text-[#C7D8D8]">
+              <p className="text-sm text-[#EEDAD8]">
                 Simulated exercise only. Does not contact real authorities or emergency services.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/help"
-                className="rounded-sm border border-marigold bg-marigold px-5 py-3 font-display text-lg font-bold text-water-deep hover:bg-[#df9c00]"
+                className="rounded-sm border border-marigold bg-marigold px-5 py-3 font-display text-lg font-bold text-water-deep hover:bg-[#db7b1c]"
               >
                 I need help
               </Link>
@@ -258,7 +258,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-xs text-[#C7D8D8]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-xs text-[#EEDAD8]">
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               <Link href="/reports" className="hover:text-panel hover:underline">
                 Report a problem

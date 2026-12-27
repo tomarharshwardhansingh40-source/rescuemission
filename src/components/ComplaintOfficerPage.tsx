@@ -36,7 +36,7 @@ export function ComplaintOfficerPage() {
   return (
     <div className="mx-auto max-w-[1160px] space-y-4 px-3.5 py-4 sm:px-5">
       {/* Persistent Call 112 Safety Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-critical bg-[#FBEAEA] px-3.5 py-2 text-xs text-ink">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-critical bg-[#FDECEC] px-3.5 py-2 text-xs text-ink">
         <span className="font-semibold text-critical">
           Life-threatening situations: instruct citizen to call 112 immediately.
         </span>
@@ -141,13 +141,13 @@ export function ComplaintOfficerPage() {
                             ? "border-rule bg-canvas text-muted"
                             : complaint.status === "replied"
                             ? "border-water bg-[#EBF3F7] text-water"
-                            : "border-warning bg-[#FDF5E1] text-warning-ink"
+                            : "border-warning bg-[#FEF1E2] text-warning-ink"
                         }`}
                       >
                         {COMPLAINT_STATUS_LABELS[complaint.status].en}
                       </span>
                       {complaint.escalatedToSenior && complaint.status !== "closed" && (
-                        <span className="rounded-sm border border-critical bg-[#FBEAEA] px-1.5 py-[1px] font-semibold text-critical">
+                        <span className="rounded-sm border border-critical bg-[#FDECEC] px-1.5 py-[1px] font-semibold text-critical">
                           Senior officer view
                         </span>
                       )}

@@ -162,7 +162,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                 {p.label}
               </span>
               {zone.isSilentZone && (
-                <span className="rounded-sm border border-warning bg-[#FDF5E1] px-1.5 py-[1px] font-semibold text-warning-ink">
+                <span className="rounded-sm border border-warning bg-[#FEF1E2] px-1.5 py-[1px] font-semibold text-warning-ink">
                   Check now
                 </span>
               )}
@@ -241,13 +241,13 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
       </section>
 
       {alertNotice && (
-        <div className="border-l-[3px] border-warning bg-[#FDF5E1] px-3.5 py-2.5 text-xs text-ink">
+        <div className="border-l-[3px] border-warning bg-[#FEF1E2] px-3.5 py-2.5 text-xs text-ink">
           {alertNotice}
         </div>
       )}
 
       {zone.hasConfirmedLifeThreat && (
-        <div className="border-l-[3px] border-critical bg-[#FBEAEA] px-3.5 py-2.5 text-xs text-ink">
+        <div className="border-l-[3px] border-critical bg-[#FDECEC] px-3.5 py-2.5 text-xs text-ink">
           <p className="font-semibold text-critical">
             Marked Critical due to verified life-threatening report
           </p>
@@ -264,7 +264,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
       )}
 
       {zone.isSilentZone && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-warning bg-[#FDF5E1] px-3.5 py-3 text-xs text-ink">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-warning bg-[#FEF1E2] px-3.5 py-3 text-xs text-ink">
           <div className="space-y-0.5">
             <p className="font-semibold text-warning-ink">
               Silent zone — verification needed
@@ -367,7 +367,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
           </div>
 
           {noUnitsMsg && (
-            <p className="border-l-2 border-warning bg-[#FDF5E1] px-2.5 py-2 text-xs text-ink">
+            <p className="border-l-2 border-warning bg-[#FEF1E2] px-2.5 py-2 text-xs text-ink">
               {noUnitsMsg}
             </p>
           )}
@@ -400,7 +400,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                             )
                           }
                           aria-label={`Remove ${pick.resource.name}`}
-                          className="rounded-sm border border-rule p-0.5 text-critical hover:bg-[#FBEAEA]"
+                          className="rounded-sm border border-rule p-0.5 text-critical hover:bg-[#FDECEC]"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -448,7 +448,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
               )}
 
               {recActionMode === "reject" && (
-                <div className="space-y-2 border border-critical bg-[#FBEAEA] p-2.5">
+                <div className="space-y-2 border border-critical bg-[#FDECEC] p-2.5">
                   <input
                     value={recReason}
                     onChange={(e) => setRecReason(e.target.value)}
@@ -498,7 +498,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                   onClick={() =>
                     setRecActionMode((m) => (m === "reject" ? "none" : "reject"))
                   }
-                  className="rounded-sm border border-rule bg-panel px-2.5 py-2 text-xs font-medium text-critical hover:bg-[#FBEAEA]"
+                  className="rounded-sm border border-rule bg-panel px-2.5 py-2 text-xs font-medium text-critical hover:bg-[#FDECEC]"
                 >
                   Reject
                 </button>
@@ -562,7 +562,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                     {r.source} · {formatRelativeTime(r.createdAt)}
                   </span>
                   {r.immediateLifeThreat && (
-                    <span className="rounded-sm border border-critical bg-[#FBEAEA] px-1.5 py-[1px] text-[11px] font-semibold text-critical">
+                    <span className="rounded-sm border border-critical bg-[#FDECEC] px-1.5 py-[1px] text-[11px] font-semibold text-critical">
                       Life threat
                     </span>
                   )}

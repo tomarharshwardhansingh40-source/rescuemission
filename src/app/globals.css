@@ -10,28 +10,28 @@
 
 html,
 body {
-  background-color: #F4F8F7;
-  color: #0D2021;
+  background-color: #FFF9F2;
+  color: #2E211D;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-/* Subtle topographic contour-line background for inner pages */
+/* Faint topographic contour-line background for inner pages */
 .waterline-contours {
-  background-color: #F4F8F7;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' fill='none'%3E%3Cpath d='M-20 40 C 60 10, 120 75, 200 45 C 280 15, 320 65, 390 35' stroke='%230F3D3E' stroke-opacity='0.055' stroke-width='1'/%3E%3Cpath d='M-20 85 C 50 55, 130 120, 210 88 C 290 56, 330 108, 390 80' stroke='%230F3D3E' stroke-opacity='0.05' stroke-width='1'/%3E%3Cpath d='M-20 132 C 70 102, 135 168, 225 136 C 305 106, 335 152, 390 126' stroke='%230F3D3E' stroke-opacity='0.045' stroke-width='1'/%3E%3Cpath d='M-20 182 C 65 152, 145 212, 230 182 C 305 156, 340 202, 390 176' stroke='%230F3D3E' stroke-opacity='0.055' stroke-width='1'/%3E%3Cpath d='M-20 226 C 75 198, 150 250, 240 224 C 310 204, 340 240, 390 218' stroke='%230F3D3E' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+  background-color: #FFF9F2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' fill='none'%3E%3Cpath d='M-20 40 C 60 10, 120 75, 200 45 C 280 15, 320 65, 390 35' stroke='%236E1F28' stroke-opacity='0.055' stroke-width='1'/%3E%3Cpath d='M-20 85 C 50 55, 130 120, 210 88 C 290 56, 330 108, 390 80' stroke='%236E1F28' stroke-opacity='0.045' stroke-width='1'/%3E%3Cpath d='M-20 132 C 70 102, 135 168, 225 136 C 305 106, 335 152, 390 126' stroke='%236E1F28' stroke-opacity='0.04' stroke-width='1'/%3E%3Cpath d='M-20 182 C 65 152, 145 212, 230 182 C 305 156, 340 202, 390 176' stroke='%236E1F28' stroke-opacity='0.05' stroke-width='1'/%3E%3Cpath d='M-20 226 C 75 198, 150 250, 240 224 C 310 204, 340 240, 390 218' stroke='%236E1F28' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 360px 240px;
 }
 
 /* Visible keyboard focus ring */
 :focus-visible {
-  outline: 2px solid #0F3D3E;
+  outline: 2px solid #6E1F28;
   outline-offset: 2px;
 }
 
-/* Slow waterline wave animation for the hero */
+/* Gentle wave divider drift */
 @keyframes waterlineDrift {
   0% {
     transform: translateX(0);
@@ -66,15 +66,15 @@ body {
   }
 }
 
-/* Calm river-survey tint for OpenStreetMap tiles */
+/* Calm warm-paper tint for OpenStreetMap tiles */
 .leaflet-container {
   font-family: var(--font-hind), var(--font-anek-devanagari), system-ui, sans-serif;
-  background-color: #DCE5E4;
+  background-color: #EDE3DB;
   z-index: 1;
 }
 
 .survey-osm-tiles {
-  filter: saturate(0.5) contrast(1.03) brightness(1.02);
+  filter: saturate(0.45) contrast(1.03) brightness(1.02);
 }
 
 .leaflet-pane {
@@ -87,46 +87,46 @@ body {
 }
 
 .leaflet-control-zoom {
-  border: 1px solid #C7D3D2 !important;
+  border: 1px solid #DFD1C8 !important;
   border-radius: 3px !important;
   box-shadow: none !important;
 }
 
 .leaflet-control-zoom a {
   background-color: #FFFFFF !important;
-  color: #0F3D3E !important;
-  border-color: #C7D3D2 !important;
+  color: #6E1F28 !important;
+  border-color: #DFD1C8 !important;
   border-radius: 0 !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #E3ECEC !important;
+  background-color: #F3E6E7 !important;
 }
 
 .leaflet-control-attribution {
   background: rgba(255, 255, 255, 0.94) !important;
-  color: #455D5E !important;
+  color: #695650 !important;
   font-size: 11px !important;
-  border-top: 1px solid #C7D3D2;
-  border-left: 1px solid #C7D3D2;
+  border-top: 1px solid #DFD1C8;
+  border-left: 1px solid #DFD1C8;
 }
 
 .leaflet-control-attribution a {
-  color: #0F3D3E !important;
+  color: #6E1F28 !important;
   text-decoration: underline;
 }
 
 .leaflet-popup-content-wrapper {
   background: #FFFFFF;
-  color: #0D2021;
+  color: #2E211D;
   border-radius: 4px;
-  border: 1px solid #0F3D3E;
+  border: 1px solid #6E1F28;
   box-shadow: none;
 }
 
 .leaflet-popup-tip {
   background: #FFFFFF;
-  border: 1px solid #0F3D3E;
+  border: 1px solid #6E1F28;
   box-shadow: none;
 }
 
@@ -160,11 +160,11 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #E3ECEC;
+  background: #F3E6E7;
 }
 ::-webkit-scrollbar-thumb {
-  background: #9DB1B0;
+  background: #B8A39B;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #6F8888;
+  background: #8E776F;
 }

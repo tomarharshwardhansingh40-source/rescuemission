@@ -26,7 +26,7 @@ interface TriagePreview {
 
 const STATUS_STYLE: Record<VerificationStatus, string> = {
   verified: "border-water bg-[#EBF3F7] text-water",
-  unverified: "border-warning bg-[#FDF5E1] text-warning-ink",
+  unverified: "border-warning bg-[#FEF1E2] text-warning-ink",
   duplicate: "border-rule bg-canvas text-ink",
   merged: "border-rule bg-canvas text-muted",
 };
@@ -284,7 +284,7 @@ export function ReportsPage() {
                 </strong>
               </span>
               {triagePreview.possibleDuplicate.isDuplicate && (
-                <span className="rounded-sm border border-warning bg-[#FDF5E1] px-1.5 py-0.5 font-semibold text-warning-ink">
+                <span className="rounded-sm border border-warning bg-[#FEF1E2] px-1.5 py-0.5 font-semibold text-warning-ink">
                   Possible duplicate of {triagePreview.possibleDuplicate.matchedReportId}
                 </span>
               )}
@@ -387,7 +387,7 @@ export function ReportsPage() {
                       {report.source} · {formatRelativeTime(report.createdAt)}
                     </span>
                     {report.immediateLifeThreat && (
-                      <span className="rounded-sm border border-critical bg-[#FBEAEA] px-1.5 py-[1px] text-[11px] font-semibold text-critical">
+                      <span className="rounded-sm border border-critical bg-[#FDECEC] px-1.5 py-[1px] text-[11px] font-semibold text-critical">
                         Life threat
                       </span>
                     )}

@@ -9,20 +9,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Waterline palette (preserving semantic utility names across existing pages)
-        canvas: "#F4F8F7",
+        // Maroon, saffron, and cream design system (preserving semantic utility names)
+        canvas: "#FFF9F2",
         panel: "#FFFFFF",
-        ink: "#0D2021",
-        muted: "#455D5E",
-        rule: "#C7D3D2",
-        water: "#0F3D3E",
-        "water-deep": "#082425",
-        "water-wash": "#E3ECEC",
-        marigold: "#F2A900",
-        "marigold-ink": "#7A5300",
-        critical: "#C62828",
-        warning: "#F2A900",
-        "warning-ink": "#7A5300",
+        ink: "#2E211D",
+        muted: "#695650",
+        rule: "#DFD1C8",
+        water: "#6E1F28",
+        "water-deep": "#4A131A",
+        "water-wash": "#F3E6E7",
+        marigold: "#F08A24",
+        "marigold-ink": "#8A4500",
+        critical: "#D32F2F",
+        warning: "#F08A24",
+        "warning-ink": "#8A4500",
       },
       fontFamily: {
         sans: [

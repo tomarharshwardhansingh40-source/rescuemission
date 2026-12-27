@@ -162,7 +162,7 @@ export function AnalysisPage() {
             data.
           </p>
         </div>
-        <span className="rounded-sm border border-warning bg-[#FDF5E1] px-2 py-0.5 text-xs font-semibold text-warning-ink">
+        <span className="rounded-sm border border-warning bg-[#FEF1E2] px-2 py-0.5 text-xs font-semibold text-warning-ink">
           Demo data
         </span>
       </div>
@@ -271,12 +271,12 @@ export function AnalysisPage() {
                       width: `${Math.round((row.avg / maxResp) * 100)}%`,
                       backgroundColor:
                         row.lvl === "critical"
-                          ? "#C62828"
+                          ? "#D32F2F"
                           : row.lvl === "high"
-                          ? "#F2A900"
+                          ? "#F08A24"
                           : row.lvl === "moderate"
-                          ? "#0F3D3E"
-                          : "#455D5E",
+                          ? "#6E1F28"
+                          : "#695650",
                     }}
                   />
                 </div>

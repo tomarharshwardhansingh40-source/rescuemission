@@ -187,7 +187,7 @@ export function OfficerOverviewPage() {
       </div>
 
       {alertNotice && (
-        <div className="flex items-start justify-between gap-2 border-l-[3px] border-warning bg-[#FDF5E1] px-3 py-2 text-xs text-ink">
+        <div className="flex items-start justify-between gap-2 border-l-[3px] border-warning bg-[#FEF1E2] px-3 py-2 text-xs text-ink">
           <span>{alertNotice} No real services contacted.</span>
           <button
             type="button"
@@ -255,7 +255,7 @@ export function OfficerOverviewPage() {
                           {p.label}
                         </span>
                         {zone.isSilentZone && (
-                          <span className="rounded-sm border border-warning bg-[#FDF5E1] px-1 py-[1px] font-semibold leading-tight text-warning-ink">
+                          <span className="rounded-sm border border-warning bg-[#FEF1E2] px-1 py-[1px] font-semibold leading-tight text-warning-ink">
                             Check
                           </span>
                         )}
@@ -350,7 +350,7 @@ export function OfficerOverviewPage() {
 
               <div className="max-h-[480px] flex-1 space-y-4 overflow-y-auto px-4 py-3 text-xs">
                 {selectedZone.hasConfirmedLifeThreat && (
-                  <div className="border-l-[3px] border-critical bg-[#FBEAEA] px-2.5 py-2">
+                  <div className="border-l-[3px] border-critical bg-[#FDECEC] px-2.5 py-2">
                     <p className="font-semibold text-critical">
                       Marked Critical — verified life-threatening report
                     </p>
@@ -369,7 +369,7 @@ export function OfficerOverviewPage() {
                 )}
 
                 {selectedZone.isSilentZone && (
-                  <div className="space-y-2 border-l-[3px] border-warning bg-[#FDF5E1] px-2.5 py-2">
+                  <div className="space-y-2 border-l-[3px] border-warning bg-[#FEF1E2] px-2.5 py-2">
                     <p className="font-semibold text-warning-ink">
                       Silent zone — verification needed
                     </p>
@@ -479,7 +479,7 @@ export function OfficerOverviewPage() {
                       )}
 
                       {recActionMode === "reject" && (
-                        <div className="space-y-1.5 bg-[#FBEAEA] p-2">
+                        <div className="space-y-1.5 bg-[#FDECEC] p-2">
                           <input
                             value={recReason}
                             onChange={(e) => setRecReason(e.target.value)}

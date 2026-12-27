@@ -194,7 +194,7 @@ export function ComplaintFormPage() {
       {/* Persistent Call 112 Safety Bar */}
       <div
         role="alert"
-        className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-critical bg-[#FBEAEA] px-3.5 py-2.5 text-ink"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-critical bg-[#FDECEC] px-3.5 py-2.5 text-ink"
       >
         <div className="min-w-0">
           <p className="font-display text-lg font-bold leading-tight text-critical">
@@ -212,7 +212,7 @@ export function ComplaintFormPage() {
       </div>
 
       {/* Demo Disclaimer */}
-      <div className="border-l-[3px] border-warning bg-[#FDF5E1] px-3 py-2 text-xs text-ink">
+      <div className="border-l-[3px] border-warning bg-[#FEF1E2] px-3 py-2 text-xs text-ink">
         {t.demoBanner}
       </div>
 
@@ -374,7 +374,7 @@ export function ComplaintFormPage() {
               </label>
 
               {lifeThreatening && (
-                <div className="border-l-[3px] border-critical bg-[#FBEAEA] px-3 py-2 text-xs text-critical">
+                <div className="border-l-[3px] border-critical bg-[#FDECEC] px-3 py-2 text-xs text-critical">
                   <strong>{t.emergencyTitle}.</strong>{" "}
                   <a href="tel:112" className="underline">
                     {t.call112}
@@ -532,7 +532,7 @@ export function ComplaintFormPage() {
           )}
 
           {errorMsg && (
-            <p className="border-l-2 border-critical bg-[#FBEAEA] px-3 py-2 text-xs text-critical">
+            <p className="border-l-2 border-critical bg-[#FDECEC] px-3 py-2 text-xs text-critical">
               {errorMsg}
             </p>
           )}

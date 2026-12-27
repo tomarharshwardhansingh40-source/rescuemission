@@ -131,7 +131,7 @@ export function AlertsPage() {
                           reasonVal.trim() || "Rejected from Alerts page."
                         )
                       }
-                      className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-critical hover:bg-[#FBEAEA]"
+                      className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-critical hover:bg-[#FDECEC]"
                     >
                       Reject
                     </button>
@@ -187,7 +187,7 @@ export function AlertsPage() {
               <div
                 key={alert.id}
                 className={`flex flex-col justify-between gap-2 px-4 py-3 text-xs sm:flex-row sm:items-start ${
-                  isEscalated ? "border-l-[3px] border-l-critical bg-[#FBEAEA]" : ""
+                  isEscalated ? "border-l-[3px] border-l-critical bg-[#FDECEC]" : ""
                 }`}
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
@@ -207,7 +207,7 @@ export function AlertsPage() {
                           ? "border-rule bg-canvas text-muted"
                           : isEscalated
                           ? "border-critical bg-critical text-panel"
-                          : "border-warning bg-[#FDF5E1] text-warning-ink"
+                          : "border-warning bg-[#FEF1E2] text-warning-ink"
                       }`}
                     >
                       {alert.status === "acknowledged"

@@ -78,7 +78,7 @@ export function HelpPage() {
   return (
     <div className="mx-auto max-w-[600px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       {/* Emergency call bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-critical bg-[#FBEAEA] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-critical bg-[#FDECEC] px-4 py-3">
         <div>
           <p className="font-display text-xl font-bold leading-tight text-critical">
             Life in danger? Call 112
