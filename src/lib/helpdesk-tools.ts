@@ -1,5 +1,6 @@
 import { haversineDistanceKm } from "@/lib/allocation";
 import type {
+  DisasterType,
   Report,
   ReportNeed,
   Resource,
@@ -30,6 +31,7 @@ export interface PendingAction {
   alertMessage?: string;
   publicReport?: {
     zoneId: string;
+    disasterType?: DisasterType;
     message: string;
     peopleAffected: number;
     lifeThreat: boolean;
@@ -170,6 +172,20 @@ export const PUBLIC_FUNCTION_DECLARATIONS = [
           type: "STRING",
           description: "Zone ID from list_zone_names (e.g. Z-01 to Z-08).",
         },
+        disasterType: {
+          type: "STRING",
+          enum: [
+            "flood",
+            "earthquake",
+            "cyclone",
+            "landslide",
+            "fire",
+            "building_collapse",
+            "heatwave",
+            "industrial_accident",
+          ],
+          description: "Best matching emergency type.",
+        },
         message: {
           type: "STRING",
           description: "Short plain summary of what the citizen needs.",
@@ -215,7 +231,7 @@ function matchZone(zones: Zone[], query: string): Zone | null {
 }
 
 export function detectsLifeRisk(text: string): boolean {
-  return /drowning|trapped|roof|infant|baby|oxygen|dialysis|electric|shock|spark|collapse|heart|chest|unconscious|die|dying|life.?threat|डू|फंस|छत|बच्च|शिशु|ऑक्सीजन|करंट|बेहोश|जान|खतर|bachao|phanse|phase|chhat/i.test(
+  return /drowning|trapped|roof|infant|baby|oxygen|dialysis|electric|shock|spark|collapse|fire|flame|smoke|gas.?leak|chemical|toxic|blast|explosion|rubble|landslide|earthquake|heatstroke|heart|chest|unconscious|die|dying|life.?threat|डू|फंस|छत|बच्च|शिशु|ऑक्सीजन|करंट|बेहोश|जान|खतर|आग|धुआ|गैस|धमाक|गिर|मलब|भूकंप|भूस्खलन|लू|bachao|phanse|phase|chhat|aag|dhua|gas|gir\s*gaya|malba/i.test(
     text
   );
 }
@@ -494,21 +510,38 @@ export function executePublicTool(
           )
         : [];
 
+      const allowedDisasters: DisasterType[] = [
+        "flood",
+        "earthquake",
+        "cyclone",
+        "landslide",
+        "fire",
+        "building_collapse",
+        "heatwave",
+        "industrial_accident",
+      ];
+      const disasterType: DisasterType = allowedDisasters.includes(
+        args.disasterType as DisasterType
+      )
+        ? (args.disasterType as DisasterType)
+        : "flood";
+
       pendingActions.push({
         id: `PUB-${Date.now()}`,
         kind: "submit_public_report",
         label: "Confirm & submit my report",
-        summary: `${matched.id} (${matched.name}) · ${peopleAffected} people · ${message}${
+        summary: `${matched.id} (${matched.name}) · ${disasterType.replace(/_/g, " ")} · ${peopleAffected} people · ${message}${
           lifeThreat ? " · Immediate danger flagged" : ""
         }`,
         zoneId: matched.id,
         zoneName: matched.name,
         publicReport: {
           zoneId: matched.id,
+          disasterType,
           message,
           peopleAffected,
           lifeThreat,
-          needs: needs.length > 0 ? needs : lifeThreat ? ["boat", "evacuation"] : ["evacuation"],
+          needs: needs.length > 0 ? needs : lifeThreat ? ["evacuation", "medical"] : ["evacuation"],
         },
       });
 

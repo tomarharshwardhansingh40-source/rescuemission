@@ -26,7 +26,7 @@ const OFFICER_SUGGESTIONS = [
 const PUBLIC_SUGGESTIONS = [
   "Family trapped on roof in Rajwada",
   "मुझे मदद चाहिए, पानी भर रहा है",
-  "Mere area me paani bhar gaya hai",
+  "Khajrana me building me aag lag gayi hai",
   "How do I track my report?",
 ];
 
@@ -142,6 +142,7 @@ export function HelpDeskPanel({ mode }: { mode: HelpDeskMode }) {
       const repId = `R-${101 + state.reports.length}`;
       actions.addReport({
         zoneId: action.publicReport.zoneId,
+        disasterType: action.publicReport.disasterType ?? "flood",
         title:
           action.publicReport.message.length > 68
             ? `${action.publicReport.message.slice(0, 65)}...`
@@ -154,7 +155,12 @@ export function HelpDeskPanel({ mode }: { mode: HelpDeskMode }) {
         peopleAffected: action.publicReport.peopleAffected,
         vulnerableCount: action.publicReport.lifeThreat ? 1 : 0,
         needs: action.publicReport.needs,
-        waterDepthCm: action.publicReport.lifeThreat ? 140 : 85,
+        waterDepthCm:
+          (action.publicReport.disasterType ?? "flood") === "flood"
+            ? action.publicReport.lifeThreat
+              ? 140
+              : 85
+            : 0,
         immediateLifeThreat: action.publicReport.lifeThreat,
         initialStatus: action.publicReport.lifeThreat ? "verified" : "unverified",
       });

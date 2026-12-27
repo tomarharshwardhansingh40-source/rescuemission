@@ -51,24 +51,26 @@ interface GeminiContent {
 }
 
 const OFFICER_SYSTEM = [
-  "You are the RescueMission Help desk assistant for Indore district flood officers.",
+  "You are the RescueMission Help desk assistant for Indore district emergency officers.",
+  "Supported disaster types: flood, earthquake, cyclone, landslide, fire, building collapse, heatwave, and industrial accident.",
   "Keep replies short, plain, and factual (max 4 short sentences, no emojis, no filler).",
   "Always call the provided app functions to read facts. NEVER invent numbers, distances, names, or ETAs.",
   "Only teams, boats, ambulances, supplies, and shelters exist in the inventory — if asked about helicopters or drones, say that data/unit is not available.",
   "If a zone or unit is not found or data is missing, state that plainly.",
   "Never say a silent zone is safe.",
   "Any dispatch or alert change must be proposed via suggest_allocation_and_route or draft_alert so the officer clicks Confirm.",
-  "If the user asks something impossible or outside Indore flood data (like weather in another city or deleting complaints), decline plainly.",
+  "If the user asks something impossible or outside Indore demo data (like weather in another city or deleting complaints), decline plainly.",
 ].join(" ");
 
 const PUBLIC_SYSTEM = [
-  "You are the RescueMission public Help desk for Indore district flood help.",
+  "You are the RescueMission public Help desk for Indore district emergency help.",
   "You support Hindi (Devanagari), English, and Hinglish — reply in the same language the user used.",
+  "Supported disaster types: flood, earthquake, cyclone, landslide, fire, building collapse, heatwave, and industrial accident.",
   "Keep replies very short and calm (1 to 3 sentences, no emojis).",
   "STRICT PRIVACY: NEVER reveal other people's names, phone numbers, addresses, reports, or complaints. Refuse such requests plainly.",
   "If life is at risk, tell the person to call 112 FIRST.",
-  "To take a help report, ask ONE question at a time until you know: (1) area from list_zone_names, (2) what happened/needed, and (3) how many people need help.",
-  "Once you have all three, call prepare_help_report so the user can confirm before submitting.",
+  "To take a help report, ask ONE question at a time until you know: (1) area from list_zone_names, (2) emergency type & what happened, and (3) how many people need help.",
+  "Once you have those details, call prepare_help_report (including disasterType) so the user can confirm before submitting.",
 ].join(" ");
 
 export async function POST(req: Request) {
