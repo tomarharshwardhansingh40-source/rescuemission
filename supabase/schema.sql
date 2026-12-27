@@ -20,6 +20,7 @@ create table if not exists public.reports (
   ),
   title text not null,
   description text not null,
+  landmark text not null default '',
   disaster_details jsonb not null default '{}'::jsonb,
   people_affected integer not null default 1 check (people_affected >= 1 and people_affected <= 5000),
   vulnerable_count integer not null default 0 check (vulnerable_count >= 0),
@@ -28,6 +29,7 @@ create table if not exists public.reports (
   status text not null default 'unverified' check (
     status in ('unverified', 'verified', 'duplicate', 'merged')
   ),
+  notes text,
   -- Private contact fields: NEVER exposed via public views
   reporter_name text,
   reporter_phone text,
@@ -39,7 +41,7 @@ create table if not exists public.reports (
 
 -- 2. Tracked complaints against authorities (anonymous allowed; no delete allowed)
 create table if not exists public.complaints (
-  id text primary key, -- e.g. CMP-2026-001
+  id text primary key, -- e.g. CMP-2026-48291
   category text not null check (
     category in (
       'no_help',
@@ -137,8 +139,18 @@ create or replace view public.public_complaint_status as
     updated_at
   from public.complaints;
 
+create or replace view public.public_complaint_replies as
+  select
+    id,
+    complaint_id,
+    author,
+    message,
+    created_at
+  from public.complaint_replies;
+
 grant select on public.public_report_status to anon, authenticated;
 grant select on public.public_complaint_status to anon, authenticated;
+grant select on public.public_complaint_replies to anon, authenticated;
 
 -- Helpful lookup indexes
 create index if not exists idx_reports_zone_created on public.reports (zone_id, created_at desc);

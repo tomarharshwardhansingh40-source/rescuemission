@@ -110,6 +110,109 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [state.reports, state.zones, state.alerts, state.complaints]);
 
+  const [syncStatus, setSyncStatus] = useState<"checking" | "supabase" | "local">("checking");
+
+  // Poll shared Supabase officer data every 6 seconds when on officer pages
+  useEffect(() => {
+    if (isPublicPage) return;
+    let active = true;
+
+    const pull = async () => {
+      try {
+        const res = await fetch("/api/officer/data", { cache: "no-store" });
+        if (!res.ok) {
+          if (active) setSyncStatus("local");
+          return;
+        }
+        const data = await res.json();
+        if (!active) return;
+        if (!data?.configured) {
+          setSyncStatus("local");
+          return;
+        }
+        setSyncStatus("supabase");
+
+        const repliesByComplaint = new Map<
+          string,
+          Array<{ id: string; author: string; message: string; createdAt: string }>
+        >();
+        for (const rep of Array.isArray(data.replies) ? data.replies : []) {
+          const cid = String(rep.complaint_id ?? "");
+          if (!cid) continue;
+          const list = repliesByComplaint.get(cid) ?? [];
+          list.push({
+            id: String(rep.id),
+            author: String(rep.author ?? "Officer"),
+            message: String(rep.message ?? ""),
+            createdAt: String(rep.created_at ?? new Date().toISOString()),
+          });
+          repliesByComplaint.set(cid, list);
+        }
+
+        const mappedReports = (Array.isArray(data.reports) ? data.reports : []).map(
+          (r: Record<string, unknown>) => ({
+            id: String(r.id),
+            zoneId: String(r.zone_id ?? "Z-01"),
+            disasterType: String(r.disaster_type ?? "flood") as import("@/types/rescue").DisasterType,
+            title: String(r.title ?? "Shared report"),
+            description: String(r.description ?? ""),
+            reporterName: String(r.reporter_name ?? (r.is_anonymous ? "Anonymous" : "Citizen")),
+            reporterPhone: String(r.reporter_phone ?? "Private"),
+            source: "web" as const,
+            location: { lat: 22.7186, lng: 75.8548 },
+            landmark: String(r.landmark ?? ""),
+            peopleAffected: Number(r.people_affected ?? 1),
+            vulnerableCount: Number(r.vulnerable_count ?? 0),
+            needs: Array.isArray(r.needs) ? (r.needs as import("@/types/rescue").ReportNeed[]) : ["evacuation"],
+            waterDepthCm: 0,
+            immediateLifeThreat: Boolean(r.immediate_life_threat),
+            status: String(r.status ?? "unverified") as import("@/types/rescue").VerificationStatus,
+            confidence: 85,
+            createdAt: String(r.created_at ?? new Date().toISOString()),
+            updatedAt: String(r.updated_at ?? new Date().toISOString()),
+            notes: r.notes ? String(r.notes) : undefined,
+          })
+        );
+
+        const mappedComplaints = (Array.isArray(data.complaints) ? data.complaints : []).map(
+          (c: Record<string, unknown>) => ({
+            id: String(c.id),
+            category: String(c.category ?? "other") as import("@/types/rescue").ComplaintCategory,
+            zoneId: String(c.zone_id ?? "Z-01"),
+            locationText: String(c.location_text ?? ""),
+            department: String(c.department ?? ""),
+            description: String(c.description ?? ""),
+            lifeThreatening: Boolean(c.life_threatening),
+            complainantName: c.complainant_name ? String(c.complainant_name) : undefined,
+            complainantPhone: c.complainant_phone ? String(c.complainant_phone) : undefined,
+            isAnonymous: Boolean(c.is_anonymous),
+            status: String(c.status ?? "received") as import("@/types/rescue").ComplaintStatus,
+            escalatedToSenior: Boolean(c.escalated_to_senior),
+            escalatedAt: c.escalated_at ? String(c.escalated_at) : undefined,
+            replies: repliesByComplaint.get(String(c.id)) ?? [],
+            closeReason: c.close_reason ? String(c.close_reason) : undefined,
+            closedAt: c.closed_at ? String(c.closed_at) : undefined,
+            createdAt: String(c.created_at ?? new Date().toISOString()),
+            updatedAt: String(c.updated_at ?? new Date().toISOString()),
+          })
+        );
+
+        if (mappedReports.length > 0 || mappedComplaints.length > 0) {
+          actions.syncSharedRecords(mappedReports, mappedComplaints);
+        }
+      } catch {
+        if (active) setSyncStatus("local");
+      }
+    };
+
+    pull();
+    const timer = window.setInterval(pull, 6000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [isPublicPage, actions]);
+
   const elapsedSessionMinutes = Math.max(
     0,
     Math.floor((nowMs - sessionStartRef.current) / 60_000)
@@ -331,7 +434,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   RescueMission
                 </Link>
                 <span className="truncate text-xs text-muted sm:text-sm">
-                  Indore flood demo
+                  {syncStatus === "supabase"
+                    ? "Shared DB live"
+                    : "Saved on this device only"}
                 </span>
               </div>
 

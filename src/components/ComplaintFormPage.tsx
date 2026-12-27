@@ -116,6 +116,8 @@ export function ComplaintFormPage() {
   const [complainantPhone, setComplainantPhone] = useState("");
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -153,25 +155,62 @@ export function ComplaintFormPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!category || !locationText.trim() || !description.trim()) {
       setErrorMsg(t.errStep2);
       return;
     }
-    const id = actions.submitComplaint({
-      category,
-      zoneId,
-      locationText,
-      department,
-      description,
-      lifeThreatening,
-      photoName,
-      photoDataUrl,
-      complainantName,
-      complainantPhone,
-    });
+    setSubmitting(true);
+    let customId: string | undefined;
+    let notice = "Saved on this device only";
+
+    try {
+      const res = await fetch("/api/public/complaints", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category,
+          zoneId,
+          locationText,
+          department,
+          description,
+          lifeThreatening,
+          complainantName,
+          complainantPhone,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.id) customId = String(data.id);
+        notice =
+          data?.savedTo === "supabase"
+            ? "Saved to shared database. This tracking ID works from any device."
+            : "Saved on this device only";
+      }
+    } catch {
+      notice = "Saved on this device only";
+    }
+
+    const id = actions.submitComplaint(
+      {
+        category,
+        zoneId,
+        locationText,
+        department,
+        description,
+        lifeThreatening,
+        photoName,
+        photoDataUrl,
+        complainantName,
+        complainantPhone,
+      },
+      customId
+    );
+    setSaveNotice(notice);
     setSubmittedId(id);
+    setSubmitting(false);
   };
 
   const resetForm = () => {
@@ -285,6 +324,11 @@ export function ComplaintFormPage() {
               </p>
             )}
           </div>
+          {saveNotice && (
+            <p className="border-l-[3px] border-marigold bg-[#FEF3E3] px-3 py-2 text-xs font-medium text-ink">
+              {saveNotice}
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-2">
             <Link

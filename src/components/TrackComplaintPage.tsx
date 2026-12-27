@@ -72,6 +72,11 @@ export function TrackComplaintPage() {
   const paramId = searchParams.get("id") ?? "";
   const [inputId, setInputId] = useState(paramId || "CMP-2026-001");
   const [queryId, setQueryId] = useState(paramId || "CMP-2026-001");
+  const [remoteMode, setRemoteMode] = useState<"idle" | "supabase" | "local_demo">("idle");
+  const [remoteRecord, setRemoteRecord] = useState<Record<string, unknown> | null>(null);
+  const [remoteReplies, setRemoteReplies] = useState<
+    Array<{ id: string; author: string; message: string; created_at: string }>
+  >([]);
 
   useEffect(() => {
     if (paramId) {
@@ -80,17 +85,81 @@ export function TrackComplaintPage() {
     }
   }, [paramId]);
 
+  useEffect(() => {
+    const clean = queryId.trim().toUpperCase();
+    if (!clean) return;
+    let active = true;
+    fetch(`/api/public/track?id=${encodeURIComponent(clean)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active) return;
+        if (data?.mode === "supabase" && data?.record) {
+          setRemoteMode("supabase");
+          setRemoteRecord(data.record);
+          setRemoteReplies(Array.isArray(data.replies) ? data.replies : []);
+        } else {
+          setRemoteMode("local_demo");
+          setRemoteRecord(null);
+          setRemoteReplies([]);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setRemoteMode("local_demo");
+        setRemoteRecord(null);
+        setRemoteReplies([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [queryId]);
+
   const complaint = useMemo(() => {
     const clean = queryId.trim().toUpperCase();
     if (!clean) return null;
+    if (remoteMode === "supabase" && remoteRecord && clean.startsWith("CMP-")) {
+      return {
+        id: String(remoteRecord.id),
+        category: String(remoteRecord.category) as "other",
+        zoneId: String(remoteRecord.zone_id),
+        locationText: "Protected on public tracker",
+        department: String(remoteRecord.department),
+        description: "Loaded from shared Supabase status view (private text hidden).",
+        lifeThreatening: Boolean(remoteRecord.life_threatening),
+        isAnonymous: true,
+        status: String(remoteRecord.status) as "received" | "under_review" | "replied" | "closed",
+        escalatedToSenior: Boolean(remoteRecord.escalated_to_senior),
+        closeReason: remoteRecord.close_reason ? String(remoteRecord.close_reason) : undefined,
+        replies: remoteReplies.map((r) => ({
+          id: String(r.id),
+          author: String(r.author),
+          message: String(r.message),
+          createdAt: String(r.created_at),
+        })),
+        createdAt: String(remoteRecord.created_at),
+        updatedAt: String(remoteRecord.updated_at),
+      };
+    }
     return state.complaints.find((c) => c.id.toUpperCase() === clean) ?? null;
-  }, [state.complaints, queryId]);
+  }, [state.complaints, queryId, remoteMode, remoteRecord, remoteReplies]);
 
   const trackedReport = useMemo(() => {
     const clean = queryId.trim().toUpperCase();
     if (!clean || complaint) return null;
+    if (remoteMode === "supabase" && remoteRecord && clean.startsWith("R-")) {
+      return {
+        id: String(remoteRecord.id),
+        zoneId: String(remoteRecord.zone_id),
+        title: `${String(remoteRecord.disaster_type ?? "emergency").replace(/_/g, " ")} report`,
+        description: "Status loaded from shared Supabase (private contact details hidden).",
+        landmark: "Protected on public tracker",
+        peopleAffected: Number(remoteRecord.people_affected ?? 1),
+        status: String(remoteRecord.status ?? "unverified"),
+        createdAt: String(remoteRecord.created_at),
+      };
+    }
     return state.reports.find((r) => r.id.toUpperCase() === clean) ?? null;
-  }, [state.reports, queryId, complaint]);
+  }, [state.reports, queryId, complaint, remoteMode, remoteRecord]);
 
   const handleLookup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,7 +190,9 @@ export function TrackComplaintPage() {
       </div>
 
       <div className="border-l-[3px] border-warning bg-[#FEF3E3] px-3 py-2 text-xs text-ink">
-        {t.demoBanner}
+        {remoteMode === "supabase"
+          ? "Connected to shared database. Tracking IDs work from any device; personal details stay hidden."
+          : `${t.demoBanner} Saved on this device only.`}
       </div>
 
       {/* Heading */}

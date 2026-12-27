@@ -48,6 +48,7 @@ function makeAudit(
 }
 
 export interface NewReportInput {
+  id?: string;
   zoneId: string;
   disasterType?: DisasterType;
   disasterDetails?: Record<string, string>;
@@ -91,6 +92,11 @@ export interface NewComplaintInput {
 
 type Action =
   | { type: "HYDRATE"; state: RescueState }
+  | {
+      type: "SYNC_SHARED_RECORDS";
+      reports: Report[];
+      complaints: Complaint[];
+    }
   | { type: "RESET" }
   | { type: "TOGGLE_OFFLINE" }
   | { type: "SYNC_OFFLINE" }
@@ -166,6 +172,31 @@ function reducer(state: RescueState, action: Action): RescueState {
           : INITIAL_COMPLAINTS,
       });
 
+    case "SYNC_SHARED_RECORDS": {
+      if (action.reports.length === 0 && action.complaints.length === 0) {
+        return state;
+      }
+      const reportMap = new Map(state.reports.map((r) => [r.id, r]));
+      for (const sr of action.reports) {
+        reportMap.set(sr.id, sr);
+      }
+      const complaintMap = new Map(state.complaints.map((c) => [c.id, c]));
+      for (const sc of action.complaints) {
+        complaintMap.set(sc.id, sc);
+      }
+      const mergedReports = Array.from(reportMap.values()).sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      );
+      const mergedComplaints = Array.from(complaintMap.values()).sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      );
+      return recomputeDerived({
+        ...state,
+        reports: mergedReports,
+        complaints: mergedComplaints,
+      });
+    }
+
     case "RESET":
       return buildInitialState();
 
@@ -216,7 +247,7 @@ function reducer(state: RescueState, action: Action): RescueState {
       const zone = state.zones.find((z) => z.id === action.payload.zoneId);
       const jitterLat = (Math.random() - 0.5) * 0.004;
       const jitterLng = (Math.random() - 0.5) * 0.004;
-      const id = `R-${101 + state.reports.length}`;
+      const id = action.payload.id?.trim() || `R-${101 + state.reports.length}`;
       const now = new Date().toISOString();
       const newReport: Report = {
         id,
@@ -1031,6 +1062,7 @@ interface RescueStoreValue {
   state: RescueState;
   hydrated: boolean;
   actions: {
+    syncSharedRecords: (reports: Report[], complaints: Complaint[]) => void;
     resetDemoData: () => void;
     toggleOfflineMode: () => void;
     syncOfflineReports: () => void;
@@ -1057,7 +1089,7 @@ interface RescueStoreValue {
     sendAlert: (payload: NewAlertInput) => void;
     acknowledgeAlert: (id: string, by?: string) => void;
     escalateAlert: (id: string) => void;
-    submitComplaint: (payload: NewComplaintInput) => string;
+    submitComplaint: (payload: NewComplaintInput, customId?: string) => string;
     markComplaintReview: (id: string) => void;
     replyToComplaint: (id: string, message: string, author?: string) => void;
     escalateComplaint: (id: string) => void;
@@ -1100,6 +1132,8 @@ export function RescueStoreProvider({ children }: { children: React.ReactNode })
 
   const actions = useMemo(
     () => ({
+      syncSharedRecords: (reports: Report[], complaints: Complaint[]) =>
+        dispatch({ type: "SYNC_SHARED_RECORDS", reports, complaints }),
       resetDemoData: () => {
         try {
           window.localStorage.removeItem(STORAGE_KEY);
@@ -1111,8 +1145,14 @@ export function RescueStoreProvider({ children }: { children: React.ReactNode })
       toggleOfflineMode: () => dispatch({ type: "TOGGLE_OFFLINE" }),
       syncOfflineReports: () => dispatch({ type: "SYNC_OFFLINE" }),
       addReport: (payload: NewReportInput) => dispatch({ type: "ADD_REPORT", payload }),
-      setReportStatus: (id: string, status: VerificationStatus, note?: string) =>
-        dispatch({ type: "SET_REPORT_STATUS", id, status, note }),
+      setReportStatus: (id: string, status: VerificationStatus, note?: string) => {
+        dispatch({ type: "SET_REPORT_STATUS", id, status, note });
+        fetch("/api/officer/reports", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, status, note }),
+        }).catch(() => {});
+      },
       mergeDuplicate: (duplicateId: string, targetId: string) =>
         dispatch({ type: "MERGE_DUPLICATE", duplicateId, targetId }),
       overrideZoneSeverity: (zoneId: string, level?: SeverityLevel, reason?: string) =>
@@ -1148,20 +1188,44 @@ export function RescueStoreProvider({ children }: { children: React.ReactNode })
       acknowledgeAlert: (id: string, by = "Control Room Officer") =>
         dispatch({ type: "ACK_ALERT", id, by }),
       escalateAlert: (id: string) => dispatch({ type: "ESCALATE_ALERT", id }),
-      submitComplaint: (payload: NewComplaintInput) => {
+      submitComplaint: (payload: NewComplaintInput, customId?: string) => {
         const nextNum = state.complaints.length + 1;
-        const id = `CMP-2026-${String(nextNum).padStart(3, "0")}`;
+        const id = customId?.trim() || `CMP-2026-${String(nextNum).padStart(3, "0")}`;
         dispatch({ type: "SUBMIT_COMPLAINT", id, payload });
         return id;
       },
-      markComplaintReview: (id: string) =>
-        dispatch({ type: "MARK_COMPLAINT_REVIEW", id }),
-      replyToComplaint: (id: string, message: string, author = "Duty Officer (Demo)") =>
-        dispatch({ type: "REPLY_COMPLAINT", id, author, message }),
-      escalateComplaint: (id: string) =>
-        dispatch({ type: "ESCALATE_COMPLAINT", id }),
-      closeComplaint: (id: string, reason: string) =>
-        dispatch({ type: "CLOSE_COMPLAINT", id, reason }),
+      markComplaintReview: (id: string) => {
+        dispatch({ type: "MARK_COMPLAINT_REVIEW", id });
+        fetch("/api/officer/complaints", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, status: "under_review" }),
+        }).catch(() => {});
+      },
+      replyToComplaint: (id: string, message: string, author = "Duty Officer (Demo)") => {
+        dispatch({ type: "REPLY_COMPLAINT", id, author, message });
+        fetch("/api/officer/complaints", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ complaintId: id, author, message }),
+        }).catch(() => {});
+      },
+      escalateComplaint: (id: string) => {
+        dispatch({ type: "ESCALATE_COMPLAINT", id });
+        fetch("/api/officer/complaints", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, escalatedToSenior: true }),
+        }).catch(() => {});
+      },
+      closeComplaint: (id: string, reason: string) => {
+        dispatch({ type: "CLOSE_COMPLAINT", id, reason });
+        fetch("/api/officer/complaints", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, status: "closed", closeReason: reason }),
+        }).catch(() => {});
+      },
     }),
     [state.complaints.length]
   );

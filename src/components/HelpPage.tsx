@@ -21,8 +21,10 @@ export function HelpPage() {
   const [people, setPeople] = useState(4);
   const [immediateDanger, setImmediateDanger] = useState(false);
   const [reading, setReading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [readNote, setReadNote] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
   const disasterConfig = DISASTER_CONFIGS[disasterType];
 
@@ -54,26 +56,60 @@ export function HelpPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = message.trim();
-    if (!clean) return;
+    if (!clean || submitting) return;
+    setSubmitting(true);
     const count = Math.max(1, Number(people) || 1);
-    const newId = `R-${101 + state.reports.length}`;
     const needs: ReportNeed[] = Array.from(
       new Set([
         ...disasterConfig.defaultNeeds,
         ...(immediateDanger ? (["evacuation", "medical"] as ReportNeed[]) : []),
       ])
     );
+    const title = `${disasterConfig.label}: ${
+      clean.length > 56 ? `${clean.slice(0, 53)}...` : clean
+    }`;
+
+    let reportId = `R-${101 + state.reports.length}`;
+    let notice = "Saved on this device only";
+
+    try {
+      const res = await fetch("/api/public/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          zoneId,
+          disasterType,
+          disasterDetails,
+          title,
+          description: clean,
+          landmark: "Submitted from I need help",
+          peopleAffected: count,
+          vulnerableCount: immediateDanger ? Math.min(count, 2) : 0,
+          needs,
+          immediateLifeThreat: immediateDanger,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.id) reportId = String(data.id);
+        notice =
+          data?.savedTo === "supabase"
+            ? "Saved to shared database. This tracking ID works from any device."
+            : "Saved on this device only";
+      }
+    } catch {
+      notice = "Saved on this device only";
+    }
 
     actions.addReport({
+      id: reportId,
       zoneId,
       disasterType,
       disasterDetails,
-      title: `${disasterConfig.label}: ${
-        clean.length > 56 ? `${clean.slice(0, 53)}...` : clean
-      }`,
+      title,
       description: clean,
       reporterName: "Citizen Request (Demo)",
       reporterPhone: "Demo Local",
@@ -88,7 +124,9 @@ export function HelpPage() {
       initialStatus: immediateDanger ? "verified" : "unverified",
     });
 
-    setSubmittedId(newId);
+    setSaveNotice(notice);
+    setSubmittedId(reportId);
+    setSubmitting(false);
   };
 
   return (
@@ -126,6 +164,11 @@ export function HelpPage() {
               {submittedId}
             </p>
           </div>
+          {saveNotice && (
+            <p className="border-l-[3px] border-marigold bg-[#FEF3E3] px-3 py-2 text-xs font-medium text-ink">
+              {saveNotice}
+            </p>
+          )}
           <div className="flex flex-wrap gap-3">
             <Link
               href={`/track?id=${encodeURIComponent(submittedId)}`}
@@ -303,9 +346,10 @@ export function HelpPage() {
           {/* One main action */}
           <button
             type="submit"
-            className="w-full rounded-sm border border-critical bg-critical px-5 py-4 text-base font-bold text-panel transition-colors hover:bg-[#a92020]"
+            disabled={submitting}
+            className="w-full rounded-sm border border-critical bg-critical px-5 py-4 text-base font-bold text-panel transition-colors hover:bg-[#a92020] disabled:opacity-60"
           >
-            Send help request
+            {submitting ? "Sending..." : "Send help request"}
           </button>
         </form>
       )}
