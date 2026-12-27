@@ -1,12 +1,13 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, PhoneCall } from "lucide-react";
 
 const HERO_CREDIT = {
-  author: "Kumarrakajee · CC BY-SA 3.0",
-  url: "https://commons.wikimedia.org/wiki/File:NDRF_in_Bihar_Flood.jpg",
+  author: "Jocelyn Augustino / FEMA · Public domain",
+  url: "https://commons.wikimedia.org/wiki/File:FEMA_-_14561_-_Photograph_by_Jocelyn_Augustino_taken_on_08-31-2005_in_Louisiana.jpg",
 };
 
 const PHOTO_SECTIONS = {
@@ -15,12 +16,12 @@ const PHOTO_SECTIONS = {
     label: "Help",
     hindi: "मदद चाहिए",
     title: "Ask for rescue in plain words.",
-    body: "Tell us where you are, how many people need help, and whether anyone is in immediate danger. Works in Hindi, English, or Hinglish, and life-threatening cases always show Call 112 first.",
-    image: "/images/story-rescue.jpg",
-    alt: "Flood relief boat and rescue personnel assisting stranded residents in India",
-    creditName: "Ministry of Defence · GODL-India",
+    body: "Choose the emergency type—flood, earthquake, cyclone, landslide, fire, building collapse, heatwave, or industrial accident—answer two short questions, and get a tracking ID. Life-threatening cases always show Call 112 first.",
+    image: "/images/sec-help-heli.jpg",
+    alt: "Evacuees awaiting a flash-flood rescue helicopter in Grand Canyon",
+    creditName: "Grand Canyon NPS · Public domain",
     creditUrl:
-      "https://commons.wikimedia.org/wiki/File:Army_flood_relief_and_rescue_operations,_in_Chennai_on_November_17,_2015.jpg",
+      "https://commons.wikimedia.org/wiki/File:Bright_Angel_Flash_Flood_Helicopter_Evacuation_(55504268661).jpg",
     href: "/help",
     cta: "I need help",
   },
@@ -28,12 +29,13 @@ const PHOTO_SECTIONS = {
     num: "02",
     label: "Report",
     hindi: "समस्या बताएं",
-    title: "Flag rising water, blocked roads, or unsafe zones.",
+    title: "Flag fires, rising water, blocked roads, or unsafe zones.",
     body: "Field volunteers and residents submit incident reports with people affected and access difficulty. Duplicates are grouped without double-counting, and officers verify before moving teams.",
-    image: "/images/story-report.jpg",
-    alt: "Monsoon floodwater surrounding homes in Assam, India",
-    creditName: "Pradip Nemane · CC BY-SA 4.0",
-    creditUrl: "https://commons.wikimedia.org/wiki/File:Assam_flood_in_2015.jpg",
+    image: "/images/sec-report-fire.jpg",
+    alt: "Firefighters of the Paris Fire Brigade on duty in full turnout gear",
+    creditName: "Ibex73 · CC BY 4.0",
+    creditUrl:
+      "https://commons.wikimedia.org/wiki/File:Firefighters_of_the_Paris_Fire_Brigade,_Montrouge,_July_2026_(3).jpg",
     href: "/reports",
     cta: "Report a problem",
   },
@@ -43,11 +45,11 @@ const PHOTO_SECTIONS = {
     hindi: "स्थिति देखें",
     title: "Follow your report or complaint with one ID.",
     body: "Enter a report ID (R-...) or complaint ID (CMP-...) to check live status—Received, Under review, Replied, or Closed. Private contact details are never displayed publicly.",
-    image: "/images/story-route.jpg",
-    alt: "Aerial view of flooded city roads and corridors during the Chennai floods",
-    creditName: "Veethika · CC BY-SA 4.0",
+    image: "/images/sec-track-quake.jpg",
+    alt: "Search and rescue teams working through rubble after the 2020 Aegean Sea earthquake",
+    creditName: "Oğulcan Bakiler (VOA) · Public domain",
     creditUrl:
-      "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Chennai_during_floods_-_2.jpg",
+      "https://commons.wikimedia.org/wiki/File:2020_Aegean_Sea_earthquake_search_and_rescue_efforts_2.jpg",
     href: "/track",
     cta: "Track my report",
   },
@@ -57,11 +59,11 @@ const PHOTO_SECTIONS = {
     hindi: "शिकायत दर्ज करें",
     title: "Raise delayed help or unfair response in three steps.",
     body: "File anonymously or leave a contact number, in English or Hindi. Complaints cannot be deleted by officers, closing requires a written reason, and unanswered cases escalate after 30 seconds in demo mode.",
-    image: "/images/story-verify.jpg",
-    alt: "Officers reviewing rescue response operations at night in Kollam, Kerala",
-    creditName: "Kannan Shanmugam · CC BY-SA 4.0",
+    image: "/images/sec-complaint-landslide.jpg",
+    alt: "Major landslide blocking a mountain road in Himachal Pradesh, India",
+    creditName: "Sridhar Rao · CC BY-SA 4.0",
     creditUrl:
-      "https://commons.wikimedia.org/wiki/File:2018_kerala_flood_Rescue_operation_meeting_at_night_Kollam.jpg",
+      "https://commons.wikimedia.org/wiki/File:Landslides_in_Himachal_Pradesh.jpg",
     href: "/complaints",
     cta: "File a complaint",
   },
@@ -70,21 +72,25 @@ const PHOTO_SECTIONS = {
 export function HomePage() {
   return (
     <div className="w-full overflow-x-hidden bg-canvas text-ink">
-      {/* FULL-SCREEN RESCUE HERO */}
+      {/* FULL-SCREEN RESCUE HERO (4288x2848 native original served via next/image) */}
       <section className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#3B2E24] text-panel">
-        <img
-          src="/images/hero-flood-rescue.jpg"
-          alt="NDRF rescue boat evacuating families during flooding in India"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+        <Image
+          src="/images/hero-rescue.jpg"
+          alt="Emergency water rescue team launching a boat onto a flooded road"
+          fill
+          priority
+          sizes="100vw"
+          quality={85}
+          className="object-cover object-center"
         />
-        {/* Warm sunlit espresso scrim (no red tint) for clear readability */}
+        {/* Warm sunlit espresso scrim for crisp contrast */}
         <div
           aria-hidden="true"
           className="absolute inset-0"
           style={{ backgroundColor: "rgba(46, 33, 29, 0.56)" }}
         />
 
-        {/* Hero header: brand + Officer login link (desktop) + Call 112 */}
+        {/* Hero header */}
         <header className="relative z-10 flex w-full items-center justify-between gap-3 border-b border-white/20 px-4 py-3.5 sm:px-8">
           <div className="flex min-w-0 items-baseline gap-2.5">
             <span className="font-display text-xl font-bold leading-none tracking-tight text-panel sm:text-2xl">
@@ -115,7 +121,7 @@ export function HomePage() {
         <div className="relative z-10 mx-auto w-full max-w-[1160px] px-5 py-14 sm:px-8 sm:py-20">
           <div className="max-w-[780px] space-y-6">
             <p className="inline-block border-b-2 border-marigold pb-1 font-display text-sm font-semibold tracking-wide text-marigold">
-              राहत समन्वय · District rescue demo (Simulated)
+              राहत समन्वय · Multi-disaster rescue demo (Simulated)
             </p>
 
             <h1 className="font-display text-[2.5rem] font-extrabold leading-[1.03] tracking-tight text-panel sm:text-6xl lg:text-7xl">
@@ -159,7 +165,7 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Subtle wave divider into the cream contour canvas */}
+        {/* Subtle wave divider */}
         <div
           className="relative z-10 w-full overflow-hidden leading-none"
           aria-hidden="true"
@@ -194,15 +200,17 @@ export function HomePage() {
       {/* FOUR VARIED PHOTO SECTIONS: HELP -> REPORT -> TRACK -> COMPLAINT */}
       <div id="services" className="waterline-contours">
         <div className="mx-auto max-w-[1160px] space-y-20 px-5 py-16 sm:px-8 sm:py-20">
-          {/* 01 HELP: wide full-bleed framed photo with quiet caption band below */}
+          {/* 01 HELP (Flash flood helicopter evacuation) */}
           <section aria-labelledby="sec-help" className="space-y-6">
             <figure className="space-y-2">
-              <div className="overflow-hidden rounded-sm border border-rule bg-linen">
-                <img
+              <div className="relative aspect-[16/9] max-h-[520px] w-full overflow-hidden rounded-sm border border-rule bg-linen">
+                <Image
                   src={PHOTO_SECTIONS.help.image}
                   alt={PHOTO_SECTIONS.help.alt}
-                  loading="lazy"
-                  className="aspect-[16/9] max-h-[500px] w-full object-cover"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 1160px"
+                  quality={82}
+                  className="object-cover"
                 />
               </div>
               <figcaption className="text-xs text-muted">
@@ -250,7 +258,7 @@ export function HomePage() {
             </div>
           </section>
 
-          {/* 02 REPORT: asymmetric 5/7 split, copy left, photo right */}
+          {/* 02 REPORT (Fire brigade response) */}
           <section
             aria-labelledby="sec-report"
             className="grid grid-cols-1 items-center gap-8 border-t border-rule pt-16 lg:grid-cols-12 lg:gap-12"
@@ -283,12 +291,14 @@ export function HomePage() {
             </div>
 
             <figure className="space-y-2 lg:col-span-7">
-              <div className="overflow-hidden rounded-sm border border-rule bg-linen">
-                <img
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-rule bg-linen">
+                <Image
                   src={PHOTO_SECTIONS.report.image}
                   alt={PHOTO_SECTIONS.report.alt}
-                  loading="lazy"
-                  className="aspect-[16/10] w-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 660px"
+                  quality={82}
+                  className="object-cover object-top"
                 />
               </div>
               <figcaption className="text-xs text-muted">
@@ -305,18 +315,20 @@ export function HomePage() {
             </figure>
           </section>
 
-          {/* 03 TRACK: photo left with solid white status panel right */}
+          {/* 03 TRACK (Earthquake search & rescue) */}
           <section
             aria-labelledby="sec-track"
             className="grid grid-cols-1 items-stretch gap-8 border-t border-rule pt-16 lg:grid-cols-12 lg:gap-10"
           >
             <figure className="flex flex-col justify-between space-y-2 lg:col-span-7">
-              <div className="overflow-hidden rounded-sm border border-rule bg-linen">
-                <img
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-rule bg-linen">
+                <Image
                   src={PHOTO_SECTIONS.track.image}
                   alt={PHOTO_SECTIONS.track.alt}
-                  loading="lazy"
-                  className="aspect-[16/10] w-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 660px"
+                  quality={82}
+                  className="object-cover"
                 />
               </div>
               <figcaption className="text-xs text-muted">
@@ -379,7 +391,7 @@ export function HomePage() {
             </div>
           </section>
 
-          {/* 04 COMPLAINT: compact 6/6 split with warm linen accent rule */}
+          {/* 04 COMPLAINT (Landslide blocking road) */}
           <section
             aria-labelledby="sec-complaint"
             className="grid grid-cols-1 items-center gap-8 border-t border-rule pt-16 lg:grid-cols-12 lg:gap-12"
@@ -413,12 +425,14 @@ export function HomePage() {
             </div>
 
             <figure className="space-y-2 lg:col-span-6">
-              <div className="overflow-hidden rounded-sm border border-rule bg-linen">
-                <img
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-rule bg-linen">
+                <Image
                   src={PHOTO_SECTIONS.complaint.image}
                   alt={PHOTO_SECTIONS.complaint.alt}
-                  loading="lazy"
-                  className="aspect-[16/10] w-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 560px"
+                  quality={82}
+                  className="object-cover"
                 />
               </div>
               <figcaption className="text-xs text-muted">
