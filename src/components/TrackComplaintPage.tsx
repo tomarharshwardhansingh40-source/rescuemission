@@ -175,21 +175,21 @@ export function TrackComplaintPage() {
       {/* Persistent Call 112 Safety Bar */}
       <div
         role="alert"
-        className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-critical bg-[#FDECEC] px-3.5 py-2.5 text-ink"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-critical bg-critical-subtle px-3.5 py-2.5 text-ink"
       >
         <p className="font-display text-lg font-bold leading-tight text-critical">
           {t.emergencyTitle}
         </p>
         <a
           href="tel:112"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3 py-1.5 text-xs font-semibold text-panel hover:bg-[#A51E24]"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3 py-1.5 text-xs font-semibold text-panel hover:bg-critical-solid-hover"
         >
           <PhoneCall className="h-3.5 w-3.5" />
           {t.call112}
         </a>
       </div>
 
-      <div className="border-l-[3px] border-warning bg-[#FEF3DF] px-3 py-2 text-xs text-ink">
+      <div className="border-l-[3px] border-warning bg-high-subtle px-3 py-2 text-xs text-ink">
         {remoteMode === "supabase"
           ? "Connected to shared database. Tracking IDs work from any device; personal details stay hidden."
           : `${t.demoBanner} Saved on this device only.`}
@@ -252,7 +252,7 @@ export function TrackComplaintPage() {
           </div>
           <button
             type="submit"
-            className="rounded-sm border border-ink bg-ink px-4 py-2.5 text-xs font-semibold text-panel hover:bg-[#4A3327]"
+            className="rounded-sm border border-ink bg-ink px-4 py-2.5 text-xs font-semibold text-panel hover:bg-accent-solid-hover"
           >
             {t.search}
           </button>
@@ -268,7 +268,7 @@ export function TrackComplaintPage() {
                 setInputId(r.id);
                 setQueryId(r.id);
               }}
-              className="rounded-sm border border-rule bg-canvas px-2 py-0.5 tabular-nums text-ink hover:bg-[#E8DED0]"
+              className="rounded-sm border border-rule bg-canvas px-2 py-0.5 tabular-nums text-ink hover:bg-low-solid"
             >
               {r.id}
             </button>
@@ -281,7 +281,7 @@ export function TrackComplaintPage() {
                 setInputId(c.id);
                 setQueryId(c.id);
               }}
-              className="rounded-sm border border-rule bg-canvas px-2 py-0.5 tabular-nums text-ink hover:bg-[#E8DED0]"
+              className="rounded-sm border border-rule bg-canvas px-2 py-0.5 tabular-nums text-ink hover:bg-low-solid"
             >
               {c.id}
             </button>
@@ -350,7 +350,7 @@ export function TrackComplaintPage() {
                 complaint.status === "closed"
                   ? "border-rule bg-canvas text-ink"
                   : complaint.escalatedToSenior && complaint.status !== "replied"
-                  ? "border-critical bg-[#FDECEC] text-critical"
+                  ? "border-critical bg-critical-subtle text-critical"
                   : "border-water bg-water-wash text-water"
               }`}
             >
@@ -384,7 +384,7 @@ export function TrackComplaintPage() {
           </ol>
 
           {complaint.escalatedToSenior && complaint.status !== "closed" && (
-            <div className="border-l-[3px] border-critical bg-[#FDECEC] px-3 py-2 text-xs text-ink">
+            <div className="border-l-[3px] border-critical bg-critical-subtle px-3 py-2 text-xs text-ink">
               <p className="font-semibold text-critical">{t.escalatedTitle}</p>
               <p className="text-muted">{t.escalatedSub}</p>
             </div>

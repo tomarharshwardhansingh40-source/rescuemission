@@ -6,31 +6,116 @@
 
 :root {
   color-scheme: light;
-  --color-espresso: #33231B;
-  --color-sienna: #9A4A1C;
-  --color-sienna-deep: #7B3913;
-  --color-sienna-wash: #F7ECE4;
-  --color-saffron: #F29F33;
-  --color-saffron-deep: #DC8C22;
-  --color-saffron-wash: #FEF3DF;
-  --color-cream: #FFF9F2;
-  --color-white: #FFFFFF;
-  --color-critical: #C9252D;
-  --color-critical-deep: #A51E24;
-  --color-critical-wash: #FDECEC;
-  --color-resolved: #3F6B45;
-  --color-resolved-wash: #ECF3EC;
-  --color-moderate: #F3D58A;
-  --color-low: #E8DED0;
-  --color-unverified: #59524D;
-  --color-muted: #5E4E45;
-  --color-rule: #D8C9BA;
+
+  /* -----------------------------------------------------------------------
+   * Tier 1: Primitives (named by hue and step; never referenced directly in
+   * component styles — semantic tokens below point here).
+   * ----------------------------------------------------------------------- */
+  --neutral-0: #FFFFFF;
+  --neutral-50: #FBFAF9;
+  --neutral-100: #F4F1F2;
+  --neutral-200: #E5E0E2;
+  --neutral-300: #D1C9CC;
+  --neutral-400: #B3A8AC;
+  --neutral-500: #5E5659;
+  --neutral-600: #675F62;
+  --neutral-900: #211C1E;
+
+  --plum-50: #F8EEF4;
+  --plum-200: #E2C6D7;
+  --plum-600: #7A2E5D;
+  --plum-700: #612349;
+
+  --red-50: #FDECE9;
+  --red-600: #C42B1C;
+  --red-700: #9E2115;
+
+  --orange-50: #FEF3E6;
+  --orange-600: #F28C28;
+  --orange-700: #D87719;
+
+  --yellow-50: #FDF7DF;
+  --yellow-600: #F4D35E;
+
+  --green-50: #EBF4EE;
+  --green-600: #2F6B45;
+
+  /* -----------------------------------------------------------------------
+   * Tier 2: Semantic tokens (named by role; the only tier components use).
+   * ----------------------------------------------------------------------- */
+  /* Surfaces */
+  --color-bg-page: var(--neutral-50);
+  --color-bg-surface: var(--neutral-0);
+  --color-bg-sunken: var(--neutral-100);
+  --color-bg-hover: var(--neutral-100);
+  --color-bg-sidebar: var(--neutral-900);
+  --color-bg-overlay: rgba(33, 28, 30, 0.56);
+
+  /* Text */
+  --color-text-primary: var(--neutral-900);
+  --color-text-secondary: var(--neutral-600);
+  --color-text-inverse: var(--neutral-50);
+  --color-text-inverse-muted: var(--neutral-300);
+  --color-text-on-accent: var(--neutral-0);
+  --color-text-on-critical: var(--neutral-0);
+  --color-text-on-high: var(--neutral-900);
+  --color-text-on-moderate: var(--neutral-900);
+  --color-text-on-resolved: var(--neutral-0);
+  --color-text-on-low: var(--neutral-900);
+
+  /* Borders & separators */
+  --color-border-subtle: var(--neutral-200);
+  --color-border-default: var(--neutral-300);
+  --color-border-strong: var(--neutral-900);
+  --color-border-separator: var(--neutral-200);
+  --color-border-focus: var(--plum-600);
+
+  /* Accent (buttons, links, active item) */
+  --color-accent-subtle: var(--plum-50);
+  --color-accent-border: var(--plum-200);
+  --color-accent-solid: var(--plum-600);
+  --color-accent-solid-hover: var(--plum-700);
+  --color-accent-text: var(--plum-600);
+
+  /* Status: Critical */
+  --color-critical-subtle: var(--red-50);
+  --color-critical-border: var(--red-600);
+  --color-critical-solid: var(--red-600);
+  --color-critical-solid-hover: var(--red-700);
+  --color-critical-text: var(--red-600);
+
+  /* Status: High */
+  --color-high-subtle: var(--orange-50);
+  --color-high-border: var(--neutral-900);
+  --color-high-solid: var(--orange-600);
+  --color-high-solid-hover: var(--orange-700);
+  --color-high-text: var(--neutral-900);
+
+  /* Status: Moderate */
+  --color-moderate-subtle: var(--yellow-50);
+  --color-moderate-border: var(--neutral-900);
+  --color-moderate-solid: var(--yellow-600);
+  --color-moderate-text: var(--neutral-900);
+
+  /* Status: Resolved / Open */
+  --color-resolved-subtle: var(--green-50);
+  --color-resolved-border: var(--green-600);
+  --color-resolved-solid: var(--green-600);
+  --color-resolved-text: var(--green-600);
+
+  /* Status: Low / Neutral & Unverified */
+  --color-low-subtle: var(--neutral-100);
+  --color-low-border: var(--neutral-400);
+  --color-low-solid: var(--neutral-200);
+  --color-low-text: var(--neutral-900);
+  --color-unverified-solid: var(--neutral-500);
+  --color-unverified-text: var(--neutral-500);
 }
 
 html,
 body {
-  background-color: var(--color-cream);
-  color: var(--color-espresso);
+  background-color: var(--color-bg-page);
+  color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -38,15 +123,15 @@ body {
 
 /* Faint topographic contour-line background for inner pages */
 .waterline-contours {
-  background-color: var(--color-cream);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' fill='none'%3E%3Cpath d='M-20 40 C 60 10, 120 75, 200 45 C 280 15, 320 65, 390 35' stroke='%2333231B' stroke-opacity='0.055' stroke-width='1'/%3E%3Cpath d='M-20 85 C 50 55, 130 120, 210 88 C 290 56, 330 108, 390 80' stroke='%2333231B' stroke-opacity='0.045' stroke-width='1'/%3E%3Cpath d='M-20 132 C 70 102, 135 168, 225 136 C 305 106, 335 152, 390 126' stroke='%2333231B' stroke-opacity='0.04' stroke-width='1'/%3E%3Cpath d='M-20 182 C 65 152, 145 212, 230 182 C 305 156, 340 202, 390 176' stroke='%2333231B' stroke-opacity='0.05' stroke-width='1'/%3E%3Cpath d='M-20 226 C 75 198, 150 250, 240 224 C 310 204, 340 240, 390 218' stroke='%2333231B' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
+  background-color: var(--color-bg-page);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' fill='none'%3E%3Cpath d='M-20 40 C 60 10, 120 75, 200 45 C 280 15, 320 65, 390 35' stroke='%23211C1E' stroke-opacity='0.045' stroke-width='1'/%3E%3Cpath d='M-20 85 C 50 55, 130 120, 210 88 C 290 56, 330 108, 390 80' stroke='%23211C1E' stroke-opacity='0.038' stroke-width='1'/%3E%3Cpath d='M-20 132 C 70 102, 135 168, 225 136 C 305 106, 335 152, 390 126' stroke='%23211C1E' stroke-opacity='0.035' stroke-width='1'/%3E%3Cpath d='M-20 182 C 65 152, 145 212, 230 182 C 305 156, 340 202, 390 176' stroke='%23211C1E' stroke-opacity='0.042' stroke-width='1'/%3E%3Cpath d='M-20 226 C 75 198, 150 250, 240 224 C 310 204, 340 240, 390 218' stroke='%23211C1E' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 360px 240px;
 }
 
 /* Visible keyboard focus ring */
 :focus-visible {
-  outline: 2px solid var(--color-sienna);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 
@@ -85,15 +170,15 @@ body {
   }
 }
 
-/* Calm warm-paper tint for OpenStreetMap tiles */
+/* Neutral map tile styling */
 .leaflet-container {
-  font-family: var(--font-hind), var(--font-anek-devanagari), system-ui, sans-serif;
-  background-color: var(--color-low);
+  font-family: var(--font-ibm-plex-sans), var(--font-ibm-plex-devanagari), system-ui, sans-serif;
+  background-color: var(--color-low-solid);
   z-index: 1;
 }
 
 .survey-osm-tiles {
-  filter: saturate(0.45) contrast(1.03) brightness(1.02);
+  filter: saturate(0.35) contrast(1.03) brightness(1.02);
 }
 
 .leaflet-pane {
@@ -106,46 +191,46 @@ body {
 }
 
 .leaflet-control-zoom {
-  border: 1px solid var(--color-espresso) !important;
+  border: 1px solid var(--color-border-strong) !important;
   border-radius: 3px !important;
   box-shadow: none !important;
 }
 
 .leaflet-control-zoom a {
-  background-color: var(--color-white) !important;
-  color: var(--color-espresso) !important;
-  border-color: var(--color-rule) !important;
+  background-color: var(--color-bg-surface) !important;
+  color: var(--color-text-primary) !important;
+  border-color: var(--color-border-default) !important;
   border-radius: 0 !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: var(--color-low) !important;
+  background-color: var(--color-bg-hover) !important;
 }
 
 .leaflet-control-attribution {
-  background: rgba(255, 255, 255, 0.94) !important;
-  color: var(--color-muted) !important;
+  background: var(--color-bg-surface) !important;
+  color: var(--color-text-secondary) !important;
   font-size: 11px !important;
-  border-top: 1px solid var(--color-rule);
-  border-left: 1px solid var(--color-rule);
+  border-top: 1px solid var(--color-border-separator);
+  border-left: 1px solid var(--color-border-separator);
 }
 
 .leaflet-control-attribution a {
-  color: var(--color-sienna) !important;
+  color: var(--color-accent-text) !important;
   text-decoration: underline;
 }
 
 .leaflet-popup-content-wrapper {
-  background: var(--color-white);
-  color: var(--color-espresso);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
   border-radius: 4px;
-  border: 1px solid var(--color-espresso);
+  border: 1px solid var(--color-border-strong);
   box-shadow: none;
 }
 
 .leaflet-popup-tip {
-  background: var(--color-white);
-  border: 1px solid var(--color-espresso);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
   box-shadow: none;
 }
 
@@ -169,7 +254,7 @@ body {
   white-space: nowrap;
   border-radius: 3px;
   padding: 2px 6px;
-  font-family: var(--font-anek-latin), var(--font-anek-devanagari), system-ui, sans-serif;
+  font-family: var(--font-ibm-plex-sans), var(--font-ibm-plex-devanagari), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -179,11 +264,11 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-low);
+  background: var(--color-bg-sunken);
 }
 ::-webkit-scrollbar-thumb {
-  background: #B8A592;
+  background: var(--neutral-400);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8E7A66;
+  background: var(--neutral-500);
 }

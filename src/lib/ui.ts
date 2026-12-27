@@ -1,38 +1,42 @@
 import { haversineDistanceKm } from "@/lib/allocation";
+import { SEMANTIC_COLORS } from "@/lib/color-tokens";
 import type { Resource, ResourceType, SeverityLevel, Zone } from "@/types/rescue";
 
 /**
- * Priority styling strictly follows DESIGN.md:
- * Critical red #C9252D, High saffron #F29F33, Moderate pale gold #F3D58A,
- * Low light sand #E8DED0 — always with dark #33231B borders and text labels.
+ * Priority styling strictly follows DESIGN.md (better-colors semantic tokens).
+ * Always communicate priority with text as well as colour.
  */
 export const PRIORITY_META: Record<
   SeverityLevel,
-  { label: string; badgeClass: string; barHex: string; textHex: string }
+  { label: string; badgeClass: string; barHex: string; textHex: string; onSolidHex: string }
 > = {
   critical: {
     label: "Critical",
-    badgeClass: "border-critical bg-[#FDECEC] text-critical",
-    barHex: "#C9252D",
-    textHex: "#C9252D",
+    badgeClass: "border-critical-border bg-critical-solid text-white",
+    barHex: SEMANTIC_COLORS.criticalSolid,
+    textHex: SEMANTIC_COLORS.criticalSolid,
+    onSolidHex: SEMANTIC_COLORS.textOnCritical,
   },
   high: {
     label: "High",
-    badgeClass: "border-espresso bg-saffron text-espresso",
-    barHex: "#F29F33",
-    textHex: "#33231B",
+    badgeClass: "border-high-border bg-high-solid text-high-text",
+    barHex: SEMANTIC_COLORS.highSolid,
+    textHex: SEMANTIC_COLORS.textOnHigh,
+    onSolidHex: SEMANTIC_COLORS.textOnHigh,
   },
   moderate: {
     label: "Moderate",
-    badgeClass: "border-espresso bg-moderate text-espresso",
-    barHex: "#F3D58A",
-    textHex: "#33231B",
+    badgeClass: "border-moderate-border bg-moderate-solid text-moderate-text",
+    barHex: SEMANTIC_COLORS.moderateSolid,
+    textHex: SEMANTIC_COLORS.textOnModerate,
+    onSolidHex: SEMANTIC_COLORS.textOnModerate,
   },
   low: {
     label: "Low",
-    badgeClass: "border-espresso bg-sand text-espresso",
-    barHex: "#E8DED0",
-    textHex: "#33231B",
+    badgeClass: "border-low-border bg-low-solid text-low-text",
+    barHex: SEMANTIC_COLORS.lowSolid,
+    textHex: SEMANTIC_COLORS.textOnLow,
+    onSolidHex: SEMANTIC_COLORS.textOnLow,
   },
 };
 
@@ -78,9 +82,6 @@ export function summarizeDispatchLabel(zone: Zone, picks: SuggestedUnit[]): stri
   return `Send ${picks.length} units to ${target}`;
 }
 
-/**
- * Local unit recommender — never assigns busy units (`status !== "available"`).
- */
 export function pickAvailableUnitsForZone(
   zone: Zone,
   resources: Resource[]

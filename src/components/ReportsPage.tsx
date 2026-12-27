@@ -25,8 +25,8 @@ interface TriagePreview {
 }
 
 const STATUS_STYLE: Record<VerificationStatus, string> = {
-  verified: "border-resolved bg-resolved-wash text-resolved",
-  unverified: "border-espresso bg-saffron text-espresso",
+  verified: "border-resolved-border bg-resolved-solid text-white",
+  unverified: "border-high-border bg-high-solid text-high-text",
   duplicate: "border-rule bg-canvas text-ink",
   merged: "border-rule bg-canvas text-muted",
 };
@@ -251,7 +251,7 @@ export function ReportsPage() {
 
             <button
               type="submit"
-              className="rounded-sm border border-ink bg-ink px-3.5 py-2 text-xs font-medium text-panel hover:bg-[#4A3327]"
+              className="rounded-sm border border-ink bg-ink px-3.5 py-2 text-xs font-medium text-panel hover:bg-accent-solid-hover"
             >
               Add report to {shortZoneLabel(sosZoneId)}
             </button>
@@ -284,7 +284,7 @@ export function ReportsPage() {
                 </strong>
               </span>
               {triagePreview.possibleDuplicate.isDuplicate && (
-                <span className="rounded-sm border border-warning bg-[#FEF3DF] px-1.5 py-0.5 font-semibold text-warning-ink">
+                <span className="rounded-sm border border-warning bg-high-subtle px-1.5 py-0.5 font-semibold text-warning-ink">
                   Possible duplicate of {triagePreview.possibleDuplicate.matchedReportId}
                 </span>
               )}
@@ -387,7 +387,7 @@ export function ReportsPage() {
                       {report.source} · {formatRelativeTime(report.createdAt)}
                     </span>
                     {report.immediateLifeThreat && (
-                      <span className="rounded-sm border border-critical bg-[#FDECEC] px-1.5 py-[1px] text-[11px] font-semibold text-critical">
+                      <span className="rounded-sm border border-critical bg-critical-subtle px-1.5 py-[1px] text-[11px] font-semibold text-critical">
                         Life threat
                       </span>
                     )}
@@ -419,7 +419,7 @@ export function ReportsPage() {
                             "Verified from Reports page."
                           )
                         }
-                        className="rounded-sm border border-water bg-water px-3 py-1.5 text-xs font-medium text-panel hover:bg-[#245974]"
+                        className="rounded-sm border border-water bg-water px-3 py-1.5 text-xs font-medium text-panel hover:bg-accent-solid-hover"
                       >
                         Verify report
                       </button>
@@ -467,7 +467,7 @@ export function ReportsPage() {
                               "Flagged as duplicate on Reports page."
                             )
                           }
-                          className="rounded-sm border border-rule bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-[#E8DED0]"
+                          className="rounded-sm border border-rule bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-low-solid"
                         >
                           Mark duplicate
                         </button>
@@ -495,7 +495,7 @@ export function ReportsPage() {
                           <button
                             type="button"
                             onClick={() => actions.mergeDuplicate(report.id, selectedTarget)}
-                            className="rounded-sm border border-ink bg-panel px-2 py-1 text-xs font-medium text-ink hover:bg-[#E8DED0]"
+                            className="rounded-sm border border-ink bg-panel px-2 py-1 text-xs font-medium text-ink hover:bg-low-solid"
                           >
                             Merge into {selectedTarget}
                           </button>

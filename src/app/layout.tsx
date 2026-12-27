@@ -1,27 +1,20 @@
 import type { Metadata } from "next";
-import { Anek_Devanagari, Anek_Latin, Hind } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { RescueStoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
 
-const anekLatin = Anek_Latin({
+const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-anek-latin",
-  display: "swap",
-});
-
-const anekDevanagari = Anek_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["500", "600", "700"],
-  variable: "--font-anek-devanagari",
-  display: "swap",
-});
-
-const hind = Hind({
-  subsets: ["latin", "devanagari"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-hind",
+  variable: "--font-ibm-plex-sans",
+  display: "swap",
+});
+
+const ibmPlexDevanagari = IBM_Plex_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-devanagari",
   display: "swap",
 });
 
@@ -39,7 +32,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${anekLatin.variable} ${anekDevanagari.variable} ${hind.variable}`}
+      className={`${ibmPlexSans.variable} ${ibmPlexDevanagari.variable}`}
     >
       <body className="bg-canvas font-sans text-ink antialiased">
         <RescueStoreProvider>

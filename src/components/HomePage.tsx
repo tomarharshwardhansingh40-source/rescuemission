@@ -87,7 +87,7 @@ export function HomePage() {
         <div
           aria-hidden="true"
           className="absolute inset-0"
-          style={{ backgroundColor: "rgba(46, 33, 29, 0.56)" }}
+          style={{ backgroundColor: "var(--color-bg-overlay)" }}
         />
 
         {/* Hero header */}
@@ -109,7 +109,7 @@ export function HomePage() {
             </Link>
             <a
               href="tel:112"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3.5 py-2 text-sm font-semibold text-panel transition-colors hover:bg-[#A51E24]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical-border bg-critical-solid px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-critical-solid-hover"
             >
               <PhoneCall className="h-4 w-4" />
               Call 112
@@ -120,7 +120,7 @@ export function HomePage() {
         {/* Hero headline + primary actions */}
         <div className="relative z-10 mx-auto w-full max-w-[1160px] px-5 py-14 sm:px-8 sm:py-20">
           <div className="max-w-[780px] space-y-6">
-            <p className="inline-block border-b-2 border-marigold pb-1 font-display text-sm font-semibold tracking-wide text-marigold">
+            <p className="inline-block border-b-2 border-accent-solid pb-1 font-display text-sm font-semibold tracking-wide text-text-inverse">
               राहत समन्वय · Multi-disaster rescue demo (Simulated)
             </p>
 
@@ -128,7 +128,7 @@ export function HomePage() {
               When emergency strikes, every minute counts.
             </h1>
 
-            <p className="max-w-[560px] text-base leading-relaxed text-[#F8EEE8] sm:text-xl">
+            <p className="max-w-[560px] text-base leading-relaxed text-text-inverse sm:text-xl">
               Get help fast, report problems, track updates, or file an
               accountability complaint. Simulated exercise — no real services
               are contacted.
@@ -137,7 +137,7 @@ export function HomePage() {
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href="/help"
-                className="flex min-h-[56px] items-center justify-center rounded-sm border border-saffron bg-saffron px-7 py-3 font-display text-xl font-bold text-espresso transition-colors hover:bg-saffron-deep"
+                className="flex min-h-[56px] items-center justify-center rounded-sm border border-accent-solid bg-accent-solid px-7 py-3 font-display text-xl font-bold text-text-on-accent transition-colors hover:bg-accent-solid-hover"
               >
                 I need help
               </Link>
@@ -159,7 +159,7 @@ export function HomePage() {
               href="#services"
               className="inline-flex items-center gap-2 pt-3 text-sm text-sand hover:text-panel"
             >
-              <ArrowDown className="h-4 w-4 text-marigold" />
+              <ArrowDown className="h-4 w-4 text-text-inverse" />
               Scroll for help, report, track, and complaint
             </a>
           </div>
@@ -177,7 +177,7 @@ export function HomePage() {
               className="block h-12 w-full sm:h-16"
             >
               <path
-                fill="#E8DED0"
+                fill="var(--color-low-solid)"
                 d="M0,40 C180,10 360,70 540,40 C720,10 900,70 1080,40 C1260,10 1350,55 1440,40 L1440,80 L0,80 Z"
               />
             </svg>
@@ -189,7 +189,7 @@ export function HomePage() {
               className="block h-12 w-full sm:h-16"
             >
               <path
-                fill="#FFF9F2"
+                fill="var(--color-bg-page)"
                 d="M0,44 C240,12 480,74 720,44 C960,14 1200,72 1440,44 L1440,80 L0,80 Z"
               />
             </svg>
@@ -249,7 +249,7 @@ export function HomePage() {
               <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
                 <Link
                   href={PHOTO_SECTIONS.help.href}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-sm border border-saffron bg-saffron px-6 py-2.5 font-display text-lg font-bold text-espresso transition-colors hover:bg-saffron-deep"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-sm border border-accent-solid bg-accent-solid px-6 py-2.5 font-display text-lg font-bold text-text-on-accent transition-colors hover:bg-accent-solid-hover"
                 >
                   {PHOTO_SECTIONS.help.cta}
                   <ArrowRight className="h-4 w-4" />
@@ -370,10 +370,10 @@ export function HomePage() {
                   <span className="rounded-sm border border-rule bg-canvas px-2.5 py-1">
                     Received
                   </span>
-                  <span className="rounded-sm border border-espresso bg-saffron px-2.5 py-1 text-espresso">
+                  <span className="rounded-sm border border-high-border bg-high-solid px-2.5 py-1 text-high-text">
                     Under review
                   </span>
-                  <span className="rounded-sm border border-resolved bg-resolved-wash px-2.5 py-1 text-resolved">
+                  <span className="rounded-sm border border-resolved-border bg-resolved-solid px-2.5 py-1 text-white">
                     Replied
                   </span>
                   <span className="rounded-sm border border-rule bg-canvas px-2.5 py-1 text-muted">
@@ -396,7 +396,7 @@ export function HomePage() {
             aria-labelledby="sec-complaint"
             className="grid grid-cols-1 items-center gap-8 border-t border-rule pt-16 lg:grid-cols-12 lg:gap-12"
           >
-            <div className="space-y-4 border-l-[3px] border-marigold pl-5 lg:col-span-6">
+            <div className="space-y-4 border-l-[3px] border-accent-solid pl-5 lg:col-span-6">
               <p className="flex items-baseline gap-3 font-display">
                 <span className="text-4xl font-extrabold tabular-nums text-marigold-ink">
                   {PHOTO_SECTIONS.complaint.num}
@@ -467,7 +467,7 @@ export function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/help"
-                className="rounded-sm border border-saffron bg-saffron px-5 py-3 font-display text-lg font-bold text-espresso hover:bg-saffron-deep"
+                className="rounded-sm border border-accent-solid bg-accent-solid px-5 py-3 font-display text-lg font-bold text-text-on-accent hover:bg-accent-solid-hover"
               >
                 I need help
               </Link>

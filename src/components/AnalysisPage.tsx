@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { useRescueStore } from "@/lib/store";
+import { SEMANTIC_COLORS } from "@/lib/color-tokens";
 import { NEED_LABELS } from "@/lib/format";
 import type { ReportNeed, ResourceType } from "@/types/rescue";
 
@@ -162,7 +163,7 @@ export function AnalysisPage() {
             data.
           </p>
         </div>
-        <span className="rounded-sm border border-warning bg-[#FEF3DF] px-2 py-0.5 text-xs font-semibold text-warning-ink">
+        <span className="rounded-sm border border-warning bg-high-subtle px-2 py-0.5 text-xs font-semibold text-warning-ink">
           Demo data
         </span>
       </div>
@@ -271,12 +272,12 @@ export function AnalysisPage() {
                       width: `${Math.round((row.avg / maxResp) * 100)}%`,
                       backgroundColor:
                         row.lvl === "critical"
-                          ? "#C9252D"
+                          ? SEMANTIC_COLORS.criticalSolid
                           : row.lvl === "high"
-                          ? "#F29F33"
+                          ? SEMANTIC_COLORS.highSolid
                           : row.lvl === "moderate"
-                          ? "#F3D58A"
-                          : "#E8DED0",
+                          ? SEMANTIC_COLORS.moderateSolid
+                          : SEMANTIC_COLORS.lowSolid,
                     }}
                   />
                 </div>

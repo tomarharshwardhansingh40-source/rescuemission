@@ -122,7 +122,7 @@ export function ZonesPage() {
                       <button
                         type="button"
                         onClick={() => actions.flagSilentZoneCheck(zone.id)}
-                        className="rounded-sm border border-warning bg-[#FEF3DF] px-1.5 py-[1px] text-[11px] font-semibold text-warning-ink hover:bg-[#f8e7bc]"
+                        className="rounded-sm border border-warning bg-high-subtle px-1.5 py-[1px] text-[11px] font-semibold text-warning-ink hover:bg-high-solid"
                       >
                         Check now
                       </button>
@@ -159,7 +159,7 @@ export function ZonesPage() {
                     title={`Waiting ${waitMinutes} minutes without help`}
                   >
                     <div
-                      className="h-full border-r-2 border-[#7E1616] bg-critical"
+                      className="h-full border-r-2 border-critical-solid-hover bg-critical"
                       style={{ width: `${waitPct}%` }}
                     />
                   </div>

@@ -22,6 +22,7 @@ import {
   type RegionLink,
 } from "@/lib/region-graph";
 import { PRIORITY_META, shortZoneLabel } from "@/lib/ui";
+import { SEMANTIC_COLORS } from "@/lib/color-tokens";
 import { RESOURCE_TYPE_LABELS } from "@/lib/format";
 import type { RegionMapProps } from "./RegionMap";
 import type { GeoPoint } from "@/types/rescue";
@@ -32,9 +33,9 @@ const LINK_STYLE: Record<
   LinkStatus,
   { color: string; dashArray?: string; label: string; weight: number }
 > = {
-  open: { color: "#3F6B45", label: "Open", weight: 2.8 },
-  blocked: { color: "#C9252D", dashArray: "6 5", label: "Blocked", weight: 2.8 },
-  unverified: { color: "#59524D", dashArray: "2 6", label: "Unverified", weight: 2.8 },
+  open: { color: SEMANTIC_COLORS.resolvedSolid, label: "Open", weight: 2.8 },
+  blocked: { color: SEMANTIC_COLORS.criticalSolid, dashArray: "6 5", label: "Blocked", weight: 2.8 },
+  unverified: { color: SEMANTIC_COLORS.unverifiedSolid, dashArray: "2 6", label: "Unverified", weight: 2.8 },
 };
 
 function ZoomWatcher({ onZoom }: { onZoom: (z: number) => void }) {
@@ -107,15 +108,15 @@ function makeRegionLabel(
 ) {
   const shortNum = zoneId.replace(/^Z-0?/, "Z");
   const shortName = name.split("&")[0].split("/")[0].trim();
-  const bg = isSelected ? "#F29F33" : "#FFFFFF";
-  const fg = isSelected ? "#33231B" : colorHex;
-  const titleColor = "#33231B";
+  const bg = isSelected ? SEMANTIC_COLORS.accentSolid : SEMANTIC_COLORS.bgSurface;
+  const fg = isSelected ? SEMANTIC_COLORS.textOnAccent : colorHex;
+  const titleColor = isSelected ? SEMANTIC_COLORS.textOnAccent : SEMANTIC_COLORS.textPrimary;
   const opacity = isFaded ? 0.3 : 1;
 
   if (compactCodeOnly && !isSelected) {
     return L.divIcon({
       className: "survey-zone-tag",
-      html: `<div class="survey-zone-tag-inner" style="transform:translate(-50%,-50%);background:${bg};border:1.5px solid #33231B;opacity:${opacity};padding:1px 5px;white-space:nowrap;">
+      html: `<div class="survey-zone-tag-inner" style="transform:translate(-50%,-50%);background:${bg};border:1.5px solid ${SEMANTIC_COLORS.borderStrong};opacity:${opacity};padding:1px 5px;white-space:nowrap;">
         <span style="font-weight:800;font-size:10px;color:${fg};">${shortNum}</span>
       </div>`,
       iconSize: [0, 0],
@@ -128,7 +129,7 @@ function makeRegionLabel(
       className: "survey-zone-tag",
       html: `<div class="survey-zone-tag-inner" style="transform:translate(-50%,-50%);background:${bg};border:${
         isSelected ? "2px" : "1.5px"
-      } solid #33231B;opacity:${opacity};padding:2px 6px;gap:4px;align-items:center;white-space:nowrap;">
+      } solid ${SEMANTIC_COLORS.borderStrong};opacity:${opacity};padding:2px 6px;gap:4px;align-items:center;white-space:nowrap;">
         <span style="font-weight:800;font-size:11px;color:${titleColor};">${shortNum}</span>
         <span style="font-weight:700;font-size:10px;color:${fg};">${priorityLabel}</span>
       </div>`,
@@ -141,7 +142,7 @@ function makeRegionLabel(
     className: "survey-zone-tag",
     html: `<div class="survey-zone-tag-inner" style="transform:translate(-50%,-50%);background:${bg};border:${
       isSelected ? "2px" : "1.5px"
-    } solid #33231B;opacity:${opacity};padding:3px 7px;gap:2px;flex-direction:column;align-items:flex-start;white-space:nowrap;">
+    } solid ${SEMANTIC_COLORS.borderStrong};opacity:${opacity};padding:3px 7px;gap:2px;flex-direction:column;align-items:flex-start;white-space:nowrap;">
       <div style="display:flex;align-items:center;gap:5px;">
         <span style="font-weight:800;font-size:12px;color:${titleColor};">${shortNum}</span>
         <span style="font-weight:700;font-size:11px;color:${fg};">${priorityLabel}</span>
@@ -166,9 +167,12 @@ const SHORT_REGION_NAMES: Record<string, string> = {
 
 function makeLinkLabelIcon(status: LinkStatus, faded: boolean) {
   const text = status === "blocked" ? "Blocked" : "Unverified";
-  const color = status === "blocked" ? "#C9252D" : "#59524D";
-  const bg = status === "blocked" ? "#FDECEC" : "#FFFFFF";
-  const border = status === "blocked" ? "#C9252D" : "#59524D";
+  const color =
+    status === "blocked" ? SEMANTIC_COLORS.criticalSolid : SEMANTIC_COLORS.unverifiedSolid;
+  const bg =
+    status === "blocked" ? SEMANTIC_COLORS.criticalSubtle : SEMANTIC_COLORS.bgSurface;
+  const border =
+    status === "blocked" ? SEMANTIC_COLORS.criticalSolid : SEMANTIC_COLORS.unverifiedSolid;
   return L.divIcon({
     className: "survey-zone-tag",
     html: `<div style="transform:translate(-50%,-50%);background:${bg};border:1px solid ${border};color:${color};font-size:9px;font-weight:700;padding:0px 3px;line-height:1.3;border-radius:2px;white-space:nowrap;opacity:${
@@ -374,7 +378,7 @@ export default function RegionMapInner({
                 key={poly.zoneId}
                 positions={poly.vertices}
                 pathOptions={{
-                  color: "#33231B",
+                  color: SEMANTIC_COLORS.borderStrong,
                   weight: isFocus ? 2.5 : 1.25,
                   fillColor: meta.barHex,
                   fillOpacity: isFocus ? 0.42 : 0.25,
@@ -485,7 +489,7 @@ export default function RegionMapInner({
                   <Polygon
                     positions={poly.vertices}
                     pathOptions={{
-                      color: "#33231B",
+                      color: SEMANTIC_COLORS.borderStrong,
                       weight: isSelected ? 3 : isNeighbour ? 2 : 1.5,
                       dashArray: zone.isSilentZone ? "5 5" : undefined,
                       fillColor: meta.barHex,
@@ -537,7 +541,7 @@ export default function RegionMapInner({
                   <Polyline
                     positions={[a, b]}
                     pathOptions={{
-                      color: isOnPath ? "#F29F33" : st.color,
+                      color: isOnPath ? SEMANTIC_COLORS.accentSolid : st.color,
                       weight: isOnPath ? 5 : st.weight,
                       dashArray: isOnPath ? undefined : st.dashArray,
                       opacity: isFaded ? 0.2 : 0.95,
@@ -583,7 +587,11 @@ export default function RegionMapInner({
             {/* Real OSRM road route alternatives (up to 3), always marked Unverified */}
             {osrmRoutes.map((route, idx) => {
               const isSelected = route.id === selectedRouteId;
-              const palette = ["#9A4A1C", "#F29F33", "#59524D"];
+              const palette = [
+                SEMANTIC_COLORS.accentSolid,
+                SEMANTIC_COLORS.highSolid,
+                SEMANTIC_COLORS.unverifiedSolid,
+              ];
               const color = palette[idx % palette.length];
               return (
                 <Polyline
@@ -626,9 +634,11 @@ export default function RegionMapInner({
                     center={[r.location.lat, r.location.lng]}
                     radius={4.5}
                     pathOptions={{
-                      color: "#FFFFFF",
+                      color: SEMANTIC_COLORS.bgSurface,
                       weight: 1,
-                      fillColor: r.immediateLifeThreat ? "#C9252D" : "#9A4A1C",
+                      fillColor: r.immediateLifeThreat
+                        ? SEMANTIC_COLORS.criticalSolid
+                        : SEMANTIC_COLORS.accentSolid,
                       fillOpacity: 1,
                     }}
                   >
@@ -648,9 +658,12 @@ export default function RegionMapInner({
                   center={[res.location.lat, res.location.lng]}
                   radius={5.5}
                   pathOptions={{
-                    color: "#33231B",
+                    color: SEMANTIC_COLORS.borderStrong,
                     weight: 1.5,
-                    fillColor: res.status === "available" ? "#3F6B45" : "#59524D",
+                    fillColor:
+                      res.status === "available"
+                        ? SEMANTIC_COLORS.resolvedSolid
+                        : SEMANTIC_COLORS.unverifiedSolid,
                     fillOpacity: 1,
                   }}
                 >
@@ -700,7 +713,7 @@ export default function RegionMapInner({
                     y1={p1.y}
                     x2={p2.x}
                     y2={p2.y}
-                    stroke={isOnPath ? "#F29F33" : st.color}
+                    stroke={isOnPath ? SEMANTIC_COLORS.accentSolid : st.color}
                     strokeWidth={isOnPath ? 1.5 : 0.75}
                     strokeDasharray={
                       isOnPath
@@ -720,8 +733,16 @@ export default function RegionMapInner({
                         width={11.6}
                         height={4.0}
                         rx={0.7}
-                        fill={link.status === "blocked" ? "#FDECEC" : "#FFFFFF"}
-                        stroke={link.status === "blocked" ? "#C9252D" : "#59524D"}
+                        fill={
+                          link.status === "blocked"
+                            ? SEMANTIC_COLORS.criticalSubtle
+                            : SEMANTIC_COLORS.bgSurface
+                        }
+                        stroke={
+                          link.status === "blocked"
+                            ? SEMANTIC_COLORS.criticalSolid
+                            : SEMANTIC_COLORS.unverifiedSolid
+                        }
                         strokeWidth={0.35}
                       />
                       <text
@@ -729,7 +750,11 @@ export default function RegionMapInner({
                         dominantBaseline="central"
                         fontSize="1.9"
                         fontWeight="700"
-                        fill={link.status === "blocked" ? "#C9252D" : "#59524D"}
+                        fill={
+                          link.status === "blocked"
+                            ? SEMANTIC_COLORS.criticalSolid
+                            : SEMANTIC_COLORS.unverifiedSolid
+                        }
                       >
                         {st.label}
                       </text>
@@ -765,8 +790,8 @@ export default function RegionMapInner({
                     width={20}
                     height={11}
                     rx={1.2}
-                    fill={isSelected ? "#F29F33" : meta.barHex}
-                    stroke="#33231B"
+                    fill={isSelected ? SEMANTIC_COLORS.accentSolid : meta.barHex}
+                    stroke={SEMANTIC_COLORS.borderStrong}
                     strokeWidth={isSelected ? 0.95 : 0.65}
                   />
                   <text
@@ -774,7 +799,7 @@ export default function RegionMapInner({
                     textAnchor="middle"
                     fontSize="2.5"
                     fontWeight="800"
-                    fill={!isSelected && z.severity === "critical" ? "#FFFFFF" : "#33231B"}
+                    fill={isSelected ? SEMANTIC_COLORS.textOnAccent : meta.onSolidHex}
                   >
                     {shortNum} · {meta.label}
                   </text>
@@ -783,7 +808,7 @@ export default function RegionMapInner({
                     textAnchor="middle"
                     fontSize="2.2"
                     fontWeight="600"
-                    fill={!isSelected && z.severity === "critical" ? "#FFFFFF" : "#33231B"}
+                    fill={isSelected ? SEMANTIC_COLORS.textOnAccent : meta.onSolidHex}
                   >
                     {shortName}
                   </text>
@@ -846,7 +871,7 @@ export default function RegionMapInner({
                   {unitInfo.path.pathZoneIds.map((id) => shortZoneLabel(id)).join(" → ")}
                 </p>
               ) : (
-                <p className="rounded-sm border border-critical bg-[#FDECEC] px-2 py-1 font-bold text-critical">
+                <p className="rounded-sm border border-critical bg-critical-subtle px-2 py-1 font-bold text-critical">
                   Cut off: needs boat or air
                 </p>
               )}
@@ -890,7 +915,7 @@ export default function RegionMapInner({
                       onClick={() => setSelectedRouteId(r.id)}
                       className={`rounded-sm border px-2 py-1 text-[11px] font-medium tabular-nums ${
                         r.id === selectedRouteId
-                          ? "border-marigold bg-[#FEF3DF] text-marigold-ink"
+                          ? "border-marigold bg-high-subtle text-marigold-ink"
                           : "border-rule bg-panel text-ink hover:bg-water-wash"
                       }`}
                     >
@@ -921,7 +946,7 @@ export default function RegionMapInner({
                     onClick={() => cycleLinkStatus(link.id)}
                     className={`rounded-sm border px-2 py-1 text-[11px] font-semibold ${
                       link.status === "blocked"
-                        ? "border-critical bg-[#FDECEC] text-critical"
+                        ? "border-critical bg-critical-subtle text-critical"
                         : link.status === "unverified"
                         ? "border-unverified bg-panel text-unverified"
                         : "border-resolved bg-resolved-wash text-resolved"

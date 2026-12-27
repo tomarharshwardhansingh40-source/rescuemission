@@ -204,7 +204,7 @@ export function HelpDeskPanel({ mode }: { mode: HelpDeskMode }) {
           mode === "officer" ? "bottom-16 md:bottom-4" : "bottom-4"
         }`}
       >
-        <MessageSquare className="h-4 w-4 shrink-0 text-marigold" />
+        <MessageSquare className="h-4 w-4 shrink-0 text-text-on-accent" />
         <span className="hidden sm:inline">Help desk</span>
       </button>
 
@@ -276,7 +276,7 @@ export function HelpDeskPanel({ mode }: { mode: HelpDeskMode }) {
             {messages.map((m) => (
               <div key={m.id} className="space-y-2">
                 {m.showCall112 && (
-                  <div className="flex items-center justify-between gap-2 rounded-sm border border-critical bg-[#FDECEC] px-3 py-2 text-xs">
+                  <div className="flex items-center justify-between gap-2 rounded-sm border border-critical bg-critical-subtle px-3 py-2 text-xs">
                     <span className="font-semibold text-critical">
                       Life at risk? Call 112 first.
                     </span>
@@ -327,7 +327,7 @@ export function HelpDeskPanel({ mode }: { mode: HelpDeskMode }) {
                         <button
                           type="button"
                           onClick={() => handleConfirm(m.id, pa)}
-                          className="rounded-sm border border-ink bg-ink px-3 py-1.5 font-semibold text-panel hover:bg-[#4A3327]"
+                          className="rounded-sm border border-ink bg-ink px-3 py-1.5 font-semibold text-panel hover:bg-accent-solid-hover"
                         >
                           Confirm
                         </button>

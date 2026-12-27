@@ -132,7 +132,7 @@ export function HelpPage() {
   return (
     <div className="mx-auto max-w-[600px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       {/* Emergency call bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-critical bg-[#FDECEC] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-critical bg-critical-subtle px-4 py-3">
         <div>
           <p className="font-display text-xl font-bold leading-tight text-critical">
             Life in danger? Call 112
@@ -165,7 +165,7 @@ export function HelpPage() {
             </p>
           </div>
           {saveNotice && (
-            <p className="border-l-[3px] border-marigold bg-[#FEF3DF] px-3 py-2 text-xs font-medium text-ink">
+            <p className="border-l-[3px] border-marigold bg-high-subtle px-3 py-2 text-xs font-medium text-ink">
               {saveNotice}
             </p>
           )}
@@ -347,7 +347,7 @@ export function HelpPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-sm border border-critical bg-critical px-5 py-4 text-base font-bold text-panel transition-colors hover:bg-[#A51E24] disabled:opacity-60"
+            className="w-full rounded-sm border border-critical bg-critical px-5 py-4 text-base font-bold text-panel transition-colors hover:bg-critical-solid-hover disabled:opacity-60"
           >
             {submitting ? "Sending..." : "Send help request"}
           </button>

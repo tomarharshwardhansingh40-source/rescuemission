@@ -162,7 +162,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                 {p.label}
               </span>
               {zone.isSilentZone && (
-                <span className="rounded-sm border border-warning bg-[#FEF3DF] px-1.5 py-[1px] font-semibold text-warning-ink">
+                <span className="rounded-sm border border-warning bg-high-subtle px-1.5 py-[1px] font-semibold text-warning-ink">
                   Check now
                 </span>
               )}
@@ -231,7 +231,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
         {zone.severity === "critical" && (
           <div className="h-[5px] w-full bg-canvas">
             <div
-              className="h-full border-r-2 border-[#7E1616] bg-critical"
+              className="h-full border-r-2 border-critical-solid-hover bg-critical"
               style={{
                 width: `${Math.min(100, Math.max(12, Math.round((waitMinutes / 180) * 100)))}%`,
               }}
@@ -241,13 +241,13 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
       </section>
 
       {alertNotice && (
-        <div className="border-l-[3px] border-warning bg-[#FEF3DF] px-3.5 py-2.5 text-xs text-ink">
+        <div className="border-l-[3px] border-warning bg-high-subtle px-3.5 py-2.5 text-xs text-ink">
           {alertNotice}
         </div>
       )}
 
       {zone.hasConfirmedLifeThreat && (
-        <div className="border-l-[3px] border-critical bg-[#FDECEC] px-3.5 py-2.5 text-xs text-ink">
+        <div className="border-l-[3px] border-critical bg-critical-subtle px-3.5 py-2.5 text-xs text-ink">
           <p className="font-semibold text-critical">
             Marked Critical due to verified life-threatening report
           </p>
@@ -264,7 +264,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
       )}
 
       {zone.isSilentZone && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-warning bg-[#FEF3DF] px-3.5 py-3 text-xs text-ink">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-warning bg-high-subtle px-3.5 py-3 text-xs text-ink">
           <div className="space-y-0.5">
             <p className="font-semibold text-warning-ink">
               Silent zone — verification needed
@@ -275,7 +275,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
             <button
               type="button"
               onClick={() => actions.flagSilentZoneCheck(zone.id)}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-warning bg-warning px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-[#d89613]"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-warning bg-warning px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-high-solid-hover"
             >
               <Radio className="h-3.5 w-3.5" />
               Check {shortZoneLabel(zone.id)} now
@@ -360,14 +360,14 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
             <button
               type="button"
               onClick={handleRecommend}
-              className="rounded-sm border border-water bg-water px-3 py-1.5 text-xs font-medium text-panel hover:bg-[#245974]"
+              className="rounded-sm border border-water bg-water px-3 py-1.5 text-xs font-medium text-panel hover:bg-accent-solid-hover"
             >
               Recommend units for {shortZoneLabel(zone.id)}
             </button>
           </div>
 
           {noUnitsMsg && (
-            <p className="border-l-2 border-warning bg-[#FEF3DF] px-2.5 py-2 text-xs text-ink">
+            <p className="border-l-2 border-warning bg-high-subtle px-2.5 py-2 text-xs text-ink">
               {noUnitsMsg}
             </p>
           )}
@@ -400,7 +400,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                             )
                           }
                           aria-label={`Remove ${pick.resource.name}`}
-                          className="rounded-sm border border-rule p-0.5 text-critical hover:bg-[#FDECEC]"
+                          className="rounded-sm border border-rule p-0.5 text-critical hover:bg-critical-subtle"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -448,7 +448,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
               )}
 
               {recActionMode === "reject" && (
-                <div className="space-y-2 border border-critical bg-[#FDECEC] p-2.5">
+                <div className="space-y-2 border border-critical bg-critical-subtle p-2.5">
                   <input
                     value={recReason}
                     onChange={(e) => setRecReason(e.target.value)}
@@ -478,7 +478,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                 <button
                   type="button"
                   onClick={handleApprove}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm border border-ink bg-ink px-3 py-2 text-xs font-semibold text-panel hover:bg-[#4A3327]"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm border border-ink bg-ink px-3 py-2 text-xs font-semibold text-panel hover:bg-accent-solid-hover"
                 >
                   <Check className="h-3.5 w-3.5" />
                   {summarizeDispatchLabel(zone, suggestedUnits)}
@@ -498,7 +498,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                   onClick={() =>
                     setRecActionMode((m) => (m === "reject" ? "none" : "reject"))
                   }
-                  className="rounded-sm border border-rule bg-panel px-2.5 py-2 text-xs font-medium text-critical hover:bg-[#FDECEC]"
+                  className="rounded-sm border border-rule bg-panel px-2.5 py-2 text-xs font-medium text-critical hover:bg-critical-subtle"
                 >
                   Reject
                 </button>
@@ -562,7 +562,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                     {r.source} · {formatRelativeTime(r.createdAt)}
                   </span>
                   {r.immediateLifeThreat && (
-                    <span className="rounded-sm border border-critical bg-[#FDECEC] px-1.5 py-[1px] text-[11px] font-semibold text-critical">
+                    <span className="rounded-sm border border-critical bg-critical-subtle px-1.5 py-[1px] text-[11px] font-semibold text-critical">
                       Life threat
                     </span>
                   )}
@@ -586,7 +586,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                         `Verified on ${zone.id} page.`
                       )
                     }
-                    className="rounded-sm border border-water bg-water px-2.5 py-1.5 text-xs font-medium text-panel hover:bg-[#245974]"
+                    className="rounded-sm border border-water bg-water px-2.5 py-1.5 text-xs font-medium text-panel hover:bg-accent-solid-hover"
                   >
                     Verify report
                   </button>
@@ -600,7 +600,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                         "Marked unverified for re-check."
                       )
                     }
-                    className="rounded-sm border border-rule bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-[#DCE4E8]"
+                    className="rounded-sm border border-rule bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-low-solid"
                   >
                     Verified
                   </button>

@@ -125,7 +125,7 @@ export function AlertsPage() {
                             )}.`
                         )
                       }
-                      className="rounded-sm border border-ink bg-ink px-3 py-1.5 text-xs font-medium text-panel hover:bg-[#4A3327]"
+                      className="rounded-sm border border-ink bg-ink px-3 py-1.5 text-xs font-medium text-panel hover:bg-accent-solid-hover"
                     >
                       Send {RESOURCE_TYPE_LABELS[rec.resourceType].toLowerCase()} to{" "}
                       {shortZoneLabel(rec.zoneId)}
@@ -139,7 +139,7 @@ export function AlertsPage() {
                           reasonVal.trim() || "Rejected from Alerts page."
                         )
                       }
-                      className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-critical hover:bg-[#FDECEC]"
+                      className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-critical hover:bg-critical-subtle"
                     >
                       Reject
                     </button>
@@ -195,7 +195,7 @@ export function AlertsPage() {
               <div
                 key={alert.id}
                 className={`flex flex-col justify-between gap-2 px-4 py-3 text-xs sm:flex-row sm:items-start ${
-                  isEscalated ? "border-l-[3px] border-l-critical bg-[#FDECEC]" : ""
+                  isEscalated ? "border-l-[3px] border-l-critical bg-critical-subtle" : ""
                 }`}
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
@@ -215,7 +215,7 @@ export function AlertsPage() {
                           ? "border-rule bg-canvas text-muted"
                           : isEscalated
                           ? "border-critical bg-critical text-panel"
-                          : "border-warning bg-[#FEF3DF] text-warning-ink"
+                          : "border-warning bg-high-subtle text-warning-ink"
                       }`}
                     >
                       {alert.status === "acknowledged"
@@ -249,7 +249,7 @@ export function AlertsPage() {
                     <button
                       type="button"
                       onClick={() => actions.acknowledgeAlert(alert.id)}
-                      className="rounded-sm border border-water bg-water px-2.5 py-1.5 text-xs font-medium text-panel hover:bg-[#245974]"
+                      className="rounded-sm border border-water bg-water px-2.5 py-1.5 text-xs font-medium text-panel hover:bg-accent-solid-hover"
                     >
                       Acknowledge alert
                     </button>
