@@ -8,6 +8,7 @@ import {
   FileText,
   Map as MapIcon,
   MapPin,
+  MessageSquareWarning,
   RotateCcw,
   Truck,
   Waves,
@@ -38,6 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const sessionStartRef = useRef<number>(Date.now());
   const autoEscalatedRef = useRef<Set<string>>(new Set());
+  const autoEscalatedComplaintsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const update = () => {
@@ -58,7 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(id);
   }, []);
 
-  // Global 30-second auto-escalation for unacknowledged session alerts across all pages
+  // Global 30-second auto-escalation for unacknowledged alerts and unreplied complaints
   useEffect(() => {
     for (const alert of state.alerts) {
       if (
@@ -72,7 +74,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }
       }
     }
-  }, [nowMs, state.alerts, actions]);
+    for (const complaint of state.complaints) {
+      if (
+        (complaint.status === "received" || complaint.status === "under_review") &&
+        !complaint.escalatedToSenior &&
+        !autoEscalatedComplaintsRef.current.has(complaint.id)
+      ) {
+        const createdMs = new Date(complaint.createdAt).getTime();
+        if (createdMs >= sessionStartRef.current - 2000 && nowMs - createdMs >= 30_000) {
+          autoEscalatedComplaintsRef.current.add(complaint.id);
+          actions.escalateComplaint(complaint.id);
+        }
+      }
+    }
+  }, [nowMs, state.alerts, state.complaints, actions]);
 
   const counts = useMemo(() => {
     return {
@@ -82,8 +97,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       criticalZones: state.zones.filter((z) => z.severity === "critical").length,
       freeUnits: state.resources.filter((r) => r.status === "available").length,
       unackedAlerts: state.alerts.filter((a) => a.status !== "acknowledged").length,
+      openComplaints: state.complaints.filter((c) => c.status !== "closed").length,
     };
-  }, [state.reports, state.zones, state.resources, state.alerts]);
+  }, [state.reports, state.zones, state.resources, state.alerts, state.complaints]);
 
   const navItems = [
     {
@@ -125,6 +141,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       match: pathname.startsWith("/alerts"),
       badge: counts.unackedAlerts,
       badgeTone: "critical" as const,
+    },
+    {
+      href: "/complaints",
+      label: "Complaints",
+      shortLabel: "File",
+      icon: MessageSquareWarning,
+      match: pathname.startsWith("/complaints") || pathname.startsWith("/track"),
+      badge: counts.openComplaints,
+      badgeTone: "warning" as const,
     },
   ];
 
@@ -253,6 +278,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => {
                     autoEscalatedRef.current.clear();
+                    autoEscalatedComplaintsRef.current.clear();
                     sessionStartRef.current = Date.now();
                     actions.resetDemoData();
                   }}
@@ -271,16 +297,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Bottom navigation bar (mobile) */}
         <nav
           aria-label="Mobile navigation"
-          className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-5 border-t border-rule bg-panel md:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-6 border-t border-rule bg-panel md:hidden"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
+            const mobileLabel = "shortLabel" in item && item.shortLabel ? item.shortLabel : item.label;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={item.match ? "page" : undefined}
-                className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] font-medium ${
                   item.match ? "bg-[#EBF3F7] text-water" : "text-muted"
                 }`}
               >
@@ -290,12 +317,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className="absolute inset-x-0 top-0 h-[2px] bg-water"
                   />
                 )}
-                <Icon className="h-[18px] w-[18px]" />
-                <span className="leading-none">{item.label}</span>
+                <Icon className="h-[17px] w-[17px]" />
+                <span className="leading-none">{mobileLabel}</span>
                 {typeof item.badge === "number" &&
                   item.badge > 0 &&
                   item.badgeTone === "critical" && (
-                    <span className="absolute right-2.5 top-1.5 h-2 w-2 rounded-sm bg-critical" />
+                    <span className="absolute right-2 top-1.5 h-2 w-2 rounded-sm bg-critical" />
                   )}
               </Link>
             );

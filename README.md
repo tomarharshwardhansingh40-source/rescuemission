@@ -14,6 +14,9 @@ A slim left sidebar on desktop (bottom navigation bar on mobile) connects all pa
 - **`/zones/[id]` (Zone Detail):** Operational summary, 6-factor score breakdown (35 / 20 / 15 / 15 / 10 / 5), score reasons, verified life-threat Critical rule notice, silent-zone check/verify actions, dispatch recommendation (**Approve**, **Edit**, **Reject** — never assigns busy units), assigned units, and zone reports.
 - **`/resources` (Resources):** Rescue teams, boats, ambulances, supplies, and shelters with availability counts, filters, severe-flood access, and live status updates.
 - **`/alerts` (Alerts):** Pending dispatch approvals, authority alert status with live 30-second auto-escalation and acknowledgement, and the chronological duty history (audit log).
+- **`/complaints` (File a complaint):** Phone-friendly 3-step bilingual (Hindi / English) complaint flow with persistent **`Call 112`** emergency banner, demo disclaimer, optional photo, anonymous filing, and Complaint ID generation.
+- **`/track` (Track complaint):** Public status tracker showing `Received`, `Under review`, `Replied`, and `Closed` (Hindi / English). Never displays complainant name or phone publicly.
+- **`/complaints/officer` (Officer review view):** Senior officer escalation view (auto-escalates after 30 seconds without reply in demo timing). Officers can reply and close with a written reason, but cannot delete complaints.
 
 ## Design Rules
 

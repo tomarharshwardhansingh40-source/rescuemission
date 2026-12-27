@@ -162,10 +162,49 @@ export interface AuditEntry {
   id: string;
   timestamp: string;
   actor: string;
-  category: "report" | "zone" | "dispatch" | "alert" | "system";
+  category: "report" | "zone" | "dispatch" | "alert" | "complaint" | "system";
   action: string;
   details: string;
   entityId?: string;
+}
+
+export type ComplaintCategory =
+  | "no_help"
+  | "delayed_response"
+  | "rude_behaviour"
+  | "unfair_distribution"
+  | "other";
+
+export type ComplaintStatus = "received" | "under_review" | "replied" | "closed";
+
+export interface ComplaintReply {
+  id: string;
+  author: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface Complaint {
+  id: string; // e.g. CMP-2026-001
+  category: ComplaintCategory;
+  zoneId: string;
+  locationText: string;
+  department: string;
+  description: string;
+  lifeThreatening: boolean;
+  photoName?: string;
+  photoDataUrl?: string; // small optional preview kept locally in browser
+  complainantName?: string; // NEVER shown on public track page
+  complainantPhone?: string; // NEVER shown on public track page
+  isAnonymous: boolean;
+  status: ComplaintStatus;
+  escalatedToSenior: boolean;
+  escalatedAt?: string;
+  replies: ComplaintReply[];
+  closeReason?: string;
+  closedAt?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface RescueState {
@@ -175,6 +214,7 @@ export interface RescueState {
   alerts: Alert[];
   recommendations: AllocationRecommendation[];
   auditLog: AuditEntry[];
+  complaints: Complaint[];
   lastSyncedAt: string;
   offlineMode: boolean;
   isSimulated: true;

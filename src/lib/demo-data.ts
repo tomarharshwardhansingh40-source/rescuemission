@@ -3,6 +3,7 @@ import { recomputeAllZones } from "@/lib/scoring";
 import type {
   Alert,
   AuditEntry,
+  Complaint,
   Report,
   RescueState,
   Resource,
@@ -1315,6 +1316,52 @@ export const INITIAL_AUDIT_LOG: AuditEntry[] = [
   },
 ];
 
+export const INITIAL_COMPLAINTS: Complaint[] = [
+  {
+    id: "CMP-2026-001",
+    category: "delayed_response",
+    zoneId: "Z-02",
+    locationText: "Tanjim Nagar Lane 4, Khajrana",
+    department: "District Flood Rescue Control",
+    description:
+      "Water entered ground floor 3 hours ago; helpline said a team would arrive within 40 minutes but no boat has reached yet.",
+    lifeThreatening: false,
+    complainantName: "Demo Citizen (Protected)",
+    complainantPhone: "+91-98260-99001",
+    isAnonymous: false,
+    status: "under_review",
+    escalatedToSenior: true,
+    escalatedAt: minsAgo(2),
+    replies: [],
+    createdAt: minsAgo(32),
+    updatedAt: minsAgo(2),
+  },
+  {
+    id: "CMP-2026-002",
+    category: "unfair_distribution",
+    zoneId: "Z-04",
+    locationText: "Pipliyahana East Bund Hall",
+    department: "Food & Relief Supply Cell",
+    description:
+      "Dry ration packets ran out before elderly families in the back row received kits.",
+    lifeThreatening: false,
+    isAnonymous: true,
+    status: "replied",
+    escalatedToSenior: false,
+    replies: [
+      {
+        id: "REP-1",
+        author: "Relief Officer (Demo)",
+        message:
+          "Additional 60 dry ration kits have been scheduled from Palasia Relief Warehouse with priority token checks for senior citizens.",
+        createdAt: minsAgo(14),
+      },
+    ],
+    createdAt: minsAgo(48),
+    updatedAt: minsAgo(14),
+  },
+];
+
 export function buildInitialState(): RescueState {
   const placeholderZones: Zone[] = BASE_ZONES.map((z) => ({
     ...z,
@@ -1364,6 +1411,7 @@ export function buildInitialState(): RescueState {
     alerts: INITIAL_ALERTS,
     recommendations,
     auditLog: INITIAL_AUDIT_LOG,
+    complaints: INITIAL_COMPLAINTS,
     lastSyncedAt: NOW.toISOString(),
     offlineMode: false,
     isSimulated: true,

@@ -9,12 +9,14 @@ import React, {
   useState,
 } from "react";
 import { generateRecommendations } from "@/lib/allocation";
-import { buildInitialState } from "@/lib/demo-data";
+import { buildInitialState, INITIAL_COMPLAINTS } from "@/lib/demo-data";
 import { recomputeAllZones } from "@/lib/scoring";
 import type {
   Alert,
   AlertChannel,
   AuditEntry,
+  Complaint,
+  ComplaintCategory,
   Report,
   ReportNeed,
   ReportSource,
@@ -71,6 +73,19 @@ export interface NewAlertInput {
   recipientGroup: string;
 }
 
+export interface NewComplaintInput {
+  category: ComplaintCategory;
+  zoneId: string;
+  locationText: string;
+  department: string;
+  description: string;
+  lifeThreatening: boolean;
+  photoName?: string;
+  photoDataUrl?: string;
+  complainantName?: string;
+  complainantPhone?: string;
+}
+
 type Action =
   | { type: "HYDRATE"; state: RescueState }
   | { type: "RESET" }
@@ -115,7 +130,12 @@ type Action =
   | { type: "SIMULATE_FLOOD" }
   | { type: "SEND_ALERT"; payload: NewAlertInput }
   | { type: "ACK_ALERT"; id: string; by: string }
-  | { type: "ESCALATE_ALERT"; id: string };
+  | { type: "ESCALATE_ALERT"; id: string }
+  | { type: "SUBMIT_COMPLAINT"; id: string; payload: NewComplaintInput }
+  | { type: "MARK_COMPLAINT_REVIEW"; id: string }
+  | { type: "REPLY_COMPLAINT"; id: string; author: string; message: string }
+  | { type: "ESCALATE_COMPLAINT"; id: string }
+  | { type: "CLOSE_COMPLAINT"; id: string; reason: string };
 
 function recomputeDerived(state: RescueState): RescueState {
   const zones = recomputeAllZones(state.zones, state.reports);
@@ -136,7 +156,12 @@ function recomputeDerived(state: RescueState): RescueState {
 function reducer(state: RescueState, action: Action): RescueState {
   switch (action.type) {
     case "HYDRATE":
-      return recomputeDerived(action.state);
+      return recomputeDerived({
+        ...action.state,
+        complaints: Array.isArray(action.state.complaints)
+          ? action.state.complaints
+          : INITIAL_COMPLAINTS,
+      });
 
     case "RESET":
       return buildInitialState();
@@ -818,6 +843,180 @@ function reducer(state: RescueState, action: Action): RescueState {
       };
     }
 
+    case "SUBMIT_COMPLAINT": {
+      const now = new Date().toISOString();
+      const name = action.payload.complainantName?.trim();
+      const phone = action.payload.complainantPhone?.trim();
+      const isAnonymous = !name && !phone;
+      const complaint: Complaint = {
+        id: action.id,
+        category: action.payload.category,
+        zoneId: action.payload.zoneId,
+        locationText: action.payload.locationText.trim(),
+        department: action.payload.department.trim(),
+        description: action.payload.description.trim(),
+        lifeThreatening: action.payload.lifeThreatening,
+        photoName: action.payload.photoName,
+        photoDataUrl: action.payload.photoDataUrl,
+        complainantName: name || undefined,
+        complainantPhone: phone || undefined,
+        isAnonymous,
+        status: "received",
+        escalatedToSenior: false,
+        replies: [],
+        createdAt: now,
+        updatedAt: now,
+      };
+      return {
+        ...state,
+        complaints: [complaint, ...state.complaints],
+        auditLog: [
+          makeAudit(
+            "complaint",
+            `Received complaint ${complaint.id}`,
+            `Category: ${complaint.category.replace(/_/g, " ")} · Dept: ${
+              complaint.department
+            } · ${complaint.isAnonymous ? "Anonymous" : "Identity kept private"}.`,
+            complaint.id,
+            "Public Intake (Demo)"
+          ),
+          ...state.auditLog,
+        ],
+      };
+    }
+
+    case "MARK_COMPLAINT_REVIEW": {
+      const now = new Date().toISOString();
+      const target = state.complaints.find((c) => c.id === action.id);
+      if (!target || target.status === "closed") return state;
+      const complaints = state.complaints.map((c) =>
+        c.id === action.id && c.status === "received"
+          ? { ...c, status: "under_review" as const, updatedAt: now }
+          : c
+      );
+      return {
+        ...state,
+        complaints,
+        auditLog: [
+          makeAudit(
+            "complaint",
+            `Complaint ${action.id} marked under review`,
+            `Department: ${target.department}.`,
+            action.id
+          ),
+          ...state.auditLog,
+        ],
+      };
+    }
+
+    case "REPLY_COMPLAINT": {
+      const now = new Date().toISOString();
+      const trimmed = action.message.trim();
+      if (!trimmed) return state;
+      const target = state.complaints.find((c) => c.id === action.id);
+      if (!target || target.status === "closed") return state;
+      const reply = {
+        id: `REP-${Date.now()}`,
+        author: action.author,
+        message: trimmed,
+        createdAt: now,
+      };
+      const complaints = state.complaints.map((c) =>
+        c.id === action.id
+          ? {
+              ...c,
+              status: "replied" as const,
+              replies: [...c.replies, reply],
+              updatedAt: now,
+            }
+          : c
+      );
+      return {
+        ...state,
+        complaints,
+        auditLog: [
+          makeAudit(
+            "complaint",
+            `Replied to complaint ${action.id}`,
+            `Reply recorded by ${action.author}.`,
+            action.id,
+            action.author
+          ),
+          ...state.auditLog,
+        ],
+      };
+    }
+
+    case "ESCALATE_COMPLAINT": {
+      const now = new Date().toISOString();
+      const target = state.complaints.find((c) => c.id === action.id);
+      if (
+        !target ||
+        target.escalatedToSenior ||
+        target.status === "replied" ||
+        target.status === "closed"
+      ) {
+        return state;
+      }
+      const complaints = state.complaints.map((c) =>
+        c.id === action.id
+          ? {
+              ...c,
+              escalatedToSenior: true,
+              escalatedAt: now,
+              status: c.status === "received" ? ("under_review" as const) : c.status,
+              updatedAt: now,
+            }
+          : c
+      );
+      return {
+        ...state,
+        complaints,
+        auditLog: [
+          makeAudit(
+            "complaint",
+            `Escalated complaint ${action.id} to Senior Officer`,
+            `No reply within 30 seconds (demo timing). Routed to senior review view.`,
+            action.id,
+            "Escalation Timer"
+          ),
+          ...state.auditLog,
+        ],
+      };
+    }
+
+    case "CLOSE_COMPLAINT": {
+      const reason = action.reason.trim();
+      if (!reason) return state; // Closing strictly requires a written reason
+      const now = new Date().toISOString();
+      const target = state.complaints.find((c) => c.id === action.id);
+      if (!target || target.status === "closed") return state;
+      const complaints = state.complaints.map((c) =>
+        c.id === action.id
+          ? {
+              ...c,
+              status: "closed" as const,
+              closeReason: reason,
+              closedAt: now,
+              updatedAt: now,
+            }
+          : c
+      );
+      return {
+        ...state,
+        complaints,
+        auditLog: [
+          makeAudit(
+            "complaint",
+            `Closed complaint ${action.id}`,
+            `Reason: ${reason}`,
+            action.id
+          ),
+          ...state.auditLog,
+        ],
+      };
+    }
+
     default:
       return state;
   }
@@ -853,6 +1052,11 @@ interface RescueStoreValue {
     sendAlert: (payload: NewAlertInput) => void;
     acknowledgeAlert: (id: string, by?: string) => void;
     escalateAlert: (id: string) => void;
+    submitComplaint: (payload: NewComplaintInput) => string;
+    markComplaintReview: (id: string) => void;
+    replyToComplaint: (id: string, message: string, author?: string) => void;
+    escalateComplaint: (id: string) => void;
+    closeComplaint: (id: string, reason: string) => void;
   };
 }
 
@@ -939,8 +1143,22 @@ export function RescueStoreProvider({ children }: { children: React.ReactNode })
       acknowledgeAlert: (id: string, by = "Control Room Officer") =>
         dispatch({ type: "ACK_ALERT", id, by }),
       escalateAlert: (id: string) => dispatch({ type: "ESCALATE_ALERT", id }),
+      submitComplaint: (payload: NewComplaintInput) => {
+        const nextNum = state.complaints.length + 1;
+        const id = `CMP-2026-${String(nextNum).padStart(3, "0")}`;
+        dispatch({ type: "SUBMIT_COMPLAINT", id, payload });
+        return id;
+      },
+      markComplaintReview: (id: string) =>
+        dispatch({ type: "MARK_COMPLAINT_REVIEW", id }),
+      replyToComplaint: (id: string, message: string, author = "Duty Officer (Demo)") =>
+        dispatch({ type: "REPLY_COMPLAINT", id, author, message }),
+      escalateComplaint: (id: string) =>
+        dispatch({ type: "ESCALATE_COMPLAINT", id }),
+      closeComplaint: (id: string, reason: string) =>
+        dispatch({ type: "CLOSE_COMPLAINT", id, reason }),
     }),
-    []
+    [state.complaints.length]
   );
 
   const value = useMemo(
