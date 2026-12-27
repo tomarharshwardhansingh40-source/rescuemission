@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isRequestFromOfficer } from "@/lib/officer-auth";
 import {
   hasSupabaseAdminKey,
   insertRow,
@@ -14,6 +15,12 @@ const ALLOWED_STATUS: ComplaintStatus[] = [
 ];
 
 export async function PATCH(req: Request) {
+  if (!(await isRequestFromOfficer(req))) {
+    return NextResponse.json(
+      { ok: false, error: "Officer sign-in required." },
+      { status: 401 }
+    );
+  }
   let body: {
     id?: string;
     status?: string;
@@ -76,6 +83,12 @@ export async function PATCH(req: Request) {
 }
 
 export async function POST(req: Request) {
+  if (!(await isRequestFromOfficer(req))) {
+    return NextResponse.json(
+      { ok: false, error: "Officer sign-in required." },
+      { status: 401 }
+    );
+  }
   // Adds an officer reply to a complaint (no delete allowed!)
   let body: { complaintId?: string; author?: string; message?: string };
   try {

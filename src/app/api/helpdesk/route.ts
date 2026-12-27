@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isRequestFromOfficer } from "@/lib/officer-auth";
 import {
   OFFICER_FUNCTION_DECLARATIONS,
   PUBLIC_FUNCTION_DECLARATIONS,
@@ -108,6 +109,19 @@ export async function POST(req: Request) {
   const message = (body.message ?? "").trim().slice(0, 800);
   if (!message) {
     return NextResponse.json({ error: "Message is required." }, { status: 400 });
+  }
+
+  // Strictly block unauthenticated callers from officer Help desk tools & actions
+  if (mode === "officer" && !(await isRequestFromOfficer(req))) {
+    return NextResponse.json(
+      {
+        mode: "unauthorized",
+        reply: "Officer login is required for officer Help desk actions.",
+        showCall112: detectsLifeRisk(message),
+        pendingActions: [],
+      },
+      { status: 401 }
+    );
   }
 
   const showCall112 = detectsLifeRisk(message);

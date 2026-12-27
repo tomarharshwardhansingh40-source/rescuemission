@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isRequestFromOfficer } from "@/lib/officer-auth";
 import { hasSupabaseAdminKey, updateOfficerRow } from "@/lib/supabase-server";
 import type { VerificationStatus } from "@/types/rescue";
 
@@ -10,6 +11,12 @@ const ALLOWED_STATUS: VerificationStatus[] = [
 ];
 
 export async function PATCH(req: Request) {
+  if (!(await isRequestFromOfficer(req))) {
+    return NextResponse.json(
+      { ok: false, error: "Officer sign-in required." },
+      { status: 401 }
+    );
+  }
   let body: { id?: string; status?: string; note?: string };
   try {
     body = (await req.json()) as typeof body;

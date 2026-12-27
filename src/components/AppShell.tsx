@@ -37,7 +37,13 @@ export function useDutyClock(): ClockContextValue {
   return React.useContext(ClockContext);
 }
 
-const PUBLIC_PATHS = new Set(["/", "/help", "/complaints", "/track"]);
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/help",
+  "/complaints",
+  "/track",
+  "/officer/login",
+]);
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -412,9 +418,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="border-t border-rule px-4 py-3 text-xs">
-            <Link href="/" className="font-semibold text-water hover:underline">
-              Public home page
-            </Link>
+            <div className="flex items-center justify-between gap-2">
+              <Link href="/" className="font-semibold text-water hover:underline">
+                Public home
+              </Link>
+              <button
+                type="button"
+                onClick={async () => {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                  window.location.href = "/officer/login";
+                }}
+                className="font-medium text-muted hover:text-ink hover:underline"
+              >
+                Log out
+              </button>
+            </div>
             <p className="mt-1.5 text-[11px] leading-snug text-muted">
               Simulated data only. No real services contacted.
             </p>

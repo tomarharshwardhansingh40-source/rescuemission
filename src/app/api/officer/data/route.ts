@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
+import { isRequestFromOfficer } from "@/lib/officer-auth";
 import { hasSupabaseAdminKey, selectOfficerRows } from "@/lib/supabase-server";
 
-export async function GET() {
+export async function GET(req: Request) {
+  if (!(await isRequestFromOfficer(req))) {
+    return NextResponse.json(
+      { ok: false, error: "Officer sign-in required." },
+      { status: 401 }
+    );
+  }
   if (!hasSupabaseAdminKey()) {
     return NextResponse.json({
       ok: true,
