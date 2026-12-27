@@ -62,26 +62,26 @@ export function HomePage() {
   return (
     <div className="w-full overflow-x-hidden bg-canvas text-ink">
       {/* FULL-SCREEN HERO */}
-      <section className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-water-deep text-panel">
+      <section className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#3B2E24] text-panel">
         <img
           src="/images/hero-flood-rescue.jpg"
           alt="NDRF rescue boat evacuating families during flooding in India"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        {/* Deep maroon scrim for sharp contrast */}
+        {/* Warm sunlit espresso scrim (no red tint) for clear readability */}
         <div
           aria-hidden="true"
           className="absolute inset-0"
-          style={{ backgroundColor: "rgba(74, 19, 26, 0.72)" }}
+          style={{ backgroundColor: "rgba(46, 33, 29, 0.56)" }}
         />
 
         {/* Hero header */}
-        <header className="relative z-10 flex w-full items-center justify-between gap-3 border-b border-white/15 px-4 py-3.5 sm:px-8">
+        <header className="relative z-10 flex w-full items-center justify-between gap-3 border-b border-white/20 px-4 py-3.5 sm:px-8">
           <div className="flex items-baseline gap-2.5">
             <span className="font-display text-xl font-bold leading-none tracking-tight text-panel sm:text-2xl">
               RescueMission
             </span>
-            <span className="hidden text-xs text-[#EEDAD8] sm:inline">
+            <span className="hidden text-xs text-[#F5EBDC] sm:inline">
               Indore district · simulated demo
             </span>
           </div>
@@ -113,13 +113,13 @@ export function HomePage() {
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
               <Link
                 href="/help"
-                className="flex min-h-[58px] items-center justify-center rounded-sm border border-marigold bg-marigold px-8 py-3.5 font-display text-xl font-bold text-water-deep transition-colors hover:bg-[#db7b1c]"
+                className="flex min-h-[58px] items-center justify-center rounded-sm border border-marigold bg-marigold px-8 py-3.5 font-display text-xl font-bold text-ink transition-colors hover:bg-[#df902b]"
               >
                 I need help
               </Link>
               <Link
                 href="/officer"
-                className="flex min-h-[58px] items-center justify-center rounded-sm border border-white/80 bg-white/10 px-8 py-3.5 font-display text-xl font-bold text-panel transition-colors hover:bg-panel hover:text-water-deep"
+                className="flex min-h-[58px] items-center justify-center rounded-sm border border-white/85 bg-white/15 px-8 py-3.5 font-display text-xl font-bold text-panel transition-colors hover:bg-panel hover:text-ink"
               >
                 Officer room
               </Link>
@@ -127,7 +127,7 @@ export function HomePage() {
 
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-2 pt-4 text-sm text-[#EEDAD8] hover:text-panel"
+              className="inline-flex items-center gap-2 pt-4 text-sm text-[#F5EBDC] hover:text-panel"
             >
               <ArrowDown className="h-4 w-4 text-marigold" />
               Scroll to see how it works
@@ -137,10 +137,10 @@ export function HomePage() {
 
         {/* Gentle wave divider along the bottom of the hero */}
         <div className="relative z-10 w-full overflow-hidden leading-none" aria-hidden="true">
-          <div className="waterline-track-slow -mb-7 opacity-45">
+          <div className="waterline-track-slow -mb-7 opacity-55">
             <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="block h-12 w-full sm:h-16">
               <path
-                fill="#6E1F28"
+                fill="#E6D2B5"
                 d="M0,40 C180,10 360,70 540,40 C720,10 900,70 1080,40 C1260,10 1350,55 1440,40 L1440,80 L0,80 Z"
               />
             </svg>
@@ -230,46 +230,46 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* CLOSING MAROON BAND */}
-      <footer className="border-t border-water-deep bg-water text-panel">
+      {/* CLOSING WARM LINEN BAND */}
+      <footer className="border-t border-rule bg-linen text-ink">
         <div className="mx-auto max-w-[1160px] space-y-6 px-5 py-12 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="space-y-2">
-              <h2 className="font-display text-3xl font-bold leading-tight text-panel">
+              <h2 className="font-display text-3xl font-bold leading-tight text-ink">
                 Ready to test the Indore flood drill?
               </h2>
-              <p className="text-sm text-[#EEDAD8]">
+              <p className="text-sm text-muted">
                 Simulated exercise only. Does not contact real authorities or emergency services.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/help"
-                className="rounded-sm border border-marigold bg-marigold px-5 py-3 font-display text-lg font-bold text-water-deep hover:bg-[#db7b1c]"
+                className="rounded-sm border border-marigold bg-marigold px-5 py-3 font-display text-lg font-bold text-ink hover:bg-[#df902b]"
               >
                 I need help
               </Link>
               <Link
                 href="/officer"
-                className="rounded-sm border border-panel px-5 py-3 font-display text-lg font-bold text-panel hover:bg-panel hover:text-water-deep"
+                className="rounded-sm border border-water bg-panel px-5 py-3 font-display text-lg font-bold text-water hover:bg-water hover:text-panel"
               >
                 Officer room
               </Link>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-xs text-[#EEDAD8]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-5 text-xs text-muted">
             <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <Link href="/reports" className="hover:text-panel hover:underline">
+              <Link href="/reports" className="hover:text-ink hover:underline">
                 Report a problem
               </Link>
-              <Link href="/track" className="hover:text-panel hover:underline">
+              <Link href="/track" className="hover:text-ink hover:underline">
                 Track my report
               </Link>
-              <Link href="/complaints" className="hover:text-panel hover:underline">
+              <Link href="/complaints" className="hover:text-ink hover:underline">
                 File a complaint
               </Link>
-              <a href="tel:112" className="font-semibold text-panel underline">
+              <a href="tel:112" className="font-semibold text-critical underline">
                 Call 112
               </a>
             </div>
@@ -279,7 +279,7 @@ export function HomePage() {
                 href="https://commons.wikimedia.org/wiki/File:NDRF_in_Bihar_Flood.jpg"
                 target="_blank"
                 rel="noreferrer"
-                className="underline hover:text-panel"
+                className="underline hover:text-ink"
               >
                 Kumarrakajee · CC BY-SA 3.0 · Wikimedia Commons
               </a>

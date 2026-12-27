@@ -32,9 +32,9 @@ const LINK_STYLE: Record<
   LinkStatus,
   { color: string; dashArray?: string; label: string; weight: number }
 > = {
-  open: { color: "#6E1F28", label: "Open", weight: 2.6 },
+  open: { color: "#8F5E21", label: "Open", weight: 2.6 },
   blocked: { color: "#D32F2F", dashArray: "6 5", label: "Blocked", weight: 2.8 },
-  unverified: { color: "#F08A24", dashArray: "2 6", label: "Unverified", weight: 2.8 },
+  unverified: { color: "#F0A13B", dashArray: "2 6", label: "Unverified", weight: 2.8 },
 };
 
 function ZoomWatcher({ onZoom }: { onZoom: (z: number) => void }) {
@@ -106,8 +106,8 @@ function makeRegionLabel(
 ) {
   const shortNum = zoneId.replace(/^Z-0?/, "Z");
   const shortName = name.split("&")[0].split("/")[0].trim();
-  const bg = isSelected ? "#4A131A" : "#FFFFFF";
-  const fg = isSelected ? "#F08A24" : colorHex;
+  const bg = isSelected ? "#6B4516" : "#FFFFFF";
+  const fg = isSelected ? "#F5C47B" : colorHex;
   const titleColor = isSelected ? "#FFFFFF" : "#2E211D";
   const opacity = isFaded ? 0.3 : 1;
 
@@ -117,7 +117,7 @@ function makeRegionLabel(
       html: `<div class="survey-zone-tag-inner" style="transform:translate(-50%,-50%);background:${bg};border:${
         isSelected ? "2px" : "1.5px"
       } solid ${
-        isSelected ? "#F08A24" : colorHex
+        isSelected ? "#F0A13B" : colorHex
       };opacity:${opacity};padding:2px 6px;gap:4px;align-items:center;white-space:nowrap;">
         <span style="font-weight:800;font-size:11px;color:${titleColor};">${shortNum}</span>
         <span style="font-weight:700;font-size:10px;color:${fg};">${priorityLabel}</span>
@@ -132,7 +132,7 @@ function makeRegionLabel(
     html: `<div class="survey-zone-tag-inner" style="transform:translate(-50%,-50%);background:${bg};border:${
       isSelected ? "2px" : "1.5px"
     } solid ${
-      isSelected ? "#F08A24" : colorHex
+      isSelected ? "#F0A13B" : colorHex
     };opacity:${opacity};padding:3px 7px;gap:2px;flex-direction:column;align-items:flex-start;white-space:nowrap;">
       <div style="display:flex;align-items:center;gap:5px;">
         <span style="font-weight:800;font-size:12px;color:${titleColor};">${shortNum}</span>
@@ -158,9 +158,9 @@ const SHORT_REGION_NAMES: Record<string, string> = {
 
 function makeLinkLabelIcon(status: LinkStatus, faded: boolean) {
   const text = status === "blocked" ? "Blocked" : "Unverified";
-  const color = status === "blocked" ? "#D32F2F" : "#8A4500";
-  const bg = status === "blocked" ? "#FDECEC" : "#FEF1E2";
-  const border = status === "blocked" ? "#D32F2F" : "#F08A24";
+  const color = status === "blocked" ? "#D32F2F" : "#7D4700";
+  const bg = status === "blocked" ? "#FDECEC" : "#FEF3E3";
+  const border = status === "blocked" ? "#D32F2F" : "#F0A13B";
   return L.divIcon({
     className: "survey-zone-tag",
     html: `<div style="transform:translate(-50%,-50%);background:${bg};border:1px solid ${border};color:${color};font-size:9px;font-weight:700;padding:0px 3px;line-height:1.3;border-radius:2px;white-space:nowrap;opacity:${
@@ -315,7 +315,7 @@ export default function RegionMapInner({
                 key={poly.zoneId}
                 positions={poly.vertices}
                 pathOptions={{
-                  color: isFocus ? "#6E1F28" : meta.barHex,
+                  color: isFocus ? "#8F5E21" : meta.barHex,
                   weight: isFocus ? 2.5 : 1.25,
                   fillColor: meta.barHex,
                   fillOpacity: isFocus ? 0.34 : 0.14,
@@ -426,7 +426,7 @@ export default function RegionMapInner({
                   <Polygon
                     positions={poly.vertices}
                     pathOptions={{
-                      color: isSelected ? "#4A131A" : meta.barHex,
+                      color: isSelected ? "#6B4516" : meta.barHex,
                       weight: isSelected ? 3 : isNeighbour ? 2 : 1.5,
                       dashArray: zone.isSilentZone ? "5 5" : undefined,
                       fillColor: meta.barHex,
@@ -477,7 +477,7 @@ export default function RegionMapInner({
                   <Polyline
                     positions={[a, b]}
                     pathOptions={{
-                      color: isOnPath ? "#F08A24" : st.color,
+                      color: isOnPath ? "#F0A13B" : st.color,
                       weight: isOnPath ? 5 : st.weight,
                       dashArray: isOnPath ? undefined : st.dashArray,
                       opacity: isFaded ? 0.2 : 0.95,
@@ -531,7 +531,7 @@ export default function RegionMapInner({
                     pathOptions={{
                       color: "#FFFFFF",
                       weight: 1,
-                      fillColor: r.immediateLifeThreat ? "#D32F2F" : "#6E1F28",
+                      fillColor: r.immediateLifeThreat ? "#D32F2F" : "#8F5E21",
                       fillOpacity: 1,
                     }}
                   >
@@ -551,9 +551,9 @@ export default function RegionMapInner({
                   center={[res.location.lat, res.location.lng]}
                   radius={5.5}
                   pathOptions={{
-                    color: "#4A131A",
+                    color: "#6B4516",
                     weight: 1.5,
-                    fillColor: res.status === "available" ? "#F08A24" : "#695650",
+                    fillColor: res.status === "available" ? "#F0A13B" : "#6B5B4E",
                     fillOpacity: 1,
                   }}
                 >
@@ -603,7 +603,7 @@ export default function RegionMapInner({
                     y1={p1.y}
                     x2={p2.x}
                     y2={p2.y}
-                    stroke={isOnPath ? "#F08A24" : st.color}
+                    stroke={isOnPath ? "#F0A13B" : st.color}
                     strokeWidth={isOnPath ? 1.5 : 0.75}
                     strokeDasharray={
                       isOnPath
@@ -623,8 +623,8 @@ export default function RegionMapInner({
                         width={11.6}
                         height={4.0}
                         rx={0.7}
-                        fill={link.status === "blocked" ? "#FDECEC" : "#FEF1E2"}
-                        stroke={link.status === "blocked" ? "#D32F2F" : "#F08A24"}
+                        fill={link.status === "blocked" ? "#FDECEC" : "#FEF3E3"}
+                        stroke={link.status === "blocked" ? "#D32F2F" : "#F0A13B"}
                         strokeWidth={0.35}
                       />
                       <text
@@ -632,7 +632,7 @@ export default function RegionMapInner({
                         dominantBaseline="central"
                         fontSize="1.9"
                         fontWeight="700"
-                        fill={link.status === "blocked" ? "#D32F2F" : "#8A4500"}
+                        fill={link.status === "blocked" ? "#D32F2F" : "#7D4700"}
                       >
                         {st.label}
                       </text>
@@ -668,8 +668,8 @@ export default function RegionMapInner({
                     width={20}
                     height={11}
                     rx={1.2}
-                    fill={isSelected ? "#4A131A" : "#FFFFFF"}
-                    stroke={isSelected ? "#F08A24" : meta.barHex}
+                    fill={isSelected ? "#6B4516" : "#FFFFFF"}
+                    stroke={isSelected ? "#F0A13B" : meta.barHex}
                     strokeWidth={isSelected ? 0.95 : 0.65}
                   />
                   <text
@@ -677,7 +677,7 @@ export default function RegionMapInner({
                     textAnchor="middle"
                     fontSize="2.5"
                     fontWeight="800"
-                    fill={isSelected ? "#F08A24" : meta.textHex}
+                    fill={isSelected ? "#F5C47B" : meta.textHex}
                   >
                     {shortNum} · {meta.label}
                   </text>
@@ -773,7 +773,7 @@ export default function RegionMapInner({
                       link.status === "blocked"
                         ? "border-critical bg-[#FDECEC] text-critical"
                         : link.status === "unverified"
-                        ? "border-marigold bg-[#FEF1E2] text-marigold-ink"
+                        ? "border-marigold bg-[#FEF3E3] text-marigold-ink"
                         : "border-water bg-panel text-water"
                     }`}
                   >

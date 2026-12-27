@@ -9,20 +9,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Maroon, saffron, and cream design system (preserving semantic utility names)
+        // Warm light cream, linen, honey-bronze, and soft saffron palette
+        // (red #D32F2F is strictly reserved for critical priority and Call 112)
         canvas: "#FFF9F2",
         panel: "#FFFFFF",
         ink: "#2E211D",
-        muted: "#695650",
-        rule: "#DFD1C8",
-        water: "#6E1F28",
-        "water-deep": "#4A131A",
-        "water-wash": "#F3E6E7",
-        marigold: "#F08A24",
-        "marigold-ink": "#8A4500",
+        muted: "#6B5B4E",
+        rule: "#DFD1C2",
+        linen: "#F5EBDC",
+        "linen-active": "#EBD8BE",
+        water: "#8F5E21",
+        "water-deep": "#6B4516",
+        "water-wash": "#F8EFE2",
+        marigold: "#F0A13B",
+        "marigold-ink": "#7D4700",
         critical: "#D32F2F",
-        warning: "#F08A24",
-        "warning-ink": "#8A4500",
+        warning: "#F0A13B",
+        "warning-ink": "#7D4700",
       },
       fontFamily: {
         sans: [

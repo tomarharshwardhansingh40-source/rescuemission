@@ -207,7 +207,7 @@ export function AlertsPage() {
                           ? "border-rule bg-canvas text-muted"
                           : isEscalated
                           ? "border-critical bg-critical text-panel"
-                          : "border-warning bg-[#FEF1E2] text-warning-ink"
+                          : "border-warning bg-[#FEF3E3] text-warning-ink"
                       }`}
                     >
                       {alert.status === "acknowledged"

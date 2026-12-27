@@ -84,7 +84,7 @@ export function SilentZonesPage() {
         </div>
       </div>
 
-      <div className="border-l-[3px] border-warning bg-[#FEF1E2] px-3.5 py-2.5 text-sm text-ink">
+      <div className="border-l-[3px] border-warning bg-[#FEF3E3] px-3.5 py-2.5 text-sm text-ink">
         No report does not mean safe. Verify every silent hazard area by patrol or radio
         check before lowering attention.
       </div>
@@ -128,7 +128,7 @@ export function SilentZonesPage() {
                       <span className="font-display text-sm font-bold text-muted">
                         {group.id} · {label}
                       </span>
-                      <span className="rounded-sm border border-warning bg-[#FEF1E2] px-2 py-0.5 text-xs font-semibold text-warning-ink">
+                      <span className="rounded-sm border border-warning bg-[#FEF3E3] px-2 py-0.5 text-xs font-semibold text-warning-ink">
                         Needs verification
                       </span>
                     </div>

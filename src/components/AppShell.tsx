@@ -134,17 +134,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }`}
         >
           {pathname !== "/" && (
-            <header className="border-b border-water-deep bg-water text-panel">
+            <header className="border-b border-rule bg-linen text-ink">
               <div className="mx-auto flex max-w-[760px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
                 <Link
                   href="/"
-                  className="font-display text-xl font-bold leading-none text-panel hover:text-marigold"
+                  className="font-display text-xl font-bold leading-none text-ink hover:text-water"
                 >
                   RescueMission
                 </Link>
                 <Link
                   href="/"
-                  className="text-sm font-medium text-[#F3E6E7] hover:text-marigold hover:underline"
+                  className="text-sm font-medium text-water hover:underline"
                 >
                   Home
                 </Link>
@@ -243,24 +243,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const badgeClass = (tone: "neutral" | "warning" | "critical") => {
     if (tone === "critical") return "border-critical bg-[#FDECEC] text-critical";
-    if (tone === "warning") return "border-warning bg-[#FEF1E2] text-warning-ink";
+    if (tone === "warning") return "border-warning bg-[#FEF3E3] text-warning-ink";
     return "border-rule bg-canvas text-ink";
   };
 
   return (
     <ClockContext.Provider value={clockValue}>
       <div className="waterline-contours flex min-h-screen w-full overflow-x-hidden text-ink">
-        {/* Maroon left sidebar (desktop) */}
+        {/* Warm light linen left sidebar (desktop) */}
         <aside
           aria-label="Officer navigation"
-          className="sticky top-0 hidden h-screen w-[200px] shrink-0 flex-col border-r border-water-deep bg-water text-panel md:flex"
+          className="sticky top-0 hidden h-screen w-[200px] shrink-0 flex-col border-r border-rule bg-linen text-ink md:flex"
         >
-          <div className="border-b border-white/15 px-4 py-4">
+          <div className="border-b border-rule px-4 py-4">
             <Link href="/officer" className="block">
-              <span className="font-display text-xl font-bold leading-none text-panel">
+              <span className="font-display text-xl font-bold leading-none text-ink">
                 RescueMission
               </span>
-              <span className="mt-1 block text-xs text-[#EEDAD8]">
+              <span className="mt-1 block text-xs text-muted">
                 Officer room
               </span>
             </Link>
@@ -276,8 +276,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-current={item.match ? "page" : undefined}
                   className={`relative flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium transition-colors ${
                     item.match
-                      ? "bg-water-deep text-panel"
-                      : "text-[#F2E2E0] hover:bg-white/10 hover:text-panel"
+                      ? "bg-linen-active text-ink font-semibold"
+                      : "text-ink hover:bg-water-wash"
                   }`}
                 >
                   {item.match && (
@@ -289,7 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span className="flex items-center gap-2.5">
                     <Icon
                       className={`h-[18px] w-[18px] shrink-0 ${
-                        item.match ? "text-marigold" : "text-[#DFC2BF]"
+                        item.match ? "text-water" : "text-muted"
                       }`}
                     />
                     <span>{item.label}</span>
@@ -308,11 +308,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="border-t border-white/15 px-4 py-3 text-xs">
-            <Link href="/" className="font-medium text-marigold hover:underline">
+          <div className="border-t border-rule px-4 py-3 text-xs">
+            <Link href="/" className="font-semibold text-water hover:underline">
               Public home page
             </Link>
-            <p className="mt-1.5 text-[11px] leading-snug text-[#E5CECC]">
+            <p className="mt-1.5 text-[11px] leading-snug text-muted">
               Simulated data only. No real services contacted.
             </p>
           </div>
@@ -416,10 +416,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <HelpDeskPanel mode="officer" />
         </div>
 
-        {/* Clean 5-item bottom bar on mobile (deep river teal + marigold active rule) */}
+        {/* Clean 5-item bottom bar on mobile (warm linen + saffron active rule) */}
         <nav
           aria-label="Mobile officer navigation"
-          className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-5 border-t border-water-deep bg-water text-panel md:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-5 border-t border-rule bg-linen text-ink md:hidden"
         >
           {[navItems[0], navItems[1], navItems[4], navItems[6], navItems[7]].map((item) => {
             const Icon = item.icon;
@@ -429,7 +429,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 aria-current={item.match ? "page" : undefined}
                 className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-                  item.match ? "bg-water-deep text-marigold" : "text-[#D4E2E2]"
+                  item.match ? "bg-linen-active text-water font-semibold" : "text-ink"
                 }`}
               >
                 {item.match && (

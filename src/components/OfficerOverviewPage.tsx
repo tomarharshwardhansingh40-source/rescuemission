@@ -187,7 +187,7 @@ export function OfficerOverviewPage() {
       </div>
 
       {alertNotice && (
-        <div className="flex items-start justify-between gap-2 border-l-[3px] border-warning bg-[#FEF1E2] px-3 py-2 text-xs text-ink">
+        <div className="flex items-start justify-between gap-2 border-l-[3px] border-warning bg-[#FEF3E3] px-3 py-2 text-xs text-ink">
           <span>{alertNotice} No real services contacted.</span>
           <button
             type="button"
@@ -255,7 +255,7 @@ export function OfficerOverviewPage() {
                           {p.label}
                         </span>
                         {zone.isSilentZone && (
-                          <span className="rounded-sm border border-warning bg-[#FEF1E2] px-1 py-[1px] font-semibold leading-tight text-warning-ink">
+                          <span className="rounded-sm border border-warning bg-[#FEF3E3] px-1 py-[1px] font-semibold leading-tight text-warning-ink">
                             Check
                           </span>
                         )}
@@ -369,7 +369,7 @@ export function OfficerOverviewPage() {
                 )}
 
                 {selectedZone.isSilentZone && (
-                  <div className="space-y-2 border-l-[3px] border-warning bg-[#FEF1E2] px-2.5 py-2">
+                  <div className="space-y-2 border-l-[3px] border-warning bg-[#FEF3E3] px-2.5 py-2">
                     <p className="font-semibold text-warning-ink">
                       Silent zone — verification needed
                     </p>

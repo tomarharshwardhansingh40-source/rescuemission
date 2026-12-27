@@ -162,7 +162,7 @@ export function AnalysisPage() {
             data.
           </p>
         </div>
-        <span className="rounded-sm border border-warning bg-[#FEF1E2] px-2 py-0.5 text-xs font-semibold text-warning-ink">
+        <span className="rounded-sm border border-warning bg-[#FEF3E3] px-2 py-0.5 text-xs font-semibold text-warning-ink">
           Demo data
         </span>
       </div>
@@ -273,10 +273,10 @@ export function AnalysisPage() {
                         row.lvl === "critical"
                           ? "#D32F2F"
                           : row.lvl === "high"
-                          ? "#F08A24"
+                          ? "#F0A13B"
                           : row.lvl === "moderate"
-                          ? "#6E1F28"
-                          : "#695650",
+                          ? "#8F5E21"
+                          : "#6B5B4E",
                     }}
                   />
                 </div>

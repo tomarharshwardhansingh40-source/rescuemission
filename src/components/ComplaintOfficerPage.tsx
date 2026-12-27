@@ -141,7 +141,7 @@ export function ComplaintOfficerPage() {
                             ? "border-rule bg-canvas text-muted"
                             : complaint.status === "replied"
                             ? "border-water bg-[#EBF3F7] text-water"
-                            : "border-warning bg-[#FEF1E2] text-warning-ink"
+                            : "border-warning bg-[#FEF3E3] text-warning-ink"
                         }`}
                       >
                         {COMPLAINT_STATUS_LABELS[complaint.status].en}

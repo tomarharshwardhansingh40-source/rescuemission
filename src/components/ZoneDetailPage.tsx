@@ -162,7 +162,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
                 {p.label}
               </span>
               {zone.isSilentZone && (
-                <span className="rounded-sm border border-warning bg-[#FEF1E2] px-1.5 py-[1px] font-semibold text-warning-ink">
+                <span className="rounded-sm border border-warning bg-[#FEF3E3] px-1.5 py-[1px] font-semibold text-warning-ink">
                   Check now
                 </span>
               )}
@@ -241,7 +241,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
       </section>
 
       {alertNotice && (
-        <div className="border-l-[3px] border-warning bg-[#FEF1E2] px-3.5 py-2.5 text-xs text-ink">
+        <div className="border-l-[3px] border-warning bg-[#FEF3E3] px-3.5 py-2.5 text-xs text-ink">
           {alertNotice}
         </div>
       )}
@@ -264,7 +264,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
       )}
 
       {zone.isSilentZone && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-warning bg-[#FEF1E2] px-3.5 py-3 text-xs text-ink">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-warning bg-[#FEF3E3] px-3.5 py-3 text-xs text-ink">
           <div className="space-y-0.5">
             <p className="font-semibold text-warning-ink">
               Silent zone — verification needed
@@ -367,7 +367,7 @@ export function ZoneDetailPage({ zoneId }: { zoneId: string }) {
           </div>
 
           {noUnitsMsg && (
-            <p className="border-l-2 border-warning bg-[#FEF1E2] px-2.5 py-2 text-xs text-ink">
+            <p className="border-l-2 border-warning bg-[#FEF3E3] px-2.5 py-2 text-xs text-ink">
               {noUnitsMsg}
             </p>
           )}

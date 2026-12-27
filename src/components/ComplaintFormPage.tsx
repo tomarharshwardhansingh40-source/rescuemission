@@ -212,7 +212,7 @@ export function ComplaintFormPage() {
       </div>
 
       {/* Demo Disclaimer */}
-      <div className="border-l-[3px] border-warning bg-[#FEF1E2] px-3 py-2 text-xs text-ink">
+      <div className="border-l-[3px] border-warning bg-[#FEF3E3] px-3 py-2 text-xs text-ink">
         {t.demoBanner}
       </div>
 
