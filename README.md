@@ -24,8 +24,12 @@
 - **End-to-End Local Demo Flow:**
   1. **Submit SOS** (optional **AI Parse** button or direct submit) to add a report and update zone scores & map immediately.
   2. **Recommend resources** for the selected zone (never assigns a busy unit).
-  3. **Approve & Send Simulated Alert** to mark those units busy (`en_route`) and display a **SIMULATED** alert banner and log entry.
-  4. **Reset Demo** clears `localStorage` and restores the initial simulated dataset.
+  3. **Approve, Edit, or Reject** the recommended units (with logged reasons). Approving marks units busy (`en_route`) and raises a **SIMULATED** alert banner.
+  4. **Alert acknowledgement & 30s auto-escalation:** Acknowledge unacknowledged alerts before the 30-second countdown expires, or watch them auto-escalate.
+  5. **Silent zone "Check now" flags:** Trigger verification patrols for low-data hazard zones without downgrading their priority.
+  6. **Audit Log:** Every report, override, dispatch decision, silent-zone check, alert acknowledgement, and escalation is logged in IST.
+  7. **Simulate flood** injects a realistic rainfall & SOS surge wave to test live re-ranking.
+  8. **Reset Demo** clears `localStorage` and restores the initial simulated dataset.
 
 ## Simulated Demo Data
 

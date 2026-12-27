@@ -105,6 +105,14 @@ type Action =
       resourceIds: string[];
       reason: string;
     }
+  | {
+      type: "REJECT_RECOMMENDATION";
+      zoneId: string;
+      resourceIds: string[];
+      reason: string;
+    }
+  | { type: "FLAG_SILENT_CHECK"; zoneId: string }
+  | { type: "SIMULATE_FLOOD" }
   | { type: "SEND_ALERT"; payload: NewAlertInput }
   | { type: "ACK_ALERT"; id: string; by: string }
   | { type: "ESCALATE_ALERT"; id: string };
@@ -551,6 +559,174 @@ function reducer(state: RescueState, action: Action): RescueState {
       });
     }
 
+    case "REJECT_RECOMMENDATION": {
+      const zone = state.zones.find((z) => z.id === action.zoneId);
+      const unitNames = state.resources
+        .filter((r) => action.resourceIds.includes(r.id))
+        .map((r) => r.name);
+      return {
+        ...state,
+        auditLog: [
+          makeAudit(
+            "dispatch",
+            `Rejected recommendation for ${action.zoneId}`,
+            `Zone: ${zone?.name ?? action.zoneId}. Units skipped: ${
+              unitNames.join(", ") || "none"
+            }. Reason: ${action.reason}`,
+            action.zoneId
+          ),
+          ...state.auditLog,
+        ],
+      };
+    }
+
+    case "FLAG_SILENT_CHECK": {
+      const zone = state.zones.find((z) => z.id === action.zoneId);
+      if (!zone) return state;
+      const now = new Date().toISOString();
+      const alertId = `A-${String(state.alerts.length + 1).padStart(2, "0")}`;
+      const reconAlert: Alert = {
+        id: alertId,
+        zoneId: zone.id,
+        title: `CHECK NOW: Silent zone verification requested — ${zone.name}`,
+        message:
+          "Officer flagged this low-data hazard zone for immediate patrol verification. Escalates in 30s if unacknowledged (SIMULATED).",
+        severity: zone.severity === "low" ? "moderate" : zone.severity,
+        channels: ["app", "radio"],
+        recipientGroup: "Recon Patrol · Indore EOC (Simulated)",
+        status: "delivered",
+        createdAt: now,
+        deliveredAt: now,
+        escalationLevel: 0,
+      };
+      return {
+        ...state,
+        alerts: [reconAlert, ...state.alerts],
+        auditLog: [
+          makeAudit(
+            "zone",
+            `Flagged silent zone ${zone.id} for Check Now`,
+            `Dispatched verification alert ${alertId} for ${zone.name}. Low confidence never lowers priority.`,
+            zone.id
+          ),
+          ...state.auditLog,
+        ],
+      };
+    }
+
+    case "SIMULATE_FLOOD": {
+      const now = new Date().toISOString();
+      const waveNum =
+        state.auditLog.filter((a) => a.action.startsWith("Simulated flood surge")).length + 1;
+
+      const updatedZones = state.zones.map((z) => {
+        const rainBoost = z.id === "Z-04" || z.id === "Z-03" ? 16 : z.id === "Z-08" ? 6 : 11;
+        const hazBoost = z.id === "Z-04" || z.id === "Z-03" ? 12 : z.id === "Z-08" ? 5 : 8;
+        return {
+          ...z,
+          rainfallMmPerHr: Math.min(98, z.rainfallMmPerHr + rainBoost),
+          hazardSeverity: Math.min(98, z.hazardSeverity + hazBoost),
+          forecastTrend: z.id === "Z-08" ? z.forecastTrend : ("rising" as const),
+          minutesWithoutHelp: z.minutesWithoutHelp + 18,
+          accessScore: Math.min(98, z.accessScore + (z.id === "Z-08" ? 2 : 7)),
+          accessDifficulty:
+            z.accessScore + 7 >= 75
+              ? ("severe" as const)
+              : z.accessScore + 7 >= 45
+              ? ("moderate" as const)
+              : z.accessDifficulty,
+        };
+      });
+
+      const id1 = `R-${101 + state.reports.length}`;
+      const id2 = `R-${102 + state.reports.length}`;
+      const targetA = updatedZones.find((z) => z.id === "Z-04") ?? updatedZones[0];
+      const targetB = updatedZones.find((z) => z.id === "Z-03") ?? updatedZones[1];
+
+      const waveReports: Report[] = [
+        {
+          id: id1,
+          zoneId: targetA.id,
+          title: `Surge Wave #${waveNum}: Rising bund overflow trapping seniors`,
+          description:
+            "Simulated cloudburst surge pushed 1.5 m water into residential lane. Elderly residents requesting urgent boat evacuation.",
+          reporterName: "Simulated Sensor / Citizen",
+          reporterPhone: "Demo Local",
+          source: "app",
+          location: {
+            lat: targetA.center.lat + (Math.random() - 0.5) * 0.004,
+            lng: targetA.center.lng + (Math.random() - 0.5) * 0.004,
+          },
+          landmark: `${targetA.name} low pocket`,
+          peopleAffected: 14 + waveNum * 3,
+          vulnerableCount: 4 + waveNum,
+          needs: ["boat", "evacuation", "medical"],
+          waterDepthCm: 148,
+          immediateLifeThreat: true,
+          status: "verified",
+          confidence: 95,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: id2,
+          zoneId: targetB.id,
+          title: `Surge Wave #${waveNum}: Underpass & street water rising fast`,
+          description:
+            "Simulated heavy runoff report: hostel approach blocked, drinking water and evacuation support requested.",
+          reporterName: "Simulated Field Relay",
+          reporterPhone: "Demo Local",
+          source: "sms",
+          location: {
+            lat: targetB.center.lat + (Math.random() - 0.5) * 0.004,
+            lng: targetB.center.lng + (Math.random() - 0.5) * 0.004,
+          },
+          landmark: `${targetB.name} main corridor`,
+          peopleAffected: 18 + waveNum * 2,
+          vulnerableCount: 3,
+          needs: ["water", "evacuation"],
+          waterDepthCm: 112,
+          immediateLifeThreat: false,
+          status: "unverified",
+          confidence: 76,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ];
+
+      const alertId = `A-${String(state.alerts.length + 1).padStart(2, "0")}`;
+      const surgeAlert: Alert = {
+        id: alertId,
+        zoneId: targetA.id,
+        title: `SURGE WAVE #${waveNum}: Heavy rainfall spike across Indore`,
+        message: `Added ${id1} & ${id2} and raised rainfall/water levels. Escalates in 30s if unacknowledged (SIMULATED).`,
+        severity: "critical",
+        channels: ["app", "sms"],
+        recipientGroup: "All Indore Units (Simulated)",
+        status: "delivered",
+        createdAt: now,
+        deliveredAt: now,
+        escalationLevel: 0,
+      };
+
+      return recomputeDerived({
+        ...state,
+        zones: updatedZones,
+        reports: [...waveReports, ...state.reports],
+        alerts: [surgeAlert, ...state.alerts],
+        auditLog: [
+          makeAudit(
+            "system",
+            `Simulated flood surge wave #${waveNum}`,
+            `Injected ${id1} (verified life-threat in ${targetA.id}) & ${id2} (${targetB.id}); raised rainfall & hazard across zones.`,
+            alertId,
+            "Flood Simulator"
+          ),
+          ...state.auditLog,
+        ],
+      });
+    }
+
     case "SEND_ALERT": {
       const id = `A-${String(state.alerts.length + 1).padStart(2, "0")}`;
       const now = new Date().toISOString();
@@ -671,6 +847,9 @@ interface RescueStoreValue {
       assignedZoneId?: string
     ) => void;
     approveZoneDispatch: (zoneId: string, resourceIds: string[], reason: string) => void;
+    rejectRecommendation: (zoneId: string, resourceIds: string[], reason: string) => void;
+    flagSilentZoneCheck: (zoneId: string) => void;
+    simulateFloodWave: () => void;
     sendAlert: (payload: NewAlertInput) => void;
     acknowledgeAlert: (id: string, by?: string) => void;
     escalateAlert: (id: string) => void;
@@ -751,6 +930,11 @@ export function RescueStoreProvider({ children }: { children: React.ReactNode })
       ) => dispatch({ type: "UPDATE_RESOURCE_STATUS", id, status, assignedZoneId }),
       approveZoneDispatch: (zoneId: string, resourceIds: string[], reason: string) =>
         dispatch({ type: "APPROVE_ZONE_DISPATCH", zoneId, resourceIds, reason }),
+      rejectRecommendation: (zoneId: string, resourceIds: string[], reason: string) =>
+        dispatch({ type: "REJECT_RECOMMENDATION", zoneId, resourceIds, reason }),
+      flagSilentZoneCheck: (zoneId: string) =>
+        dispatch({ type: "FLAG_SILENT_CHECK", zoneId }),
+      simulateFloodWave: () => dispatch({ type: "SIMULATE_FLOOD" }),
       sendAlert: (payload: NewAlertInput) => dispatch({ type: "SEND_ALERT", payload }),
       acknowledgeAlert: (id: string, by = "Control Room Officer") =>
         dispatch({ type: "ACK_ALERT", id, by }),

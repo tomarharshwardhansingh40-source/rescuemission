@@ -1,14 +1,17 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
+  ArrowUpCircle,
   BellRing,
   Check,
   CheckCircle2,
+  ClipboardList,
   Clock,
   CloudRain,
+  Edit3,
   Loader2,
   MapPin,
   Radio,
@@ -19,6 +22,7 @@ import {
   TriangleAlert,
   Truck,
   Users,
+  Waves,
   X,
 } from "lucide-react";
 import { useRescueStore } from "@/lib/store";
@@ -148,12 +152,18 @@ export function DashboardClient() {
     state.zones[0]?.id ?? null
   );
 
-  // Live clock for mission control header (IST)
+  // Live clock & 30s escalation ticker
   const [clockIST, setClockIST] = useState<string>("");
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const sessionStartRef = useRef<number>(Date.now());
+  const autoEscalatedRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     const update = () => {
+      const now = new Date();
+      setNowMs(now.getTime());
       setClockIST(
-        new Date().toLocaleTimeString("en-IN", {
+        now.toLocaleTimeString("en-IN", {
           timeZone: "Asia/Kolkata",
           hour: "2-digit",
           minute: "2-digit",
@@ -167,6 +177,23 @@ export function DashboardClient() {
     return () => window.clearInterval(id);
   }, []);
 
+  // Automatically escalate unacknowledged alerts after 30 seconds
+  useEffect(() => {
+    for (const alert of state.alerts) {
+      if (
+        (alert.status === "delivered" || alert.status === "pending") &&
+        !autoEscalatedRef.current.has(alert.id)
+      ) {
+        const createdMs = new Date(alert.createdAt).getTime();
+        // Auto-escalate session-created alerts after 30s without spamming historical seed alerts
+        if (createdMs >= sessionStartRef.current - 2000 && nowMs - createdMs >= 30_000) {
+          autoEscalatedRef.current.add(alert.id);
+          actions.escalateAlert(alert.id);
+        }
+      }
+    }
+  }, [nowMs, state.alerts, actions]);
+
   // Step 1: Inline SOS Form state
   const [sosMessage, setSosMessage] = useState("");
   const [sosZoneId, setSosZoneId] = useState(state.zones[0]?.id ?? "Z-01");
@@ -176,10 +203,13 @@ export function DashboardClient() {
   const [analyzingSos, setAnalyzingSos] = useState(false);
   const [triagePreview, setTriagePreview] = useState<TriagePreview | null>(null);
 
-  // Step 2 & 3: Local Recommend + Approve flow per zone
+  // Step 2 & 3: Local Recommend + Edit / Reject / Approve flow per zone
   const [suggestedZoneId, setSuggestedZoneId] = useState<string | null>(null);
   const [suggestedUnits, setSuggestedUnits] = useState<SuggestedUnit[]>([]);
   const [noUnitsMsg, setNoUnitsMsg] = useState<string | null>(null);
+  const [recActionMode, setRecActionMode] = useState<"none" | "edit" | "reject">("none");
+  const [recReason, setRecReason] = useState("");
+  const [swapResourceId, setSwapResourceId] = useState("");
   const [simulatedAlertBanner, setSimulatedAlertBanner] = useState<{
     id: string;
     zoneName: string;
@@ -199,6 +229,8 @@ export function DashboardClient() {
     if (suggestedZoneId !== selectedZoneId) {
       setSuggestedUnits([]);
       setNoUnitsMsg(null);
+      setRecActionMode("none");
+      setRecReason("");
     }
   }, [selectedZoneId, suggestedZoneId]);
 
@@ -218,6 +250,11 @@ export function DashboardClient() {
     if (!selectedZone) return [];
     return state.resources.filter((r) => r.assignedZoneId === selectedZone.id);
   }, [selectedZone, state.resources]);
+
+  const freeResources = useMemo(
+    () => state.resources.filter((r) => r.status === "available"),
+    [state.resources]
+  );
 
   const summary = useMemo(() => {
     const activeReports = state.reports.filter(
@@ -325,11 +362,42 @@ export function DashboardClient() {
     const picks = pickAvailableUnitsForZone(selectedZone, state.resources);
     setSuggestedZoneId(selectedZone.id);
     setSuggestedUnits(picks);
+    setRecActionMode("none");
+    setRecReason("");
     setNoUnitsMsg(
       picks.length === 0
         ? "No matching available units right now (busy units are never assigned)."
         : null
     );
+  };
+
+  const handleAddUnitToEdit = () => {
+    if (!selectedZone || !swapResourceId) return;
+    if (suggestedUnits.some((u) => u.resource.id === swapResourceId)) return;
+    const res = freeResources.find((r) => r.id === swapResourceId);
+    if (!res) return;
+    const distanceKm = haversineDistanceKm(res.location, selectedZone.center);
+    const speedKmh = res.type === "boat" ? 18 : res.type === "ambulance" ? 28 : 24;
+    const etaMinutes = Math.max(6, Math.round((distanceKm / speedKmh) * 60 + 3));
+    setSuggestedUnits((prev) => [...prev, { resource: res, distanceKm, etaMinutes }]);
+    setSwapResourceId("");
+  };
+
+  const handleRemoveUnitFromEdit = (id: string) => {
+    setSuggestedUnits((prev) => prev.filter((u) => u.resource.id !== id));
+  };
+
+  const handleReject = () => {
+    if (!selectedZone) return;
+    actions.rejectRecommendation(
+      selectedZone.id,
+      suggestedUnits.map((u) => u.resource.id),
+      recReason.trim() || "Officer declined recommended allocation."
+    );
+    setSuggestedUnits([]);
+    setRecActionMode("none");
+    setRecReason("");
+    setNoUnitsMsg("Recommendation rejected and logged to Audit Trail. No units assigned.");
   };
 
   const handleApprove = () => {
@@ -351,7 +419,8 @@ export function DashboardClient() {
     actions.approveZoneDispatch(
       selectedZone.id,
       ids,
-      `Officer approved ${availablePicks.length} free unit(s) for ${selectedZone.name}.`
+      recReason.trim() ||
+        `Officer approved ${availablePicks.length} free unit(s) for ${selectedZone.name}.`
     );
 
     setSimulatedAlertBanner({
@@ -361,6 +430,8 @@ export function DashboardClient() {
       timestamp: new Date().toISOString(),
     });
     setSuggestedUnits([]);
+    setRecActionMode("none");
+    setRecReason("");
     setNoUnitsMsg(null);
   };
 
@@ -402,9 +473,23 @@ export function DashboardClient() {
             )}
             <button
               type="button"
+              onClick={() => actions.simulateFloodWave()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25 hover:text-white"
+              title="Trigger a simulated rainfall & SOS surge wave"
+            >
+              <Waves className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Simulate flood</span>
+              <span className="sm:hidden">Flood</span>
+            </button>
+            <button
+              type="button"
               onClick={() => {
+                autoEscalatedRef.current.clear();
+                sessionStartRef.current = Date.now();
                 actions.resetDemoData();
                 setSuggestedUnits([]);
+                setRecActionMode("none");
+                setRecReason("");
                 setSimulatedAlertBanner(null);
                 setSosFeedback(null);
                 setTriagePreview(null);
@@ -743,8 +828,8 @@ export function DashboardClient() {
                           </span>
                         )}
                         {zone.isSilentZone && (
-                          <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/20 px-1.5 py-0.5 font-semibold text-amber-300">
-                            <TriangleAlert className="h-2.5 w-2.5" /> Silent
+                          <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/25 px-1.5 py-0.5 font-semibold text-amber-200 ring-1 ring-amber-400/40">
+                            <TriangleAlert className="h-2.5 w-2.5" /> Check now
                           </span>
                         )}
                       </div>
@@ -923,23 +1008,130 @@ export function DashboardClient() {
                                     <span className="text-emerald-400">Available</span>
                                   </p>
                                 </div>
-                                <span className="shrink-0 font-mono text-[10px] text-slate-400">
-                                  {pick.resource.callsign}
-                                </span>
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  <span className="font-mono text-[10px] text-slate-400">
+                                    {pick.resource.callsign}
+                                  </span>
+                                  {recActionMode === "edit" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveUnitFromEdit(pick.resource.id)}
+                                      className="rounded p-0.5 text-red-300 hover:bg-red-500/20"
+                                      title="Remove unit"
+                                    >
+                                      <X className="h-3.5 w-3.5" />
+                                    </button>
+                                  )}
+                                </div>
                               </div>
                             ))}
 
-                            <button
-                              type="button"
-                              onClick={handleApprove}
-                              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-3 py-2 text-xs font-bold text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.28)] transition hover:from-emerald-300 hover:to-teal-300"
-                            >
-                              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/20 font-mono text-[10px]">
-                                3
-                              </span>
-                              <Check className="h-3.5 w-3.5 stroke-[3]" />
-                              Approve &amp; Send Simulated Alert
-                            </button>
+                            {recActionMode === "edit" && (
+                              <div className="space-y-2 rounded-lg border border-white/15 bg-slate-950/80 p-2.5">
+                                <div className="flex gap-1.5">
+                                  <select
+                                    value={swapResourceId}
+                                    onChange={(e) => setSwapResourceId(e.target.value)}
+                                    className="flex-1 rounded-lg border border-white/10 bg-slate-900 px-2 py-1.5 text-[11px] text-slate-100 focus:border-sky-400 focus:outline-none"
+                                  >
+                                    <option value="">+ Add another free unit...</option>
+                                    {freeResources
+                                      .filter(
+                                        (u) =>
+                                          !suggestedUnits.some((s) => s.resource.id === u.id)
+                                      )
+                                      .map((u) => (
+                                        <option key={u.id} value={u.id}>
+                                          {u.name} ({RESOURCE_TYPE_LABELS[u.type]})
+                                        </option>
+                                      ))}
+                                  </select>
+                                  <button
+                                    type="button"
+                                    disabled={!swapResourceId}
+                                    onClick={handleAddUnitToEdit}
+                                    className="rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-white/20 disabled:opacity-40"
+                                  >
+                                    Add
+                                  </button>
+                                </div>
+                                <input
+                                  value={recReason}
+                                  onChange={(e) => setRecReason(e.target.value)}
+                                  placeholder="Optional reason for edit (logged to audit)"
+                                  className="w-full rounded-lg border border-white/10 bg-slate-900 px-2.5 py-1.5 text-[11px] text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                                />
+                              </div>
+                            )}
+
+                            {recActionMode === "reject" && (
+                              <div className="space-y-2 rounded-lg border border-red-400/30 bg-red-950/35 p-2.5">
+                                <input
+                                  value={recReason}
+                                  onChange={(e) => setRecReason(e.target.value)}
+                                  placeholder="Reason for rejecting recommendation..."
+                                  className="w-full rounded-lg border border-red-400/25 bg-slate-950 px-2.5 py-1.5 text-[11px] text-white placeholder:text-slate-500 focus:border-red-400 focus:outline-none"
+                                />
+                                <div className="flex justify-end gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setRecActionMode("none")}
+                                    className="rounded-md px-2 py-1 text-[11px] text-slate-300 hover:bg-white/10"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={handleReject}
+                                    className="rounded-md bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-500"
+                                  >
+                                    Confirm Reject
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={handleApprove}
+                                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-3 py-2 text-xs font-bold text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.28)] transition hover:from-emerald-300 hover:to-teal-300"
+                              >
+                                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/20 font-mono text-[10px]">
+                                  3
+                                </span>
+                                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRecActionMode((m) => (m === "edit" ? "none" : "edit"))
+                                }
+                                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                                  recActionMode === "edit"
+                                    ? "border-sky-400 bg-sky-500/20 text-sky-200"
+                                    : "border-white/15 bg-white/[0.05] text-slate-200 hover:bg-white/10"
+                                }`}
+                              >
+                                <Edit3 className="h-3.5 w-3.5" />
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRecActionMode((m) => (m === "reject" ? "none" : "reject"))
+                                }
+                                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                                  recActionMode === "reject"
+                                    ? "border-red-400 bg-red-500/25 text-red-200"
+                                    : "border-red-400/30 bg-red-500/10 text-red-200 hover:bg-red-500/20"
+                                }`}
+                              >
+                                <X className="h-3.5 w-3.5" />
+                                Reject
+                              </button>
+                            </div>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -991,15 +1183,40 @@ export function DashboardClient() {
                       </div>
                     )}
 
-                    {/* Silent Zone Warning */}
+                    {/* Silent Zone Check Now Banner */}
                     {selectedZone.isSilentZone && (
-                      <div className="flex items-start gap-2 rounded-xl border border-amber-400/35 bg-amber-500/10 p-2.5 text-xs text-amber-200">
-                        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                        <div>
-                          <p className="font-semibold">Silent Zone Flag</p>
-                          <p className="mt-0.5 text-[11px] text-amber-300/90">
-                            {selectedZone.silentZoneReason}
-                          </p>
+                      <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-500/12 p-3 text-xs text-amber-200">
+                        <div className="flex items-start gap-2">
+                          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 animate-pulse text-amber-400" />
+                          <div>
+                            <p className="font-semibold">Silent Zone — Check Now Flag</p>
+                            <p className="mt-0.5 text-[11px] text-amber-300/90">
+                              {selectedZone.silentZoneReason}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => actions.flagSilentZoneCheck(selectedZone.id)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-300"
+                          >
+                            <Radio className="h-3 w-3" />
+                            Check now
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              actions.markSilentZoneVerified(
+                                selectedZone.id,
+                                "Patrol verified silent zone via radio."
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-lg border border-amber-300/40 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-amber-100 hover:bg-white/10"
+                          >
+                            <CheckCircle2 className="h-3 w-3" />
+                            Mark verified
+                          </button>
                         </div>
                       </div>
                     )}
@@ -1135,44 +1352,139 @@ export function DashboardClient() {
           </motion.section>
         </div>
 
-        {/* Simulated Alerts Log */}
+        {/* Simulated Alerts (with 30s auto-escalation) & Audit Log */}
         <motion.section
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.36, delay: 0.22 }}
-          className="glass-panel rounded-2xl p-4"
+          className="grid grid-cols-1 gap-4 xl:grid-cols-12"
         >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
-              <BellRing className="h-3.5 w-3.5 text-amber-400" />
-              Simulated Authority Alerts ({state.alerts.length})
-            </h2>
-            <span className="rounded-full border border-amber-400/25 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
-              LOCAL SIMULATION · NO REAL SERVICES CONTACTED
-            </span>
+          {/* Alerts Queue */}
+          <div className="glass-panel rounded-2xl p-4 xl:col-span-7">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                <BellRing className="h-3.5 w-3.5 text-amber-400" />
+                Simulated Authority Alerts ({state.alerts.length})
+              </h2>
+              <span className="rounded-full border border-amber-400/25 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
+                AUTO-ESCALATES IN 30S IF UNACKED
+              </span>
+            </div>
+            <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
+              {state.alerts.slice(0, 8).map((alert) => {
+                const createdMs = new Date(alert.createdAt).getTime();
+                const isSessionAlert = createdMs >= sessionStartRef.current - 2000;
+                const elapsedSec = Math.max(0, Math.floor((nowMs - createdMs) / 1000));
+                const remainingSec = Math.max(0, 30 - elapsedSec);
+                const isUnacked =
+                  alert.status === "delivered" || alert.status === "pending";
+                const isEscalated = alert.status === "escalated";
+
+                return (
+                  <div
+                    key={alert.id}
+                    className={`flex flex-col justify-between gap-2 rounded-xl border p-3 text-xs transition sm:flex-row sm:items-start ${
+                      isEscalated
+                        ? "border-red-400/45 bg-red-500/10"
+                        : "border-white/[0.06] bg-white/[0.025] hover:border-white/[0.12]"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-[10px]">
+                        <span className="font-mono font-semibold text-amber-300">
+                          {alert.id} · {alert.zoneId}
+                        </span>
+                        <span
+                          className={`rounded-full border px-1.5 py-0.5 font-semibold uppercase ${
+                            alert.status === "acknowledged"
+                              ? "border-emerald-400/35 bg-emerald-500/15 text-emerald-300"
+                              : isEscalated
+                              ? "border-red-400/50 bg-red-600 text-white"
+                              : "border-sky-400/35 bg-sky-500/15 text-sky-300"
+                          }`}
+                        >
+                          {alert.status}
+                          {alert.escalationLevel > 0 && ` L${alert.escalationLevel}`}
+                        </span>
+                        {isUnacked && isSessionAlert && remainingSec > 0 && (
+                          <span className="font-mono text-amber-300">
+                            Escalates in {remainingSec}s
+                          </span>
+                        )}
+                        <span className="font-mono text-slate-500">
+                          {formatTimeIST(alert.createdAt)} IST
+                        </span>
+                      </div>
+                      <p className="mt-1 font-semibold text-slate-100">{alert.title}</p>
+                      <p className="mt-0.5 text-[11px] text-slate-400">{alert.message}</p>
+                      {alert.acknowledgedBy && (
+                        <p className="mt-1 text-[10px] text-emerald-300/90">
+                          Acknowledged by {alert.acknowledgedBy}
+                        </p>
+                      )}
+                    </div>
+
+                    {alert.status !== "acknowledged" && (
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => actions.acknowledgeAlert(alert.id)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/30"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Acknowledge
+                        </button>
+                        {!isEscalated && (
+                          <button
+                            type="button"
+                            onClick={() => actions.escalateAlert(alert.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-400/30 bg-red-500/10 px-2 py-1.5 text-[11px] font-semibold text-red-200 hover:bg-red-500/20"
+                            title="Escalate now"
+                          >
+                            <ArrowUpCircle className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
-            {state.alerts.slice(0, 4).map((alert) => (
-              <div
-                key={alert.id}
-                className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3 text-xs transition hover:border-white/[0.12]"
-              >
-                <div className="flex items-center justify-between gap-2 text-[10px]">
-                  <span className="font-mono font-semibold text-amber-300">
-                    {alert.id} · {alert.zoneId}
-                  </span>
-                  <span className="font-mono text-slate-500">
-                    {formatTimeIST(alert.createdAt)} IST
-                  </span>
+
+          {/* Audit Log */}
+          <div className="glass-panel rounded-2xl p-4 xl:col-span-5">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                <ClipboardList className="h-3.5 w-3.5 text-sky-400" />
+                Audit Log ({state.auditLog.length})
+              </h2>
+              <span className="font-mono text-[10px] text-slate-500">IST</span>
+            </div>
+            <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
+              {state.auditLog.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="rounded-xl border border-white/[0.06] bg-slate-950/55 p-2.5 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono font-semibold uppercase text-sky-300">
+                      {entry.category}
+                    </span>
+                    <span className="font-mono text-slate-500">
+                      {formatTimeIST(entry.timestamp)} IST
+                    </span>
+                  </div>
+                  <p className="mt-1 font-semibold text-slate-100">{entry.action}</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
+                    {entry.details}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-slate-500">
+                    Actor: {entry.actor}
+                  </p>
                 </div>
-                <p className="mt-1 line-clamp-1 font-semibold text-slate-100">
-                  {alert.title}
-                </p>
-                <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-400">
-                  {alert.message}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </motion.section>
 
