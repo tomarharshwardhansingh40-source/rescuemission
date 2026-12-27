@@ -6,61 +6,95 @@ import { PhoneCall } from "lucide-react";
 
 export function HomePage() {
   return (
-    <div className="mx-auto flex min-h-screen max-w-[640px] flex-col justify-center px-5 py-10 sm:px-8">
-      <div className="space-y-8">
-        <div className="space-y-2">
-          <h1 className="font-display text-4xl font-bold leading-none tracking-tight text-ink sm:text-5xl">
-            RescueMission
-          </h1>
-          <p className="text-base text-muted sm:text-lg">
-            Indore district flood help. Demo data only — does not contact real services.
-          </p>
-        </div>
+    <div className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#0E1B22] text-panel">
+      {/* Locally saved Wikimedia Commons flood rescue photo */}
+      <img
+        src="/images/hero-flood-rescue.jpg"
+        alt="Indian flood rescue boat evacuating residents during monsoon flooding"
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
 
-        {/* Only two large primary buttons */}
-        <div className="grid grid-cols-1 gap-4">
-          <Link
-            href="/help"
-            className="flex min-h-[76px] items-center justify-center rounded-sm border border-critical bg-critical px-6 py-5 text-center font-display text-2xl font-bold tracking-tight text-panel transition-colors hover:bg-[#a92020] sm:text-3xl"
-          >
-            I need help
-          </Link>
+      {/* Flat dark overlay for high text contrast */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[#0D1920]/65"
+      />
 
-          <Link
-            href="/reports"
-            className="flex min-h-[76px] items-center justify-center rounded-sm border border-water bg-water px-6 py-5 text-center font-display text-2xl font-bold tracking-tight text-panel transition-colors hover:bg-[#245974] sm:text-3xl"
-          >
-            Report a problem
-          </Link>
-        </div>
-
-        {/* Three smaller links */}
-        <nav
-          aria-label="More options"
-          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule pt-6 text-base font-medium"
+      {/* Top bar: brand + always-visible Call 112 */}
+      <header className="relative z-10 flex w-full items-center justify-between gap-3 border-b border-white/20 px-4 py-3 sm:px-8">
+        <span className="font-display text-xl font-bold leading-none tracking-tight text-panel">
+          RescueMission
+        </span>
+        <a
+          href="tel:112"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3 py-1.5 text-sm font-semibold text-panel transition-colors hover:bg-[#a92020]"
         >
-          <Link href="/track" className="text-water hover:underline">
-            Track my report
-          </Link>
-          <Link href="/complaints" className="text-water hover:underline">
-            File a complaint
-          </Link>
-          <Link href="/officer" className="text-ink hover:underline">
-            Officer view
-          </Link>
-        </nav>
+          <PhoneCall className="h-4 w-4" />
+          Call 112
+        </a>
+      </header>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4 text-sm text-muted">
-          <span>In immediate danger? Call 112.</span>
-          <a
-            href="tel:112"
-            className="inline-flex items-center gap-1.5 font-semibold text-critical hover:underline"
-          >
-            <PhoneCall className="h-4 w-4" />
-            Call 112
-          </a>
+      {/* Main entrance content */}
+      <div className="relative z-10 mx-auto w-full max-w-[780px] px-5 py-14 sm:px-8">
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tight text-panel sm:text-6xl">
+              RescueMission
+            </h1>
+            <p className="max-w-[540px] text-lg leading-relaxed text-[#E9EEF0] sm:text-xl">
+              Flood rescue coordination for Indore district — simulated demo with clear
+              zone priorities and officer-approved dispatch.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/help"
+              className="flex min-h-[58px] items-center justify-center rounded-sm border border-critical bg-critical px-7 py-3.5 text-center font-display text-xl font-bold text-panel transition-colors hover:bg-[#a92020]"
+            >
+              Get help or report
+            </Link>
+
+            <Link
+              href="/officer"
+              className="flex min-h-[58px] items-center justify-center rounded-sm border border-panel bg-panel px-7 py-3.5 text-center font-display text-xl font-bold text-ink transition-colors hover:bg-canvas"
+            >
+              Officer login
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-sm text-[#DCE5E9]">
+            <Link href="/reports" className="underline underline-offset-4 hover:text-panel">
+              Report a problem
+            </Link>
+            <Link href="/track" className="underline underline-offset-4 hover:text-panel">
+              Track my report
+            </Link>
+            <Link
+              href="/complaints"
+              className="underline underline-offset-4 hover:text-panel"
+            >
+              File a complaint
+            </Link>
+          </div>
         </div>
       </div>
+
+      {/* Footer with Wikimedia Commons attribution & demo notice */}
+      <footer className="relative z-10 flex w-full flex-wrap items-center justify-between gap-2 border-t border-white/20 px-4 py-3 text-xs text-[#D3DFE4] sm:px-8">
+        <span>Simulated demo only — does not contact real authorities or services.</span>
+        <span>
+          Photo:{" "}
+          <a
+            href="https://commons.wikimedia.org/wiki/File:NDRF_in_Bihar_Flood.jpg"
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:text-panel"
+          >
+            Kumarrakajee · CC BY-SA 3.0 · Wikimedia Commons
+          </a>
+        </span>
+      </footer>
     </div>
   );
 }
