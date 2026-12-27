@@ -260,7 +260,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </header>
           )}
-          <main className="w-full min-w-0">{children}</main>
+          <main className="w-full min-w-0 pb-16 sm:pb-0">{children}</main>
           <HelpDeskPanel mode="public" />
         </div>
       </ClockContext.Provider>
@@ -451,7 +451,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 >
                   RescueMission
                 </Link>
-                <span className="truncate text-xs text-muted sm:text-sm">
+                <span className="truncate text-xs text-muted sm:hidden">
+                  {syncStatus === "supabase" ? "Live DB" : "Local only"}
+                </span>
+                <span className="hidden truncate text-sm text-muted sm:inline">
                   {syncStatus === "supabase"
                     ? "Shared DB live"
                     : "Saved on this device only"}

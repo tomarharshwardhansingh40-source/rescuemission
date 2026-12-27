@@ -102,7 +102,8 @@ function makeRegionLabel(
   colorHex: string,
   isSelected: boolean,
   isFaded: boolean,
-  showName: boolean
+  showName: boolean,
+  compactCodeOnly: boolean
 ) {
   const shortNum = zoneId.replace(/^Z-0?/, "Z");
   const shortName = name.split("&")[0].split("/")[0].trim();
@@ -110,6 +111,17 @@ function makeRegionLabel(
   const fg = isSelected ? "#F5C47B" : colorHex;
   const titleColor = isSelected ? "#FFFFFF" : "#2E211D";
   const opacity = isFaded ? 0.3 : 1;
+
+  if (compactCodeOnly && !isSelected) {
+    return L.divIcon({
+      className: "survey-zone-tag",
+      html: `<div class="survey-zone-tag-inner" style="transform:translate(-50%,-50%);background:${bg};border:1.5px solid ${colorHex};opacity:${opacity};padding:1px 5px;white-space:nowrap;">
+        <span style="font-weight:800;font-size:10px;color:${fg};">${shortNum}</span>
+      </div>`,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0],
+    });
+  }
 
   if (!showName) {
     return L.divIcon({
@@ -498,7 +510,8 @@ export default function RegionMapInner({
                       meta.textHex,
                       isSelected,
                       isFaded,
-                      showFullName
+                      showFullName,
+                      zoom < 11.5
                     )}
                     eventHandlers={{
                       click: () => selectRegion(poly.zoneId),
@@ -556,16 +569,17 @@ export default function RegionMapInner({
                       </div>
                     </Popup>
                   </Polyline>
-                  {(link.status === "blocked" || link.status === "unverified") && (
-                    <Marker
-                      position={mid}
-                      zIndexOffset={700}
-                      icon={makeLinkLabelIcon(link.status, isFaded)}
-                      eventHandlers={{
-                        click: () => cycleLinkStatus(link.id),
-                      }}
-                    />
-                  )}
+                  {(link.status === "blocked" || link.status === "unverified") &&
+                    (zoom >= 11.5 || touchesActive) && (
+                      <Marker
+                        position={mid}
+                        zIndexOffset={700}
+                        icon={makeLinkLabelIcon(link.status, isFaded)}
+                        eventHandlers={{
+                          click: () => cycleLinkStatus(link.id),
+                        }}
+                      />
+                    )}
                 </React.Fragment>
               );
             })}

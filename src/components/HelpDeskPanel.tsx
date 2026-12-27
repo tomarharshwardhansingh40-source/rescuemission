@@ -199,12 +199,13 @@ export function HelpDeskPanel({ mode }: { mode: HelpDeskMode }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`fixed right-4 z-40 inline-flex items-center gap-2 rounded-sm border border-water-deep bg-water px-3.5 py-2 text-xs font-semibold text-panel hover:bg-water-deep ${
+        aria-label="Open Help desk"
+        className={`fixed right-3 z-40 inline-flex h-11 w-11 items-center justify-center gap-2 rounded-sm border border-water-deep bg-water text-xs font-semibold text-panel hover:bg-water-deep sm:right-4 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2 ${
           mode === "officer" ? "bottom-16 md:bottom-4" : "bottom-4"
         }`}
       >
-        <MessageSquare className="h-4 w-4 text-marigold" />
-        Help desk
+        <MessageSquare className="h-4 w-4 shrink-0 text-marigold" />
+        <span className="hidden sm:inline">Help desk</span>
       </button>
 
       {/* Plain side panel */}
