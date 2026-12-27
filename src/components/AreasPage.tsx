@@ -6,7 +6,7 @@ import { useRescueStore } from "@/lib/store";
 import { clusterReportsIntoProblemAreas } from "@/lib/clusters";
 import { PRIORITY_META, shortZoneLabel } from "@/lib/ui";
 import { NEED_LABELS } from "@/lib/format";
-import { MiniMap } from "@/components/MiniMap";
+import { RegionMap } from "@/components/RegionMap";
 import type { ReportNeed } from "@/types/rescue";
 
 const TYPE_OPTIONS: ("all" | ReportNeed)[] = [
@@ -121,12 +121,11 @@ export function AreasPage() {
                 href={mapHref}
                 className="flex flex-col overflow-hidden rounded-sm border border-rule bg-panel transition-colors hover:border-ink"
               >
-                <MiniMap
-                  center={area.center}
-                  radiusMeters={area.radiusMeters}
-                  colorHex={meta.barHex}
-                  points={pts}
-                  heightClassName="h-[150px]"
+                <RegionMap
+                  variant="mini"
+                  zones={state.zones}
+                  focusZoneId={area.zoneId}
+                  heightClassName="h-[155px]"
                 />
 
                 <div className="flex flex-1 flex-col justify-between gap-3 p-4">

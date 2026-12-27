@@ -4,18 +4,14 @@ import React, { useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRescueStore } from "@/lib/store";
-import { clusterReportsIntoProblemAreas } from "@/lib/clusters";
-import { DistrictMap } from "@/components/DistrictMap";
+import { RegionMap } from "@/components/RegionMap";
 
 export function MapPage() {
   const { state } = useRescueStore();
   const searchParams = useSearchParams();
 
-  const distParam = Number(searchParams.get("dist"));
-  const distanceKm = Number.isFinite(distParam) && distParam > 0 ? distParam : 1;
   const latParam = Number(searchParams.get("lat"));
   const lngParam = Number(searchParams.get("lng"));
-  const areaId = searchParams.get("area");
 
   const focusCenter = useMemo(() => {
     if (Number.isFinite(latParam) && Number.isFinite(lngParam) && latParam !== 0 && lngParam !== 0) {
@@ -23,11 +19,6 @@ export function MapPage() {
     }
     return null;
   }, [latParam, lngParam]);
-
-  const problemAreas = useMemo(
-    () => clusterReportsIntoProblemAreas(state.reports, state.zones, distanceKm),
-    [state.reports, state.zones, distanceKm]
-  );
 
   return (
     <div className="space-y-3 px-3.5 py-4 sm:px-5">
@@ -50,13 +41,15 @@ export function MapPage() {
         </div>
       </div>
 
-      <DistrictMap
+      <RegionMap
+        variant="full"
         zones={state.zones}
-        problemAreas={problemAreas}
+        reports={state.reports}
         resources={state.resources}
         focusCenter={focusCenter}
-        selectedAreaId={areaId}
-        distanceKm={distanceKm}
+        heightClassName="h-[460px] sm:h-[540px] lg:h-[calc(100vh-260px)]"
+        showInspector={true}
+        showLinkControls={true}
       />
     </div>
   );

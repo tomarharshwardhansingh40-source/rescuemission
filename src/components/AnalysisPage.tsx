@@ -273,10 +273,10 @@ export function AnalysisPage() {
                         row.lvl === "critical"
                           ? "#C62828"
                           : row.lvl === "high"
-                          ? "#E8A317"
+                          ? "#F2A900"
                           : row.lvl === "moderate"
-                          ? "#2F6F8F"
-                          : "#4A5D67",
+                          ? "#0F3D3E"
+                          : "#455D5E",
                     }}
                   />
                 </div>

@@ -21,8 +21,7 @@ import {
   formatRelativeTime,
   formatTimeIST,
 } from "@/lib/format";
-import { RescueMap } from "@/components/RescueMap";
-import { MiniMap } from "@/components/MiniMap";
+import { RegionMap } from "@/components/RegionMap";
 import type { ZoneScoringFactors } from "@/types/rescue";
 
 export function OfficerOverviewPage() {
@@ -293,13 +292,16 @@ export function OfficerOverviewPage() {
           aria-label="Indore survey map"
           className="order-1 min-w-0 overflow-hidden rounded-sm border border-rule bg-panel lg:order-2 lg:col-span-5"
         >
-          <RescueMap
+          <RegionMap
+            variant="full"
             zones={state.zones}
             reports={state.reports}
             resources={state.resources}
             selectedZoneId={selectedZone?.id ?? null}
             onSelectZone={setSelectedZoneId}
-            heightClassName="h-[340px] sm:h-[420px] lg:h-[540px]"
+            heightClassName="h-[340px] sm:h-[420px] lg:h-[460px]"
+            showInspector={true}
+            showLinkControls={true}
           />
         </section>
 
@@ -654,12 +656,11 @@ export function OfficerOverviewPage() {
                 href={mapHref}
                 className="flex flex-col overflow-hidden rounded-sm border border-rule bg-panel transition-colors hover:border-ink"
               >
-                <MiniMap
-                  center={area.center}
-                  radiusMeters={area.radiusMeters}
-                  colorHex={meta.barHex}
-                  points={pts}
-                  heightClassName="h-[120px]"
+                <RegionMap
+                  variant="mini"
+                  zones={state.zones}
+                  focusZoneId={area.zoneId}
+                  heightClassName="h-[130px]"
                 />
                 <div className="space-y-1 p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">

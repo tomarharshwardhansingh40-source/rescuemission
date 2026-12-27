@@ -124,23 +124,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [nowMs, elapsedSessionMinutes]
   );
 
-  // Calm public layout (no officer sidebar clutter on Home, Help, Track, File a complaint)
+  // Calm public layout (subtle contour canvas; solid white forms inside)
   if (isPublicPage) {
     return (
       <ClockContext.Provider value={clockValue}>
-        <div className="min-h-screen w-full overflow-x-hidden bg-canvas text-ink">
+        <div
+          className={`min-h-screen w-full overflow-x-hidden text-ink ${
+            pathname === "/" ? "bg-canvas" : "waterline-contours"
+          }`}
+        >
           {pathname !== "/" && (
-            <header className="border-b border-rule bg-panel">
+            <header className="border-b border-water-deep bg-water text-panel">
               <div className="mx-auto flex max-w-[760px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
                 <Link
                   href="/"
-                  className="font-display text-xl font-bold leading-none text-ink hover:text-water"
+                  className="font-display text-xl font-bold leading-none text-panel hover:text-marigold"
                 >
                   RescueMission
                 </Link>
                 <Link
                   href="/"
-                  className="text-sm font-medium text-water hover:underline"
+                  className="text-sm font-medium text-[#E3ECEC] hover:text-marigold hover:underline"
                 >
                   Home
                 </Link>
@@ -245,18 +249,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <ClockContext.Provider value={clockValue}>
-      <div className="flex min-h-screen w-full overflow-x-hidden bg-canvas text-ink">
-        {/* Slim left sidebar (desktop) */}
+      <div className="waterline-contours flex min-h-screen w-full overflow-x-hidden text-ink">
+        {/* Deep river teal left sidebar (desktop) */}
         <aside
           aria-label="Officer navigation"
-          className="sticky top-0 hidden h-screen w-[196px] shrink-0 flex-col border-r border-rule bg-panel md:flex"
+          className="sticky top-0 hidden h-screen w-[200px] shrink-0 flex-col border-r border-water-deep bg-water text-panel md:flex"
         >
-          <div className="border-b border-rule px-4 py-4">
+          <div className="border-b border-white/15 px-4 py-4">
             <Link href="/officer" className="block">
-              <span className="font-display text-xl font-bold leading-none text-ink">
+              <span className="font-display text-xl font-bold leading-none text-panel">
                 RescueMission
               </span>
-              <span className="mt-1 block text-xs text-muted">Officer view</span>
+              <span className="mt-1 block text-xs text-[#C7D8D8]">
+                Waterline · Officer room
+              </span>
             </Link>
           </div>
 
@@ -268,22 +274,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={item.match ? "page" : undefined}
-                  className={`relative flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium transition-colors ${
+                  className={`relative flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium transition-colors ${
                     item.match
-                      ? "bg-[#EBF3F7] text-ink"
-                      : "text-muted hover:bg-[#F5F8F9] hover:text-ink"
+                      ? "bg-water-deep text-panel"
+                      : "text-[#D4E2E2] hover:bg-white/10 hover:text-panel"
                   }`}
                 >
                   {item.match && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-y-0 left-0 w-[3px] bg-water"
+                      className="absolute inset-y-0 left-0 w-[3px] bg-marigold"
                     />
                   )}
                   <span className="flex items-center gap-2.5">
                     <Icon
                       className={`h-[18px] w-[18px] shrink-0 ${
-                        item.match ? "text-water" : "text-muted"
+                        item.match ? "text-marigold" : "text-[#9AB7B7]"
                       }`}
                     />
                     <span>{item.label}</span>
@@ -302,11 +308,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="border-t border-rule px-4 py-3 text-xs">
-            <Link href="/" className="font-medium text-water hover:underline">
+          <div className="border-t border-white/15 px-4 py-3 text-xs">
+            <Link href="/" className="font-medium text-marigold hover:underline">
               Public home page
             </Link>
-            <p className="mt-1.5 text-[11px] leading-snug text-muted">
+            <p className="mt-1.5 text-[11px] leading-snug text-[#B8CECE]">
               Simulated data only. No real services contacted.
             </p>
           </div>
@@ -410,10 +416,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <HelpDeskPanel mode="officer" />
         </div>
 
-        {/* Clean 5-item bottom bar on mobile (remaining pages inside Tools menu) */}
+        {/* Clean 5-item bottom bar on mobile (deep river teal + marigold active rule) */}
         <nav
           aria-label="Mobile officer navigation"
-          className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-5 border-t border-rule bg-panel md:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-5 border-t border-water-deep bg-water text-panel md:hidden"
         >
           {[navItems[0], navItems[1], navItems[4], navItems[6], navItems[7]].map((item) => {
             const Icon = item.icon;
@@ -423,13 +429,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 aria-current={item.match ? "page" : undefined}
                 className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-                  item.match ? "bg-[#EBF3F7] text-water" : "text-muted"
+                  item.match ? "bg-water-deep text-marigold" : "text-[#D4E2E2]"
                 }`}
               >
                 {item.match && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-[2px] bg-water"
+                    className="absolute inset-x-0 top-0 h-[3px] bg-marigold"
                   />
                 )}
                 <Icon className="h-[18px] w-[18px]" />

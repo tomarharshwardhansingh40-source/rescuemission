@@ -18,21 +18,21 @@ export const PRIORITY_META: Record<
   },
   high: {
     label: "High",
-    badgeClass: "border-warning bg-[#FDF5E1] text-warning-ink",
-    barHex: "#E8A317",
-    textHex: "#8C5E00",
+    badgeClass: "border-marigold bg-[#FEF6DF] text-marigold-ink",
+    barHex: "#F2A900",
+    textHex: "#7A5300",
   },
   moderate: {
     label: "Moderate",
-    badgeClass: "border-water bg-[#EBF3F7] text-water",
-    barHex: "#2F6F8F",
-    textHex: "#2F6F8F",
+    badgeClass: "border-water bg-water-wash text-water",
+    barHex: "#0F3D3E",
+    textHex: "#0F3D3E",
   },
   low: {
     label: "Low",
     badgeClass: "border-rule bg-canvas text-muted",
-    barHex: "#4A5D67",
-    textHex: "#4A5D67",
+    barHex: "#455D5E",
+    textHex: "#455D5E",
   },
 };
 

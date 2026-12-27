@@ -8,10 +8,10 @@
 
 A slim left sidebar on desktop (bottom navigation bar on mobile) connects all pages to one shared in-memory store with `localStorage` persistence:
 
-- **`/` (Home):** Calm public landing screen with only two large buttons (**`I need help`**, **`Report a problem`**) and smaller links for **`Track my report`**, **`File a complaint`**, and **`Officer view`**.
+- **`/` (Home):** Full-screen Waterline flood rescue photo with animated waterline divider, `Call 112`, **`I need help`**, and **`Officer room`**. Scrolling walks through **Report, Verify, Route, Rescue**, each with a locally saved licensed Wikimedia Commons photo and credit.
 - **`/help` (I need help):** Spacious single-action help request form with `Call 112` alert and optional message reader.
-- **`/officer` (Officer Overview):** One-sentence situation summary, top 3 urgent areas (with crimson waiting-time bars), and pending approvals. Map and demo tools (`Simulate flood`, `Reset demo`) are tucked behind clicks.
-- **`/map` (District Map):** Whole Indore district light survey map with layer toggles (**Problem areas**, **Silent zones**, **Shelters**, **Units**) and click-to-focus from `/areas`.
+- **`/officer` (Officer Overview):** Restored 3-pane duty room layout (ranked zone list with crimson waiting bars, connected-regions `RegionMap`, and zone details) with a direct-neighbour mini maps row below.
+- **`/map` (District Map):** Unified connected-regions `RegionMap` with shared-border demo polygons (`"Demo, not official"`), link statuses (`open`, `blocked`, `unverified`, `"Demo connections, not verified roads"`), interactive **`Map / Connections`** view switch, neighbour highlighting, nearest-unit open path calculation (`"Cut off: needs boat or air"` when isolated), and zoom-gated pins (`zoom >= 13`).
 - **`/areas` (Similar Areas):** Groups active reports of the same type within a configurable distance (`0.5–3 km`, default `1 km`) into cards with lazy non-draggable mini maps, counts, priority, next action, and type filters.
 - **`/silent` (Silent Zones):** Neighbouring flood hazard zones with no report/check-in for `30 min` (`2 min` in demo mode), lazy non-draggable mini maps, population, silence time, last contact, **Send a check team (needs approval)**, and **Mark contacted**. Never labels a silent zone safe.
 - **`/analysis` (Analysis):** Live bar charts built solely from app store data (reports over time, reports by type, average wait/response time, needs vs available units), labeled Demo data with one plain sentence under each chart.
@@ -26,11 +26,22 @@ A slim left sidebar on desktop (bottom navigation bar on mobile) connects all pa
 
 ## Design Rules
 
-See [`DESIGN.md`](./DESIGN.md) for the survey-map & duty-board visual system (`#E9EEF0` canvas, `#FFFFFF` panels, `#14232B` ink, `#2F6F8F` water/action, `#C62828` critical, `#E8A317` warning, Barlow Condensed + Barlow + Noto Sans Devanagari).
+See [`DESIGN.md`](./DESIGN.md) for the **Waterline** visual system (deep river teal `#0F3D3E`, marigold `#F2A900`, mist white `#F4F8F7`, critical red `#C62828` only for emergencies/critical priority, `Anek Latin` + `Anek Devanagari` display, `Hind` body, subtle contour-line background on inner pages, and reduced-motion support).
 
-## Gemini Triage Route (`POST /api/triage`)
+## Connected-Region Path Tests
 
-Reads SOS messages in Hindi, English, or Hinglish and returns validated JSON: `people`, `vulnerablePeople`, `needs`, `urgency`, `possibleDuplicate`, `language`, and `summary`. Reads `GEMINI_API_KEY` and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) strictly on the server. Falls back cleanly to local rules if missing or unavailable.
+```bash
+node tests/region-graph.test.mjs
+```
+
+Verifies neighbour lookup, shortest open pathfinding, rerouting around blocked links, avoiding unverified links, and `"Cut off: needs boat or air"` isolation detection.
+
+## Gemini Routes (`POST /api/triage` & `POST /api/helpdesk`)
+
+- **`POST /api/triage`:** Reads SOS messages in Hindi, English, or Hinglish and returns validated JSON (`people`, `vulnerablePeople`, `needs`, `urgency`, `possibleDuplicate`, `language`, `summary`).
+- **`POST /api/helpdesk`:** Powers the plain-design **Help desk** drawer using Gemini function calling with server-enforced read/report tools, per-IP rate limiting, session memory, `Call 112` safety checks, officer `Confirm`-gated actions, and public privacy isolation.
+
+Both read `GEMINI_API_KEY` and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) strictly on the server and fall back cleanly if missing or unavailable.
 
 ## Run Steps
 

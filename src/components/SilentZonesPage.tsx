@@ -7,7 +7,7 @@ import { useDutyClock } from "@/components/AppShell";
 import { groupNeighbouringSilentZones } from "@/lib/clusters";
 import { shortZoneLabel } from "@/lib/ui";
 import { formatTimeIST } from "@/lib/format";
-import { MiniMap } from "@/components/MiniMap";
+import { RegionMap } from "@/components/RegionMap";
 
 export function SilentZonesPage() {
   const { state, actions } = useRescueStore();
@@ -115,12 +115,10 @@ export function SilentZonesPage() {
                 key={group.id}
                 className="flex flex-col overflow-hidden rounded-sm border border-rule bg-panel"
               >
-                <MiniMap
-                  center={group.center}
-                  radiusMeters={group.radiusMeters}
-                  colorHex="#E8A317"
-                  points={pts}
-                  dashed
+                <RegionMap
+                  variant="mini"
+                  zones={state.zones}
+                  focusZoneId={group.zones[0]?.id}
                   heightClassName="h-[170px]"
                 />
 
