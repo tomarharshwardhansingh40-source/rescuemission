@@ -165,7 +165,7 @@ export function HelpPage() {
             </p>
           </div>
           {saveNotice && (
-            <p className="border-l-[3px] border-marigold bg-[#FEF3E3] px-3 py-2 text-xs font-medium text-ink">
+            <p className="border-l-[3px] border-marigold bg-[#FEF3DF] px-3 py-2 text-xs font-medium text-ink">
               {saveNotice}
             </p>
           )}
@@ -347,7 +347,7 @@ export function HelpPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-sm border border-critical bg-critical px-5 py-4 text-base font-bold text-panel transition-colors hover:bg-[#a92020] disabled:opacity-60"
+            className="w-full rounded-sm border border-critical bg-critical px-5 py-4 text-base font-bold text-panel transition-colors hover:bg-[#A51E24] disabled:opacity-60"
           >
             {submitting ? "Sending..." : "Send help request"}
           </button>

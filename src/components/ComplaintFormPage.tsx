@@ -243,7 +243,7 @@ export function ComplaintFormPage() {
         </div>
         <a
           href="tel:112"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3 py-2 text-xs font-semibold text-panel hover:bg-[#a92020]"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3 py-2 text-xs font-semibold text-panel hover:bg-[#A51E24]"
         >
           <PhoneCall className="h-3.5 w-3.5" />
           {t.call112}
@@ -251,7 +251,7 @@ export function ComplaintFormPage() {
       </div>
 
       {/* Demo Disclaimer */}
-      <div className="border-l-[3px] border-warning bg-[#FEF3E3] px-3 py-2 text-xs text-ink">
+      <div className="border-l-[3px] border-warning bg-[#FEF3DF] px-3 py-2 text-xs text-ink">
         {t.demoBanner}
       </div>
 
@@ -325,7 +325,7 @@ export function ComplaintFormPage() {
             )}
           </div>
           {saveNotice && (
-            <p className="border-l-[3px] border-marigold bg-[#FEF3E3] px-3 py-2 text-xs font-medium text-ink">
+            <p className="border-l-[3px] border-marigold bg-[#FEF3DF] px-3 py-2 text-xs font-medium text-ink">
               {saveNotice}
             </p>
           )}
@@ -333,7 +333,7 @@ export function ComplaintFormPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href={`/track?id=${encodeURIComponent(submittedId)}`}
-              className="rounded-sm border border-ink bg-ink px-4 py-2.5 text-xs font-semibold text-panel hover:bg-[#223845]"
+              className="rounded-sm border border-ink bg-ink px-4 py-2.5 text-xs font-semibold text-panel hover:bg-[#4A3327]"
             >
               {t.trackNow}
             </Link>
@@ -500,7 +500,7 @@ export function ComplaintFormPage() {
                 <label className="block text-xs font-medium text-ink">
                   {t.photoLabel}
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 rounded-sm border border-dashed border-rule bg-canvas px-3 py-2.5 text-xs text-ink hover:bg-[#DFE6E9]">
+                <label className="flex cursor-pointer items-center gap-2 rounded-sm border border-dashed border-rule bg-canvas px-3 py-2.5 text-xs text-ink hover:bg-[#E8DED0]">
                   <Upload className="h-4 w-4 text-water" />
                   <span>{photoName || t.photoHelp}</span>
                   <input
@@ -611,7 +611,7 @@ export function ComplaintFormPage() {
             ) : (
               <button
                 type="submit"
-                className="rounded-sm border border-ink bg-ink px-5 py-2.5 text-xs font-semibold text-panel hover:bg-[#223845]"
+                className="rounded-sm border border-ink bg-ink px-5 py-2.5 text-xs font-semibold text-panel hover:bg-[#4A3327]"
               >
                 {t.submit}
               </button>

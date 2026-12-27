@@ -25,7 +25,7 @@ export interface RegionMapProps {
 const RegionMapInner = dynamic(() => import("./RegionMapInner"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full min-h-[140px] w-full items-center justify-center bg-[#EDE3DB] text-xs text-muted">
+    <div className="flex h-full min-h-[140px] w-full items-center justify-center bg-[#E8DED0] text-xs text-muted">
       Loading region map...
     </div>
   ),
@@ -70,7 +70,7 @@ export function RegionMap(props: RegionMapProps) {
       {visible ? (
         <RegionMapInner {...props} />
       ) : (
-        <div className="flex h-full w-full items-center justify-center bg-[#EDE3DB] text-xs text-muted">
+        <div className="flex h-full w-full items-center justify-center bg-[#E8DED0] text-xs text-muted">
           Map loads when visible
         </div>
       )}

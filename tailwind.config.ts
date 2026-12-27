@@ -9,23 +9,36 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Warm light cream, linen, honey-bronze, and soft saffron palette
-        // (red #D32F2F is strictly reserved for critical priority and Call 112)
-        canvas: "#FFF9F2",
-        panel: "#FFFFFF",
-        ink: "#2E211D",
-        muted: "#6B5B4E",
-        rule: "#DFD1C2",
-        linen: "#F5EBDC",
-        "linen-active": "#EBD8BE",
-        water: "#8F5E21",
-        "water-deep": "#6B4516",
-        "water-wash": "#F8EFE2",
-        marigold: "#F0A13B",
-        "marigold-ink": "#7D4700",
-        critical: "#D32F2F",
-        warning: "#F0A13B",
-        "warning-ink": "#7D4700",
+        // Explicit theme tokens backed by CSS variables in globals.css
+        espresso: "var(--color-espresso)",
+        sienna: "var(--color-sienna)",
+        "sienna-deep": "var(--color-sienna-deep)",
+        saffron: "var(--color-saffron)",
+        "saffron-deep": "var(--color-saffron-deep)",
+        cream: "var(--color-cream)",
+        resolved: "var(--color-resolved)",
+        "resolved-wash": "var(--color-resolved-wash)",
+        moderate: "var(--color-moderate)",
+        sand: "var(--color-low)",
+        unverified: "var(--color-unverified)",
+
+        // Existing semantic utility mappings (keeps layout & markup untouched)
+        canvas: "var(--color-cream)",
+        panel: "var(--color-white)",
+        ink: "var(--color-espresso)",
+        muted: "var(--color-muted)",
+        rule: "var(--color-rule)",
+        linen: "var(--color-low)",
+        "linen-active": "var(--color-saffron)",
+        water: "var(--color-sienna)",
+        "water-deep": "var(--color-sienna-deep)",
+        "water-wash": "var(--color-sienna-wash)",
+        marigold: "var(--color-saffron)",
+        "marigold-ink": "var(--color-espresso)",
+        critical: "var(--color-critical)",
+        "critical-wash": "var(--color-critical-wash)",
+        warning: "var(--color-saffron)",
+        "warning-ink": "var(--color-espresso)",
       },
       fontFamily: {
         sans: [

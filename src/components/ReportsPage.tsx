@@ -25,8 +25,8 @@ interface TriagePreview {
 }
 
 const STATUS_STYLE: Record<VerificationStatus, string> = {
-  verified: "border-water bg-water-wash text-water",
-  unverified: "border-warning bg-[#FEF3E3] text-warning-ink",
+  verified: "border-resolved bg-resolved-wash text-resolved",
+  unverified: "border-espresso bg-saffron text-espresso",
   duplicate: "border-rule bg-canvas text-ink",
   merged: "border-rule bg-canvas text-muted",
 };
@@ -251,7 +251,7 @@ export function ReportsPage() {
 
             <button
               type="submit"
-              className="rounded-sm border border-ink bg-ink px-3.5 py-2 text-xs font-medium text-panel hover:bg-[#223845]"
+              className="rounded-sm border border-ink bg-ink px-3.5 py-2 text-xs font-medium text-panel hover:bg-[#4A3327]"
             >
               Add report to {shortZoneLabel(sosZoneId)}
             </button>
@@ -284,7 +284,7 @@ export function ReportsPage() {
                 </strong>
               </span>
               {triagePreview.possibleDuplicate.isDuplicate && (
-                <span className="rounded-sm border border-warning bg-[#FEF3E3] px-1.5 py-0.5 font-semibold text-warning-ink">
+                <span className="rounded-sm border border-warning bg-[#FEF3DF] px-1.5 py-0.5 font-semibold text-warning-ink">
                   Possible duplicate of {triagePreview.possibleDuplicate.matchedReportId}
                 </span>
               )}
@@ -467,7 +467,7 @@ export function ReportsPage() {
                               "Flagged as duplicate on Reports page."
                             )
                           }
-                          className="rounded-sm border border-rule bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-[#DFE6E9]"
+                          className="rounded-sm border border-rule bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-[#E8DED0]"
                         >
                           Mark duplicate
                         </button>
@@ -495,7 +495,7 @@ export function ReportsPage() {
                           <button
                             type="button"
                             onClick={() => actions.mergeDuplicate(report.id, selectedTarget)}
-                            className="rounded-sm border border-ink bg-panel px-2 py-1 text-xs font-medium text-ink hover:bg-[#DFE6E9]"
+                            className="rounded-sm border border-ink bg-panel px-2 py-1 text-xs font-medium text-ink hover:bg-[#E8DED0]"
                           >
                             Merge into {selectedTarget}
                           </button>

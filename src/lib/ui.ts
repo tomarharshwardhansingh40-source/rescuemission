@@ -3,8 +3,8 @@ import type { Resource, ResourceType, SeverityLevel, Zone } from "@/types/rescue
 
 /**
  * Priority styling strictly follows DESIGN.md:
- * red (#D32F2F) is reserved strictly for critical priority and emergency Call 112.
- * Always communicate priority with text as well as colour.
+ * Critical red #C9252D, High saffron #F29F33, Moderate pale gold #F3D58A,
+ * Low light sand #E8DED0 — always with dark #33231B borders and text labels.
  */
 export const PRIORITY_META: Record<
   SeverityLevel,
@@ -13,26 +13,26 @@ export const PRIORITY_META: Record<
   critical: {
     label: "Critical",
     badgeClass: "border-critical bg-[#FDECEC] text-critical",
-    barHex: "#D32F2F",
-    textHex: "#D32F2F",
+    barHex: "#C9252D",
+    textHex: "#C9252D",
   },
   high: {
     label: "High",
-    badgeClass: "border-marigold bg-[#FEF3E3] text-marigold-ink",
-    barHex: "#F0A13B",
-    textHex: "#7D4700",
+    badgeClass: "border-espresso bg-saffron text-espresso",
+    barHex: "#F29F33",
+    textHex: "#33231B",
   },
   moderate: {
     label: "Moderate",
-    badgeClass: "border-water bg-water-wash text-water",
-    barHex: "#8F5E21",
-    textHex: "#8F5E21",
+    badgeClass: "border-espresso bg-moderate text-espresso",
+    barHex: "#F3D58A",
+    textHex: "#33231B",
   },
   low: {
     label: "Low",
-    badgeClass: "border-rule bg-canvas text-muted",
-    barHex: "#6B5B4E",
-    textHex: "#6B5B4E",
+    badgeClass: "border-espresso bg-sand text-espresso",
+    barHex: "#E8DED0",
+    textHex: "#33231B",
   },
 };
 

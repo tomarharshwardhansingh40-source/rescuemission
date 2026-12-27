@@ -9,11 +9,11 @@ import { RESOURCE_TYPE_LABELS } from "@/lib/format";
 import type { ResourceStatus, ResourceType } from "@/types/rescue";
 
 const STATUS_BADGE: Record<ResourceStatus, string> = {
-  available: "border-water bg-water-wash text-water",
-  assigned: "border-warning bg-[#FEF3E3] text-warning-ink",
-  en_route: "border-warning bg-[#FEF3E3] text-warning-ink",
-  deployed: "border-ink bg-ink text-panel",
-  returning: "border-water bg-canvas text-water",
+  available: "border-resolved bg-resolved-wash text-resolved",
+  assigned: "border-espresso bg-saffron text-espresso",
+  en_route: "border-espresso bg-saffron text-espresso",
+  deployed: "border-espresso bg-espresso text-cream",
+  returning: "border-sienna bg-water-wash text-sienna",
   maintenance: "border-rule bg-canvas text-muted",
 };
 
@@ -107,7 +107,7 @@ export function ResourcesPage() {
           type="button"
           onClick={() => setBucket((b) => (b === "dispatched" ? "all" : "dispatched"))}
           className={`px-4 py-2.5 text-left ${
-            bucket === "dispatched" ? "bg-[#FEF3E3]" : "hover:bg-canvas"
+            bucket === "dispatched" ? "bg-[#FEF3DF]" : "hover:bg-canvas"
           }`}
         >
           <p className="text-xs text-muted">Dispatched</p>

@@ -1,50 +1,55 @@
 # RescueMission Design System
 
-This file replaces all prior style rules. It defines a **warm, light, high-contrast** civic coordination look built on cream, warm linen, honey bronze, and soft saffron — keeping red strictly reserved for critical emergencies and **Call 112** so urgent items stand out instantly.
+This file defines the current colour palette and contrast rules. Layouts, spacing, typography, and application logic remain unchanged.
 
 ## Colour Palette
 
-| Token | Hex | Usage |
+| Token | CSS Variable | Hex | Usage |
+| --- | --- | --- | --- |
+| Espresso | `--color-espresso` | `#33231B` | Sidebar (with cream text), mobile bottom bar, headings, primary body ink, dark map borders |
+| Sienna | `--color-sienna` | `#9A4A1C` | Main buttons and links |
+| Saffron | `--color-saffron` | `#F29F33` | Highlights and active navigation/control item (always paired with `#33231B` dark text) |
+| Cream | `--color-cream` | `#FFF9F2` | Main canvas background and text on espresso surfaces |
+| White | `--color-white` | `#FFFFFF` | Solid opaque panels, forms, tables, and cards |
+| Red | `--color-critical` | `#C9252D` | Strictly reserved for Critical priority, blocked links, and **Call 112** |
+| Green | `--color-resolved` | `#3F6B45` | Strictly reserved for open links and resolved/verified status |
+| Pale gold | `--color-moderate` | `#F3D58A` | Moderate priority regions and badges (dark `#33231B` border & text) |
+| Light sand | `--color-low` | `#E8DED0` | Low priority regions, badges, and subtle neutral bands (dark `#33231B` text) |
+| Unverified grey | `--color-unverified` | `#59524D` | Unverified dotted links and neutral metadata |
+| Muted brown | `--color-muted` | `#5E4E45` | Secondary metadata and timestamps |
+| Warm rule | `--color-rule` | `#D8C9BA` | Thin `1px` borders and dividers |
+
+## Map Rules
+
+- **Region fills** (all with dark `#33231B` borders and readable text labels):
+  - **Critical:** Red `#C9252D`
+  - **High:** Saffron `#F29F33`
+  - **Moderate:** Pale gold `#F3D58A`
+  - **Low:** Light sand `#E8DED0`
+- **Link styles:**
+  - **Open:** Green `#3F6B45`, solid line
+  - **Blocked:** Red `#C9252D`, dashed line
+  - **Unverified:** Grey `#59524D`, dotted line
+
+## Verified WCAG AA Contrast Ratios
+
+| Pairing | Ratio | Status |
 | --- | --- | --- |
-| Warm cream | `#FFF9F2` | Main canvas beneath faint contour lines |
-| Surface white | `#FFFFFF` | Solid, opaque surfaces for all forms, tables, drawers, and data panels |
-| Warm linen | `#F5EBDC` | Light navigation sidebar, mobile bottom bar, public top bar, footer band |
-| Linen active | `#EBD8BE` | Active navigation row and pressed control fill |
-| Honey bronze | `#8F5E21` | Primary brand accent, primary action buttons, open links, Moderate priority |
-| Deep bronze | `#6B4516` | Hover state for primary actions, active map border |
-| Warm wash | `#F8EFE2` | Subtle selected rows, chips, and quiet bands |
-| Soft saffron | `#F0A13B` | Accent highlight, active edge bar, High priority, unverified links |
-| Saffron ink | `#7D4700` | Accessible dark saffron text paired on cream or white surfaces |
-| Espresso ink | `#2E211D` | Primary body copy, titles, and tabular numbers |
-| Warm taupe | `#6B5B4E` | Secondary metadata, timestamps, map disclaimers, Low priority |
-| Warm rule | `#DFD1C2` | Thin `1px` borders and hairline dividers |
-| Critical red | `#D32F2F` | Reserved **strictly** for Critical priority, verified life threat, blocked links, and Call 112 |
-| Critical wash | `#FDECEC` | Light tint behind Critical priority notices |
+| Cream `#FFF9F2` on Espresso `#33231B` (sidebar) | `14.38:1` | PASS (AAA) |
+| Espresso `#33231B` on Saffron `#F29F33` (active item) | `7.00:1` | PASS (AAA) |
+| White `#FFFFFF` on Sienna `#9A4A1C` (main button) | `6.23:1` | PASS (AA+) |
+| Sienna `#9A4A1C` on Cream `#FFF9F2` (links) | `5.96:1` | PASS (AA+) |
+| Espresso `#33231B` on Cream `#FFF9F2` (headings/body) | `14.38:1` | PASS (AAA) |
+| White `#FFFFFF` on Red `#C9252D` (Call 112) | `5.55:1` | PASS (AA+) |
+| Red `#C9252D` on `#FDECEC` (critical wash) | `4.86:1` | PASS (AA) |
+| White `#FFFFFF` on Green `#3F6B45` (resolved) | `6.18:1` | PASS (AA+) |
+| Espresso `#33231B` on Pale gold `#F3D58A` (Moderate) | `10.52:1` | PASS (AAA) |
+| Espresso `#33231B` on Light sand `#E8DED0` (Low) | `11.30:1` | PASS (AAA) |
+| Unverified grey `#59524D` on White `#FFFFFF` | `7.67:1` | PASS (AAA) |
 
-No other red or maroon tones are used anywhere in the chrome, navigation, hero overlay, or Moderate states.
+## Typography & Accessibility
 
-## Typography
-
-- **Anek Latin** (`500`, `600`, `700`, `800`) paired with **Anek Devanagari** (`500`, `600`, `700`) for display headings, region names, numerals, and key figures (`tabular-nums`).
-- **Hind** (`400`, `500`, `600`, `700`, `latin` + `devanagari` subsets) for body text, forms, tables, and buttons.
-- Strong size hierarchy between display titles and calm `14–16px` body copy.
-
-## Surfaces & Layout Rules
-
-- **Faint contour background** (`#FFF9F2` cream with low-opacity warm bronze topographic lines) on inner pages.
-- **Solid `#FFFFFF` forms, tables, and panels** — zero glassmorphism, zero backdrop blur, zero gradient decoration, zero glow or heavy drop shadows.
-- **Varied layouts** instead of rows of identical rounded cards: asymmetric splits, full-width map frames, hairline-divided lists, and alternating photo bands.
-- **One main action per screen**; secondary tools stay tucked behind clicks.
-- **No emoji, sparkle, or robot icons.** Use plain `lucide-react` outline icons and clear verb buttons.
-- **Always label priority with text as well as colour** (`Critical`, `High`, `Moderate`, `Low`).
-- **Accessible motion:** Honor `prefers-reduced-motion: reduce`.
-- **Keyboard & mobile safety:** Visible `2px solid #8F5E21` focus ring, readable contrast, and zero horizontal scrolling at `360px` or desktop widths.
-
-## Core Operational Rules
-
-- An officer must confirm every dispatch.
-- Alerts are clearly labelled as simulated.
-- A silent area is never called safe.
-- Demo data, demo boundaries, and demo links are explicitly labelled.
-- Secret API keys remain strictly server-side.
-- Never fake a feature that is not working.
+- **Anek Latin** + **Anek Devanagari** for display headings, region names, and tabular numbers.
+- **Hind** (`latin` + `devanagari`) for body copy, forms, and controls.
+- Solid surfaces, visible keyboard focus (`2px solid #9A4A1C`), no decorative gradients, glow, glass, emoji, or robot icons.
+- Always pair status colour with text labels.

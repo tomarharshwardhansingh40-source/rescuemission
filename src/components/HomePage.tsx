@@ -73,7 +73,7 @@ export function HomePage() {
   return (
     <div className="w-full overflow-x-hidden bg-canvas text-ink">
       {/* FULL-SCREEN RESCUE HERO (4288x2848 native original served via next/image) */}
-      <section className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#3B2E24] text-panel">
+      <section className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-espresso text-panel">
         <Image
           src="/images/hero-rescue.jpg"
           alt="Emergency water rescue team launching a boat onto a flooded road"
@@ -96,7 +96,7 @@ export function HomePage() {
             <span className="font-display text-xl font-bold leading-none tracking-tight text-panel sm:text-2xl">
               RescueMission
             </span>
-            <span className="hidden truncate text-xs text-[#F5EBDC] sm:inline">
+            <span className="hidden truncate text-xs text-sand sm:inline">
               Indore district · simulated demo
             </span>
           </div>
@@ -109,7 +109,7 @@ export function HomePage() {
             </Link>
             <a
               href="tel:112"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3.5 py-2 text-sm font-semibold text-panel transition-colors hover:bg-[#b52727]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-critical bg-critical px-3.5 py-2 text-sm font-semibold text-panel transition-colors hover:bg-[#A51E24]"
             >
               <PhoneCall className="h-4 w-4" />
               Call 112
@@ -137,7 +137,7 @@ export function HomePage() {
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href="/help"
-                className="flex min-h-[56px] items-center justify-center rounded-sm border border-marigold bg-marigold px-7 py-3 font-display text-xl font-bold text-ink transition-colors hover:bg-[#df902b]"
+                className="flex min-h-[56px] items-center justify-center rounded-sm border border-saffron bg-saffron px-7 py-3 font-display text-xl font-bold text-espresso transition-colors hover:bg-saffron-deep"
               >
                 I need help
               </Link>
@@ -157,7 +157,7 @@ export function HomePage() {
 
             <a
               href="#services"
-              className="inline-flex items-center gap-2 pt-3 text-sm text-[#F5EBDC] hover:text-panel"
+              className="inline-flex items-center gap-2 pt-3 text-sm text-sand hover:text-panel"
             >
               <ArrowDown className="h-4 w-4 text-marigold" />
               Scroll for help, report, track, and complaint
@@ -177,7 +177,7 @@ export function HomePage() {
               className="block h-12 w-full sm:h-16"
             >
               <path
-                fill="#E6D2B5"
+                fill="#E8DED0"
                 d="M0,40 C180,10 360,70 540,40 C720,10 900,70 1080,40 C1260,10 1350,55 1440,40 L1440,80 L0,80 Z"
               />
             </svg>
@@ -249,7 +249,7 @@ export function HomePage() {
               <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
                 <Link
                   href={PHOTO_SECTIONS.help.href}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-sm border border-marigold bg-marigold px-6 py-2.5 font-display text-lg font-bold text-ink transition-colors hover:bg-[#df902b]"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-sm border border-saffron bg-saffron px-6 py-2.5 font-display text-lg font-bold text-espresso transition-colors hover:bg-saffron-deep"
                 >
                   {PHOTO_SECTIONS.help.cta}
                   <ArrowRight className="h-4 w-4" />
@@ -370,10 +370,10 @@ export function HomePage() {
                   <span className="rounded-sm border border-rule bg-canvas px-2.5 py-1">
                     Received
                   </span>
-                  <span className="rounded-sm border border-marigold bg-[#FEF3E3] px-2.5 py-1 text-marigold-ink">
+                  <span className="rounded-sm border border-espresso bg-saffron px-2.5 py-1 text-espresso">
                     Under review
                   </span>
-                  <span className="rounded-sm border border-water bg-water-wash px-2.5 py-1 text-water">
+                  <span className="rounded-sm border border-resolved bg-resolved-wash px-2.5 py-1 text-resolved">
                     Replied
                   </span>
                   <span className="rounded-sm border border-rule bg-canvas px-2.5 py-1 text-muted">
@@ -467,7 +467,7 @@ export function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/help"
-                className="rounded-sm border border-marigold bg-marigold px-5 py-3 font-display text-lg font-bold text-ink hover:bg-[#df902b]"
+                className="rounded-sm border border-saffron bg-saffron px-5 py-3 font-display text-lg font-bold text-espresso hover:bg-saffron-deep"
               >
                 I need help
               </Link>

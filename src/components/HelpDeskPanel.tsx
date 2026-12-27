@@ -327,7 +327,7 @@ export function HelpDeskPanel({ mode }: { mode: HelpDeskMode }) {
                         <button
                           type="button"
                           onClick={() => handleConfirm(m.id, pa)}
-                          className="rounded-sm border border-ink bg-ink px-3 py-1.5 font-semibold text-panel hover:bg-[#223845]"
+                          className="rounded-sm border border-ink bg-ink px-3 py-1.5 font-semibold text-panel hover:bg-[#4A3327]"
                         >
                           Confirm
                         </button>

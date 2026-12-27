@@ -125,7 +125,7 @@ export function AlertsPage() {
                             )}.`
                         )
                       }
-                      className="rounded-sm border border-ink bg-ink px-3 py-1.5 text-xs font-medium text-panel hover:bg-[#223845]"
+                      className="rounded-sm border border-ink bg-ink px-3 py-1.5 text-xs font-medium text-panel hover:bg-[#4A3327]"
                     >
                       Send {RESOURCE_TYPE_LABELS[rec.resourceType].toLowerCase()} to{" "}
                       {shortZoneLabel(rec.zoneId)}
@@ -215,7 +215,7 @@ export function AlertsPage() {
                           ? "border-rule bg-canvas text-muted"
                           : isEscalated
                           ? "border-critical bg-critical text-panel"
-                          : "border-warning bg-[#FEF3E3] text-warning-ink"
+                          : "border-warning bg-[#FEF3DF] text-warning-ink"
                       }`}
                     >
                       {alert.status === "acknowledged"

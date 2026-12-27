@@ -122,7 +122,7 @@ export function ZonesPage() {
                       <button
                         type="button"
                         onClick={() => actions.flagSilentZoneCheck(zone.id)}
-                        className="rounded-sm border border-warning bg-[#FEF3E3] px-1.5 py-[1px] text-[11px] font-semibold text-warning-ink hover:bg-[#f8e7bc]"
+                        className="rounded-sm border border-warning bg-[#FEF3DF] px-1.5 py-[1px] text-[11px] font-semibold text-warning-ink hover:bg-[#f8e7bc]"
                       >
                         Check now
                       </button>
