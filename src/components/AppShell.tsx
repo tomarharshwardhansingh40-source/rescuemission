@@ -19,6 +19,7 @@ import {
   Waves,
 } from "lucide-react";
 import { useRescueStore } from "@/lib/store";
+import { HelpDeskPanel } from "@/components/HelpDeskPanel";
 
 interface ClockContextValue {
   nowMs: number;
@@ -147,6 +148,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </header>
           )}
           <main className="w-full min-w-0">{children}</main>
+          <HelpDeskPanel mode="public" />
         </div>
       </ClockContext.Provider>
     );
@@ -405,6 +407,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </header>
 
           <main className="w-full min-w-0 flex-1">{children}</main>
+          <HelpDeskPanel mode="officer" />
         </div>
 
         {/* Clean 5-item bottom bar on mobile (remaining pages inside Tools menu) */}
