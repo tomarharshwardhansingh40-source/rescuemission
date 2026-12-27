@@ -3,7 +3,8 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRescueStore } from "@/lib/store";
-import { shortZoneLabel } from "@/lib/ui";
+import { computeAreaShortages } from "@/lib/clusters";
+import { PRIORITY_META, shortZoneLabel } from "@/lib/ui";
 import { RESOURCE_TYPE_LABELS } from "@/lib/format";
 import type { ResourceStatus, ResourceType } from "@/types/rescue";
 
@@ -12,82 +13,202 @@ const STATUS_BADGE: Record<ResourceStatus, string> = {
   assigned: "border-warning bg-[#FDF5E1] text-warning-ink",
   en_route: "border-warning bg-[#FDF5E1] text-warning-ink",
   deployed: "border-ink bg-ink text-panel",
+  returning: "border-water bg-canvas text-water",
   maintenance: "border-rule bg-canvas text-muted",
 };
 
 const STATUS_TEXT: Record<ResourceStatus, string> = {
   available: "Available",
-  assigned: "Assigned",
-  en_route: "En route",
-  deployed: "Deployed",
+  assigned: "Dispatched",
+  en_route: "Dispatched",
+  deployed: "Dispatched",
+  returning: "Returning",
   maintenance: "Maintenance",
 };
 
 export function ResourcesPage() {
   const { state, actions } = useRescueStore();
   const [typeFilter, setTypeFilter] = useState<"all" | ResourceType>("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "free" | "busy">("all");
+  const [bucket, setBucket] = useState<"all" | "available" | "dispatched" | "returning">(
+    "all"
+  );
 
-  const typeCounts = useMemo(() => {
-    const keys: ResourceType[] = ["team", "boat", "ambulance", "supply", "shelter"];
-    return keys.map((type) => {
-      const subset = state.resources.filter((r) => r.type === type);
-      const free = subset.filter((r) => r.status === "available").length;
-      return { type, total: subset.length, free };
-    });
+  const counts = useMemo(() => {
+    const available = state.resources.filter((r) => r.status === "available").length;
+    const dispatched = state.resources.filter(
+      (r) => r.status === "assigned" || r.status === "en_route" || r.status === "deployed"
+    ).length;
+    const returning = state.resources.filter((r) => r.status === "returning").length;
+    const supplies = state.resources.filter((r) => r.type === "supply").length;
+    return { available, dispatched, returning, supplies };
   }, [state.resources]);
+
+  const shortages = useMemo(
+    () => computeAreaShortages(state.zones, state.reports, state.resources),
+    [state.zones, state.reports, state.resources]
+  );
 
   const filtered = useMemo(() => {
     return state.resources.filter((r) => {
       if (typeFilter !== "all" && r.type !== typeFilter) return false;
-      if (statusFilter === "free" && r.status !== "available") return false;
-      if (statusFilter === "busy" && r.status === "available") return false;
+      if (bucket === "available" && r.status !== "available") return false;
+      if (
+        bucket === "dispatched" &&
+        r.status !== "assigned" &&
+        r.status !== "en_route" &&
+        r.status !== "deployed"
+      ) {
+        return false;
+      }
+      if (bucket === "returning" && r.status !== "returning") return false;
       return true;
     });
-  }, [state.resources, typeFilter, statusFilter]);
+  }, [state.resources, typeFilter, bucket]);
 
   return (
-    <div className="mx-auto max-w-[1320px] space-y-4 px-3.5 py-4 sm:px-5">
+    <div className="mx-auto max-w-[1320px] space-y-5 px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">Resources</h1>
-          <p className="text-xs text-muted">
-            Availability across rescue teams, boats, ambulances, supplies and shelters.
-            Only available units can be recommended for dispatch.
+          <p className="text-sm text-muted">
+            Available, dispatched and returning units, supplies, area shortages and the
+            nearest free unit.
           </p>
         </div>
         <span className="font-display text-sm font-semibold tabular-nums text-muted">
-          {state.resources.filter((r) => r.status === "available").length} free /{" "}
-          {state.resources.length} total
+          {counts.available} available · {counts.dispatched} dispatched ·{" "}
+          {counts.returning} returning
         </span>
       </div>
 
-      {/* Category ledger strip */}
-      <section className="grid grid-cols-2 divide-x divide-y divide-rule rounded-sm border border-rule bg-panel sm:grid-cols-5 sm:divide-y-0">
-        {typeCounts.map((item) => (
-          <button
-            key={item.type}
-            type="button"
-            onClick={() =>
-              setTypeFilter((prev) => (prev === item.type ? "all" : item.type))
-            }
-            className={`px-4 py-2.5 text-left transition-colors ${
-              typeFilter === item.type ? "bg-[#EBF3F7]" : "hover:bg-[#F5F8F9]"
-            }`}
-          >
-            <p className="text-xs text-muted">{RESOURCE_TYPE_LABELS[item.type]}s</p>
-            <p className="font-display text-2xl font-bold leading-tight tabular-nums text-ink">
-              {item.free}
-              <span className="text-base font-medium text-muted">
-                {" "}
-                / {item.total} free
-              </span>
-            </p>
-          </button>
-        ))}
+      {/* Availability ledger strip */}
+      <section className="grid grid-cols-2 divide-x divide-y divide-rule rounded-sm border border-rule bg-panel sm:grid-cols-4 sm:divide-y-0">
+        <button
+          type="button"
+          onClick={() => setBucket((b) => (b === "available" ? "all" : "available"))}
+          className={`px-4 py-2.5 text-left ${
+            bucket === "available" ? "bg-[#EBF3F7]" : "hover:bg-[#F5F8F9]"
+          }`}
+        >
+          <p className="text-xs text-muted">Available</p>
+          <p className="font-display text-2xl font-bold tabular-nums text-water">
+            {counts.available}
+          </p>
+        </button>
+        <button
+          type="button"
+          onClick={() => setBucket((b) => (b === "dispatched" ? "all" : "dispatched"))}
+          className={`px-4 py-2.5 text-left ${
+            bucket === "dispatched" ? "bg-[#FDF5E1]" : "hover:bg-[#F5F8F9]"
+          }`}
+        >
+          <p className="text-xs text-muted">Dispatched</p>
+          <p className="font-display text-2xl font-bold tabular-nums text-warning-ink">
+            {counts.dispatched}
+          </p>
+        </button>
+        <button
+          type="button"
+          onClick={() => setBucket((b) => (b === "returning" ? "all" : "returning"))}
+          className={`px-4 py-2.5 text-left ${
+            bucket === "returning" ? "bg-[#EBF3F7]" : "hover:bg-[#F5F8F9]"
+          }`}
+        >
+          <p className="text-xs text-muted">Returning</p>
+          <p className="font-display text-2xl font-bold tabular-nums text-ink">
+            {counts.returning}
+          </p>
+        </button>
+        <button
+          type="button"
+          onClick={() => setTypeFilter((t) => (t === "supply" ? "all" : "supply"))}
+          className={`px-4 py-2.5 text-left ${
+            typeFilter === "supply" ? "bg-[#EBF3F7]" : "hover:bg-[#F5F8F9]"
+          }`}
+        >
+          <p className="text-xs text-muted">Supply caches</p>
+          <p className="font-display text-2xl font-bold tabular-nums text-ink">
+            {counts.supplies}
+          </p>
+        </button>
       </section>
 
-      {/* Filters */}
+      {/* Shortages per area + nearest free unit */}
+      <section className="rounded-sm border border-rule bg-panel">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-2.5">
+          <h2 className="font-display text-lg font-bold text-ink">
+            Shortages per area ({shortages.length})
+          </h2>
+          <span className="text-xs text-muted">
+            Areas with reported needs not yet assigned a unit
+          </span>
+        </div>
+
+        {shortages.length === 0 ? (
+          <p className="px-4 py-4 text-xs text-muted">
+            Every area with active needs currently has matching units assigned.
+          </p>
+        ) : (
+          <div className="divide-y divide-rule">
+            {shortages.map((sh) => {
+              const p = PRIORITY_META[sh.severity];
+              return (
+                <div
+                  key={sh.zoneId}
+                  className="flex flex-col justify-between gap-2 px-4 py-3 text-xs sm:flex-row sm:items-center"
+                >
+                  <div className="space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/zones/${sh.zoneId}`}
+                        className="font-display text-base font-bold text-ink hover:text-water"
+                      >
+                        {shortZoneLabel(sh.zoneId)} · {sh.zoneName}
+                      </Link>
+                      <span
+                        className={`rounded-sm border px-1.5 py-[1px] text-[11px] font-semibold ${p.badgeClass}`}
+                      >
+                        {p.label}
+                      </span>
+                    </div>
+                    <p className="text-muted">
+                      Short:{" "}
+                      <strong className="text-ink">
+                        {sh.missingNeeds
+                          .map(
+                            (m) =>
+                              RESOURCE_TYPE_LABELS[m as ResourceType] ?? m
+                          )
+                          .join(", ")}
+                      </strong>
+                    </p>
+                  </div>
+
+                  <div className="text-left tabular-nums sm:text-right">
+                    {sh.nearestFreeUnit ? (
+                      <>
+                        <p className="font-semibold text-water">
+                          Nearest free: {sh.nearestFreeUnit.name}
+                        </p>
+                        <p className="text-muted">
+                          {sh.nearestDistanceKm} km away ·{" "}
+                          {RESOURCE_TYPE_LABELS[sh.nearestFreeUnit.type]}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="font-semibold text-critical">
+                        No matching free unit left
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Type Filters */}
       <section className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-rule bg-panel p-3">
         <div className="flex flex-wrap gap-1">
           {(["all", "team", "boat", "ambulance", "supply", "shelter"] as const).map(
@@ -102,31 +223,27 @@ export function ResourcesPage() {
                     : "border-rule bg-panel text-ink hover:bg-canvas"
                 }`}
               >
-                {key === "all" ? "All" : `${RESOURCE_TYPE_LABELS[key]}s`}
+                {key === "all"
+                  ? "All types"
+                  : key === "supply"
+                  ? "Supplies"
+                  : `${RESOURCE_TYPE_LABELS[key]}s`}
               </button>
             )
           )}
         </div>
-
-        <div className="flex gap-1">
-          {(["all", "free", "busy"] as const).map((st) => (
-            <button
-              key={st}
-              type="button"
-              onClick={() => setStatusFilter(st)}
-              className={`rounded-sm border px-2.5 py-1 text-xs font-medium capitalize ${
-                statusFilter === st
-                  ? "border-water bg-water text-panel"
-                  : "border-rule bg-panel text-ink hover:bg-canvas"
-              }`}
-            >
-              {st === "all" ? "All status" : st === "free" ? "Available only" : "Busy / offline"}
-            </button>
-          ))}
-        </div>
+        {bucket !== "all" && (
+          <button
+            type="button"
+            onClick={() => setBucket("all")}
+            className="text-xs font-medium text-water hover:underline"
+          >
+            Clear status filter
+          </button>
+        )}
       </section>
 
-      {/* Inventory list: stacked rows on mobile (no horizontal scroll), table on desktop */}
+      {/* Stacked mobile rows (zero horizontal scrolling at 360px) */}
       <section className="divide-y divide-rule rounded-sm border border-rule bg-panel md:hidden">
         {filtered.map((res) => (
           <div key={res.id} className="space-y-2 p-3.5 text-sm">
@@ -159,8 +276,8 @@ export function ResourcesPage() {
                 className="rounded-sm border border-rule bg-panel px-2 py-1 text-xs text-ink"
               >
                 <option value="available">Available</option>
-                <option value="assigned">Assigned</option>
-                <option value="en_route">En route</option>
+                <option value="en_route">Dispatched</option>
+                <option value="returning">Returning</option>
                 <option value="deployed">Deployed</option>
                 <option value="maintenance">Maintenance</option>
               </select>
@@ -169,15 +286,15 @@ export function ResourcesPage() {
         ))}
       </section>
 
+      {/* Desktop inventory table */}
       <section className="hidden overflow-x-auto rounded-sm border border-rule bg-panel md:block">
-        <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+        <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-rule bg-canvas text-xs font-medium text-muted">
               <th className="px-4 py-2">Unit &amp; callsign</th>
               <th className="px-3 py-2">Type</th>
               <th className="px-3 py-2">Staging base</th>
               <th className="px-3 py-2">Capacity</th>
-              <th className="px-3 py-2">Severe flood access</th>
               <th className="px-3 py-2">Status</th>
               <th className="px-4 py-2 text-right">Update status</th>
             </tr>
@@ -208,9 +325,6 @@ export function ResourcesPage() {
                 <td className="px-3 py-2.5 tabular-nums text-ink">
                   {res.capacity} {res.capacityUnit}
                 </td>
-                <td className="px-3 py-2.5 text-muted">
-                  {res.canAccessSevere ? "Yes (high water)" : "Dry edge only"}
-                </td>
                 <td className="px-3 py-2.5">
                   <span
                     className={`rounded-sm border px-1.5 py-[1px] text-[11px] font-semibold ${
@@ -233,8 +347,8 @@ export function ResourcesPage() {
                     className="rounded-sm border border-rule bg-panel px-2 py-1 text-xs text-ink"
                   >
                     <option value="available">Available</option>
-                    <option value="assigned">Assigned</option>
-                    <option value="en_route">En route</option>
+                    <option value="en_route">Dispatched</option>
+                    <option value="returning">Returning</option>
                     <option value="deployed">Deployed</option>
                     <option value="maintenance">Maintenance</option>
                   </select>

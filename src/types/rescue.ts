@@ -94,7 +94,13 @@ export interface Zone {
 
 export type ResourceType = "team" | "boat" | "ambulance" | "supply" | "shelter";
 
-export type ResourceStatus = "available" | "assigned" | "en_route" | "deployed" | "maintenance";
+export type ResourceStatus =
+  | "available"
+  | "assigned"
+  | "en_route"
+  | "deployed"
+  | "returning"
+  | "maintenance";
 
 export interface Resource {
   id: string;

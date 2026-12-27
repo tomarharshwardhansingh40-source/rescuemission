@@ -4,12 +4,16 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   Bell,
   FileText,
   Home,
+  Layers,
+  Map as MapIcon,
   MapPin,
   MessageSquareWarning,
   MoreHorizontal,
+  Radio,
   RotateCcw,
   Truck,
   Waves,
@@ -158,6 +162,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       tone: "neutral" as const,
     },
     {
+      href: "/map",
+      label: "Map",
+      icon: MapIcon,
+      match: pathname.startsWith("/map"),
+      badge: undefined as number | undefined,
+      tone: "neutral" as const,
+    },
+    {
+      href: "/areas",
+      label: "Similar areas",
+      icon: Layers,
+      match: pathname.startsWith("/areas"),
+      badge: undefined as number | undefined,
+      tone: "neutral" as const,
+    },
+    {
+      href: "/silent",
+      label: "Silent zones",
+      icon: Radio,
+      match: pathname.startsWith("/silent"),
+      badge: undefined as number | undefined,
+      tone: "warning" as const,
+    },
+    {
       href: "/reports",
       label: "Reports",
       icon: FileText,
@@ -167,7 +195,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     },
     {
       href: "/zones",
-      label: "Areas",
+      label: "Zones",
       icon: MapPin,
       match: pathname.startsWith("/zones"),
       badge: counts.criticalZones,
@@ -175,7 +203,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     },
     {
       href: "/resources",
-      label: "Units",
+      label: "Resources",
       icon: Truck,
       match: pathname.startsWith("/resources"),
       badge: undefined as number | undefined,
@@ -188,6 +216,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       match: pathname.startsWith("/alerts"),
       badge: counts.unackedAlerts,
       tone: "critical" as const,
+    },
+    {
+      href: "/analysis",
+      label: "Analysis",
+      icon: BarChart3,
+      match: pathname.startsWith("/analysis"),
+      badge: undefined as number | undefined,
+      tone: "neutral" as const,
     },
     {
       href: "/complaints/officer",
@@ -335,6 +371,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       Reset demo data
                     </button>
                     <Link
+                      href="/silent"
+                      onClick={() => setToolsOpen(false)}
+                      className="block px-3 py-2.5 text-sm text-ink hover:bg-canvas md:hidden"
+                    >
+                      Silent zones
+                    </Link>
+                    <Link
+                      href="/areas"
+                      onClick={() => setToolsOpen(false)}
+                      className="block px-3 py-2.5 text-sm text-ink hover:bg-canvas md:hidden"
+                    >
+                      Similar areas
+                    </Link>
+                    <Link
+                      href="/analysis"
+                      onClick={() => setToolsOpen(false)}
+                      className="block px-3 py-2.5 text-sm text-ink hover:bg-canvas md:hidden"
+                    >
+                      Analysis
+                    </Link>
+                    <Link
                       href="/"
                       onClick={() => setToolsOpen(false)}
                       className="block px-3 py-2.5 text-sm text-muted hover:bg-canvas hover:text-ink"
@@ -350,12 +407,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <main className="w-full min-w-0 flex-1">{children}</main>
         </div>
 
-        {/* Clean 5-item bottom bar on mobile (Complaints accessible from header/Alerts/Home) */}
+        {/* Clean 5-item bottom bar on mobile (remaining pages inside Tools menu) */}
         <nav
           aria-label="Mobile officer navigation"
           className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-5 border-t border-rule bg-panel md:hidden"
         >
-          {navItems.slice(0, 5).map((item) => {
+          {[navItems[0], navItems[1], navItems[4], navItems[6], navItems[7]].map((item) => {
             const Icon = item.icon;
             return (
               <Link

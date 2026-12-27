@@ -99,6 +99,10 @@ export const RESOURCE_STATUS_STYLES: Record<
     label: "Deployed",
     className: "bg-slate-900 text-white border-slate-900",
   },
+  returning: {
+    label: "Returning",
+    className: "bg-sky-50 text-sky-700 border-sky-200",
+  },
   maintenance: {
     label: "Maintenance",
     className: "bg-rose-50 text-rose-700 border-rose-200",
