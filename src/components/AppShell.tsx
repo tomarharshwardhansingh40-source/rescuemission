@@ -419,8 +419,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={async () => {
-                  await fetch("/api/auth/logout", { method: "POST" });
-                  window.location.href = "/officer/login";
+                  const res = await fetch("/api/auth/logout", { method: "POST" });
+                  const data = await res.json().catch(() => ({}));
+                  window.location.href = data?.authRequired ? "/officer/login" : "/";
                 }}
                 className="font-medium text-text-inverse-muted hover:text-text-inverse hover:underline"
               >

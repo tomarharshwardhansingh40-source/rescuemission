@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { OFFICER_COOKIE_NAME, verifyOfficerToken } from "@/lib/officer-auth";
+import {
+  OFFICER_COOKIE_NAME,
+  isOfficerAuthRequired,
+  verifyOfficerToken,
+} from "@/lib/officer-auth";
 
 const OFFICER_PAGE_PREFIXES = [
   "/officer",
@@ -23,6 +27,24 @@ function isOfficerPage(pathname: string): boolean {
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  if (!isOfficerAuthRequired()) {
+    if (pathname === "/officer/login") {
+      const nextParam = req.nextUrl.searchParams.get("next");
+      const target =
+        nextParam &&
+        nextParam.startsWith("/") &&
+        !nextParam.startsWith("//") &&
+        nextParam !== "/officer/login"
+          ? nextParam
+          : "/officer";
+      const dest = req.nextUrl.clone();
+      dest.pathname = target;
+      dest.search = "";
+      return NextResponse.redirect(dest);
+    }
+    return NextResponse.next();
+  }
 
   const protectedApi = pathname.startsWith("/api/officer/");
   const protectedPage = isOfficerPage(pathname);

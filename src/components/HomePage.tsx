@@ -105,7 +105,7 @@ export function HomePage() {
               href="/officer"
               className="hidden rounded-sm border border-white/50 px-3 py-1.5 text-sm font-semibold text-panel transition-colors hover:bg-panel hover:text-ink sm:inline-flex"
             >
-              Officer login
+              Officer view
             </Link>
             <a
               href="tel:112"
@@ -151,7 +151,7 @@ export function HomePage() {
                 href="/officer"
                 className="flex min-h-[56px] items-center justify-center rounded-sm border border-white/85 bg-white/15 px-7 py-3 font-display text-xl font-bold text-panel transition-colors hover:bg-panel hover:text-ink"
               >
-                Officer login
+                Officer view
               </Link>
             </div>
 
@@ -475,7 +475,7 @@ export function HomePage() {
                 href="/officer"
                 className="rounded-sm border border-water bg-panel px-5 py-3 font-display text-lg font-bold text-water hover:bg-water hover:text-panel"
               >
-                Officer login
+                Officer view
               </Link>
             </div>
           </div>
@@ -492,7 +492,7 @@ export function HomePage() {
                 File a complaint
               </Link>
               <Link href="/officer" className="hover:text-ink hover:underline">
-                Officer login
+                Officer view
               </Link>
               <a href="tel:112" className="font-semibold text-critical underline">
                 Call 112

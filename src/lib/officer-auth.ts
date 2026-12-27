@@ -1,12 +1,17 @@
 /**
  * Edge- and Node-compatible officer session cookie auth using Web Crypto HMAC-SHA256.
- * Fails closed when OFFICER_PASSCODE is missing on the server.
+ * Temporarily open by default for demo viewing; set REQUIRE_OFFICER_PASSCODE=true
+ * to re-enable passcode login and signed session checks.
  */
 
 export const OFFICER_COOKIE_NAME = "rm_officer_session";
 export const OFFICER_SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 hours
 
 const encoder = new TextEncoder();
+
+export function isOfficerAuthRequired(): boolean {
+  return process.env.REQUIRE_OFFICER_PASSCODE === "true";
+}
 
 export function isOfficerPasscodeConfigured(): boolean {
   return Boolean(process.env.OFFICER_PASSCODE?.trim());
@@ -116,6 +121,7 @@ export function extractCookie(cookieHeader: string | null, name: string): string
 }
 
 export async function isRequestFromOfficer(req: Request): Promise<boolean> {
+  if (!isOfficerAuthRequired()) return true;
   const token = extractCookie(req.headers.get("cookie"), OFFICER_COOKIE_NAME);
   return verifyOfficerToken(token);
 }
