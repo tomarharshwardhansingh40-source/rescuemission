@@ -1,5 +1,5 @@
-import { DashboardClient } from "@/components/DashboardClient";
+import { OverviewPage } from "@/components/OverviewPage";
 
 export default function HomePage() {
-  return <DashboardClient />;
+  return <OverviewPage />;
 }

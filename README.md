@@ -1,65 +1,42 @@
 # RescueMission
 
-**Mission-control flood rescue coordination dashboard for Indore district, India (Simulated Demo).**
+**District flood rescue survey map and duty board for Indore, India (Simulated Demo).**
 
-> **Notice:** All zones, reports, responder units, and alerts are **simulated**. Dispatch alerts **never** contact real authorities or emergency services.
+> **Notice:** All zones, reports, responder units, and alerts are **simulated**. No real authorities or emergency services are ever contacted.
 
-## Features
+## Pages (Shared Store + `localStorage`)
 
-- **Mission Control UI:** Glass panels, atmospheric dark tactical canvas, live stats bar, live IST clock, pulsing critical zone beacons on the map and priority queue, smooth Framer Motion transitions, and responsive mobile-first layout.
-- **Dark Leaflet Map (OpenStreetMap tiles):** Shows all 8 Indore flood zones colored by priority (`Critical`, `High`, `Moderate`, `Low`), dashed outline for Silent Zones, pulsing critical zone rings, and toggleable report/unit layers.
-- **Transparent Zone Scoring (out of 100):**
-  - Immediate threat to life: **35**
-  - People affected: **20**
-  - Vulnerable people: **15**
-  - Hazard severity & forecast: **15**
-  - Isolation & access difficulty: **10**
-  - Time without help: **5**
-  - Any **verified life-threatening report** automatically escalates the zone to **Critical**.
-- **Server-Side Gemini Triage Route (`POST /api/triage`):**
-  - Reads SOS messages in **Hindi**, **English**, or **Hinglish**.
-  - Returns strictly validated JSON: `people`, `vulnerablePeople`, `needs`, `urgency`, `possibleDuplicate`, `language`, and `summary`.
-  - Reads `GEMINI_API_KEY` and `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`) strictly on the server via the `x-goog-api-key` header.
-  - Falls back cleanly to local Hindi/English/Hinglish keyword rules if the key is missing or the API call fails. The SOS form works normally without clicking AI Parse.
-- **End-to-End Local Demo Flow:**
-  1. **Submit SOS** (optional **AI Parse** button or direct submit) to add a report and update zone scores & map immediately.
-  2. **Recommend resources** for the selected zone (never assigns a busy unit).
-  3. **Approve, Edit, or Reject** the recommended units (with logged reasons). Approving marks units busy (`en_route`) and raises a **SIMULATED** alert banner.
-  4. **Alert acknowledgement & 30s auto-escalation:** Acknowledge unacknowledged alerts before the 30-second countdown expires, or watch them auto-escalate.
-  5. **Silent zone "Check now" flags:** Trigger verification patrols for low-data hazard zones without downgrading their priority.
-  6. **Audit Log:** Every report, override, dispatch decision, silent-zone check, alert acknowledgement, and escalation is logged in IST.
-  7. **Simulate flood** injects a realistic rainfall & SOS surge wave to test live re-ranking.
-  8. **Reset Demo** clears `localStorage` and restores the initial simulated dataset.
+A slim left sidebar on desktop (bottom navigation bar on mobile) connects all pages to one shared in-memory store with `localStorage` persistence:
 
-## Simulated Demo Data
+- **`/` (Overview):** Full-screen light OpenStreetMap survey map, inline key numbers strip, and the top 5 urgent zones with crimson waiting-time bars on critical rows.
+- **`/reports` (Reports):** All SOS reports with search, status/zone filters, add SOS form (Hindi/English/Hinglish with optional `Read message` via `/api/triage`), verify / mark unverified, mark duplicate, and merge duplicate.
+- **`/zones` (Zones):** Ranked list of all 8 Indore zones with waiting-time bars on critical zones, silent-zone `Check now` flags, and links to individual zone pages.
+- **`/zones/[id]` (Zone Detail):** Operational summary, 6-factor score breakdown (35 / 20 / 15 / 15 / 10 / 5), score reasons, verified life-threat Critical rule notice, silent-zone check/verify actions, dispatch recommendation (**Approve**, **Edit**, **Reject** — never assigns busy units), assigned units, and zone reports.
+- **`/resources` (Resources):** Rescue teams, boats, ambulances, supplies, and shelters with availability counts, filters, severe-flood access, and live status updates.
+- **`/alerts` (Alerts):** Pending dispatch approvals, authority alert status with live 30-second auto-escalation and acknowledgement, and the chronological duty history (audit log).
 
-- **8 Zones** across Indore (Rajwada & Kanh Riverfront, Khajrana, Bhawarkua, Pipliyahana, Rau Bypass, Vijay Nagar / Scheme 78, Sirpur Wetland Fringe [Silent Zone], Palasia & Geeta Bhawan)
-- **30 Reports** (verified, unverified, duplicate, merged)
-- **21 Resources** (5 rescue teams, 5 boats, 4 ambulances, 5 supply caches, 2 emergency shelters)
-- **8 Alerts**
+## Design Rules
+
+See [`DESIGN.md`](./DESIGN.md) for the survey-map & duty-board visual system (`#E9EEF0` canvas, `#FFFFFF` panels, `#14232B` ink, `#2F6F8F` water/action, `#C62828` critical, `#E8A317` warning, Barlow Condensed + Barlow + Noto Sans Devanagari).
+
+## Gemini Triage Route (`POST /api/triage`)
+
+Reads SOS messages in Hindi, English, or Hinglish and returns validated JSON: `people`, `vulnerablePeople`, `needs`, `urgency`, `possibleDuplicate`, `language`, and `summary`. Reads `GEMINI_API_KEY` and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) strictly on the server. Falls back cleanly to local rules if missing or unavailable.
 
 ## Run Steps
 
 ```bash
-# 1. Install dependencies
 npm install
+cp .env.example .env.local   # optional: add GEMINI_API_KEY and GEMINI_MODEL
+npm run dev                  # development server
 
-# 2. (Optional) Enable live Gemini SOS parsing
-cp .env.example .env.local
-# Add GEMINI_API_KEY and GEMINI_MODEL=gemini-3.5-flash-lite inside .env.local
-
-# 3. Start development server
-npm run dev
-
-# Or build and run production
+# Production build
 npm run build
 npm run start
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-> **Security:** `.env*` files are excluded by `.gitignore`. Never commit `.env.local` or API keys.
-
 ## Reference
 
-Built from [`prd.md`](./prd.md) — AI Disaster Rescue Coordination System Draft v0.1.
+Built from [`prd.md`](./prd.md) and [`DESIGN.md`](./DESIGN.md).

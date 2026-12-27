@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { RescueStoreProvider } from "@/lib/store";
+import { AppShell } from "@/components/AppShell";
 
 const barlow = Barlow({
   subsets: ["latin"],
@@ -41,7 +42,9 @@ export default function RootLayout({
       className={`${barlow.variable} ${barlowCondensed.variable} ${notoDevanagari.variable}`}
     >
       <body className="bg-canvas font-sans text-ink antialiased">
-        <RescueStoreProvider>{children}</RescueStoreProvider>
+        <RescueStoreProvider>
+          <AppShell>{children}</AppShell>
+        </RescueStoreProvider>
       </body>
     </html>
   );
