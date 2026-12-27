@@ -231,7 +231,7 @@ export function OfficerOverviewPage() {
                   type="button"
                   onClick={() => setSelectedZoneId(zone.id)}
                   className={`relative block w-full px-3.5 py-2.5 text-left transition-colors ${
-                    isSelected ? "bg-[#EBF3F7]" : "bg-panel hover:bg-[#F5F8F9]"
+                    isSelected ? "bg-water-wash" : "bg-panel hover:bg-canvas"
                   }`}
                 >
                   {isSelected && (

@@ -57,9 +57,17 @@ export function AreasPage() {
             Click any card to open that area on the large map.
           </p>
         </div>
-        <span className="font-display text-sm font-semibold tabular-nums text-muted">
-          {filtered.length} area{filtered.length === 1 ? "" : "s"}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-display text-sm font-semibold tabular-nums text-muted">
+            {filtered.length} area{filtered.length === 1 ? "" : "s"}
+          </span>
+          <Link
+            href="/map"
+            className="rounded-sm border border-water bg-water px-3.5 py-2 text-xs font-semibold text-panel hover:bg-water-deep"
+          >
+            Open district map
+          </Link>
+        </div>
       </div>
 
       {/* Distance setting & type filters */}

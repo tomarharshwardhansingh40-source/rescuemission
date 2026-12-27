@@ -9,7 +9,7 @@ import { RESOURCE_TYPE_LABELS } from "@/lib/format";
 import type { ResourceStatus, ResourceType } from "@/types/rescue";
 
 const STATUS_BADGE: Record<ResourceStatus, string> = {
-  available: "border-water bg-[#EBF3F7] text-water",
+  available: "border-water bg-water-wash text-water",
   assigned: "border-warning bg-[#FEF3E3] text-warning-ink",
   en_route: "border-warning bg-[#FEF3E3] text-warning-ink",
   deployed: "border-ink bg-ink text-panel",
@@ -75,10 +75,18 @@ export function ResourcesPage() {
             nearest free unit.
           </p>
         </div>
-        <span className="font-display text-sm font-semibold tabular-nums text-muted">
-          {counts.available} available · {counts.dispatched} dispatched ·{" "}
-          {counts.returning} returning
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-display text-sm font-semibold tabular-nums text-muted">
+            {counts.available} available · {counts.dispatched} dispatched ·{" "}
+            {counts.returning} returning
+          </span>
+          <Link
+            href="/alerts"
+            className="rounded-sm border border-water bg-water px-3.5 py-2 text-xs font-semibold text-panel hover:bg-water-deep"
+          >
+            Review approvals
+          </Link>
+        </div>
       </div>
 
       {/* Availability ledger strip */}
@@ -87,7 +95,7 @@ export function ResourcesPage() {
           type="button"
           onClick={() => setBucket((b) => (b === "available" ? "all" : "available"))}
           className={`px-4 py-2.5 text-left ${
-            bucket === "available" ? "bg-[#EBF3F7]" : "hover:bg-[#F5F8F9]"
+            bucket === "available" ? "bg-water-wash" : "hover:bg-canvas"
           }`}
         >
           <p className="text-xs text-muted">Available</p>
@@ -99,7 +107,7 @@ export function ResourcesPage() {
           type="button"
           onClick={() => setBucket((b) => (b === "dispatched" ? "all" : "dispatched"))}
           className={`px-4 py-2.5 text-left ${
-            bucket === "dispatched" ? "bg-[#FEF3E3]" : "hover:bg-[#F5F8F9]"
+            bucket === "dispatched" ? "bg-[#FEF3E3]" : "hover:bg-canvas"
           }`}
         >
           <p className="text-xs text-muted">Dispatched</p>
@@ -111,7 +119,7 @@ export function ResourcesPage() {
           type="button"
           onClick={() => setBucket((b) => (b === "returning" ? "all" : "returning"))}
           className={`px-4 py-2.5 text-left ${
-            bucket === "returning" ? "bg-[#EBF3F7]" : "hover:bg-[#F5F8F9]"
+            bucket === "returning" ? "bg-water-wash" : "hover:bg-canvas"
           }`}
         >
           <p className="text-xs text-muted">Returning</p>
@@ -123,7 +131,7 @@ export function ResourcesPage() {
           type="button"
           onClick={() => setTypeFilter((t) => (t === "supply" ? "all" : "supply"))}
           className={`px-4 py-2.5 text-left ${
-            typeFilter === "supply" ? "bg-[#EBF3F7]" : "hover:bg-[#F5F8F9]"
+            typeFilter === "supply" ? "bg-water-wash" : "hover:bg-canvas"
           }`}
         >
           <p className="text-xs text-muted">Supply caches</p>
@@ -301,7 +309,7 @@ export function ResourcesPage() {
           </thead>
           <tbody className="divide-y divide-rule">
             {filtered.map((res) => (
-              <tr key={res.id} className="hover:bg-[#F5F8F9]">
+              <tr key={res.id} className="hover:bg-canvas">
                 <td className="px-4 py-2.5">
                   <p className="font-semibold text-ink">{res.name}</p>
                   <p className="tabular-nums text-[11px] text-muted">

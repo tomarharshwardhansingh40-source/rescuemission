@@ -25,7 +25,7 @@ interface TriagePreview {
 }
 
 const STATUS_STYLE: Record<VerificationStatus, string> = {
-  verified: "border-water bg-[#EBF3F7] text-water",
+  verified: "border-water bg-water-wash text-water",
   unverified: "border-warning bg-[#FEF3E3] text-warning-ink",
   duplicate: "border-rule bg-canvas text-ink",
   merged: "border-rule bg-canvas text-muted",
@@ -243,7 +243,7 @@ export function ReportsPage() {
               type="button"
               disabled={analyzing || !sosMessage.trim()}
               onClick={handleAnalyze}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-water bg-panel px-3 py-2 text-xs font-medium text-water hover:bg-[#EBF3F7] disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-water bg-panel px-3 py-2 text-xs font-medium text-water hover:bg-water-wash disabled:opacity-45"
             >
               {analyzing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Read message

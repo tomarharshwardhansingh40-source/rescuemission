@@ -246,7 +246,7 @@ export function ComplaintFormPage() {
           </div>
           <Link
             href="/track"
-            className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-water hover:bg-[#EBF3F7]"
+            className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-water hover:bg-water-wash"
           >
             {t.trackLink}
           </Link>
@@ -319,7 +319,7 @@ export function ComplaintFormPage() {
                 }}
                 className={`py-2 font-medium tabular-nums ${
                   step === n
-                    ? "bg-[#EBF3F7] font-semibold text-water"
+                    ? "bg-water-wash font-semibold text-water"
                     : step > n
                     ? "bg-canvas text-ink"
                     : "bg-panel text-muted"
@@ -344,8 +344,8 @@ export function ComplaintFormPage() {
                       onClick={() => setCategory(item.id)}
                       className={`flex w-full items-center justify-between px-3.5 py-3.5 text-left text-sm font-medium transition-colors ${
                         selected
-                          ? "bg-[#EBF3F7] text-ink"
-                          : "bg-panel text-ink hover:bg-[#F5F8F9]"
+                          ? "bg-water-wash text-ink"
+                          : "bg-panel text-ink hover:bg-canvas"
                       }`}
                     >
                       <span>{item[lang]}</span>
@@ -490,7 +490,7 @@ export function ComplaintFormPage() {
           {step === 3 && (
             <div className="space-y-3">
               <h2 className="font-display text-xl font-bold text-ink">{t.step3Title}</h2>
-              <p className="border-l-2 border-water bg-[#EBF3F7] px-3 py-2 text-xs text-ink">
+              <p className="border-l-2 border-water bg-water-wash px-3 py-2 text-xs text-ink">
                 {t.privacyNote}
               </p>
 

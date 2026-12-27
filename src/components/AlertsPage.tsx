@@ -40,10 +40,18 @@ export function AlertsPage() {
             alerts (auto-escalates after 30 seconds), and review the duty history.
           </p>
         </div>
-        <span className="font-display text-sm font-semibold tabular-nums text-muted">
-          {pendingRecs.length} pending approvals ·{" "}
-          {state.alerts.filter((a) => a.status !== "acknowledged").length} open alerts
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-display text-sm font-semibold tabular-nums text-muted">
+            {pendingRecs.length} pending approvals ·{" "}
+            {state.alerts.filter((a) => a.status !== "acknowledged").length} open alerts
+          </span>
+          <Link
+            href="/silent"
+            className="rounded-sm border border-water bg-water px-3.5 py-2 text-xs font-semibold text-panel hover:bg-water-deep"
+          >
+            Check silent zones
+          </Link>
+        </div>
       </div>
 
       {/* Pending Dispatch Approvals */}

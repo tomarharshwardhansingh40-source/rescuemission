@@ -359,7 +359,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         actions.simulateFloodWave();
                         setToolsOpen(false);
                       }}
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-medium text-water hover:bg-[#EBF3F7]"
+                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-medium text-water hover:bg-water-wash"
                     >
                       <Waves className="h-4 w-4" />
                       Simulate flood surge

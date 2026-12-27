@@ -90,7 +90,7 @@ export function SilentZonesPage() {
       </div>
 
       {notice && (
-        <div className="border-l-[3px] border-water bg-[#EBF3F7] px-3.5 py-2.5 text-sm text-ink">
+        <div className="border-l-[3px] border-water bg-water-wash px-3.5 py-2.5 text-sm text-ink">
           {notice}{" "}
           <Link href="/alerts" className="font-medium text-water underline">
             Open approvals
@@ -170,7 +170,7 @@ export function SilentZonesPage() {
                     <button
                       type="button"
                       onClick={() => handleMarkContacted(zoneIds, label)}
-                      className="rounded-sm border border-water bg-panel px-3.5 py-2 text-xs font-medium text-water hover:bg-[#EBF3F7]"
+                      className="rounded-sm border border-water bg-panel px-3.5 py-2 text-xs font-medium text-water hover:bg-water-wash"
                     >
                       Mark contacted
                     </button>

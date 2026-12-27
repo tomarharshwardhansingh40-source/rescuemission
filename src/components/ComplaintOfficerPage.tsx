@@ -64,7 +64,7 @@ export function ComplaintOfficerPage() {
         <div className="flex flex-wrap items-center gap-1.5">
           <Link
             href="/complaints"
-            className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-water hover:bg-[#EBF3F7]"
+            className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-water hover:bg-water-wash"
           >
             File a complaint
           </Link>
@@ -140,7 +140,7 @@ export function ComplaintOfficerPage() {
                           complaint.status === "closed"
                             ? "border-rule bg-canvas text-muted"
                             : complaint.status === "replied"
-                            ? "border-water bg-[#EBF3F7] text-water"
+                            ? "border-water bg-water-wash text-water"
                             : "border-warning bg-[#FEF3E3] text-warning-ink"
                         }`}
                       >

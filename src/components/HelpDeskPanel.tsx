@@ -286,7 +286,7 @@ export function HelpDeskPanel({ mode }: { mode: HelpDeskMode }) {
                 <div
                   className={`rounded-sm border px-3 py-2 text-xs leading-relaxed ${
                     m.role === "user"
-                      ? "ml-6 border-water bg-[#EBF3F7] text-ink"
+                      ? "ml-6 border-water bg-water-wash text-ink"
                       : "mr-4 border-rule bg-panel text-ink"
                   }`}
                 >

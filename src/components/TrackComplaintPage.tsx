@@ -154,7 +154,7 @@ export function TrackComplaintPage() {
           </div>
           <Link
             href="/complaints"
-            className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-water hover:bg-[#EBF3F7]"
+            className="rounded-sm border border-rule bg-panel px-2.5 py-1.5 text-xs font-medium text-water hover:bg-water-wash"
           >
             {t.fileLink}
           </Link>
@@ -234,7 +234,7 @@ export function TrackComplaintPage() {
                 {trackedReport.title}
               </h2>
             </div>
-            <span className="rounded-sm border border-water bg-[#EBF3F7] px-2.5 py-1 text-xs font-semibold capitalize text-water">
+            <span className="rounded-sm border border-water bg-water-wash px-2.5 py-1 text-xs font-semibold capitalize text-water">
               {trackedReport.status}
             </span>
           </div>
@@ -259,7 +259,7 @@ export function TrackComplaintPage() {
               </dd>
             </div>
           </dl>
-          <p className="border-l-2 border-water bg-[#EBF3F7] px-3 py-1.5 text-xs text-ink">
+          <p className="border-l-2 border-water bg-water-wash px-3 py-1.5 text-xs text-ink">
             {t.identityNote}
           </p>
         </section>
@@ -280,7 +280,7 @@ export function TrackComplaintPage() {
                   ? "border-rule bg-canvas text-ink"
                   : complaint.escalatedToSenior && complaint.status !== "replied"
                   ? "border-critical bg-[#FDECEC] text-critical"
-                  : "border-water bg-[#EBF3F7] text-water"
+                  : "border-water bg-water-wash text-water"
               }`}
             >
               {COMPLAINT_STATUS_LABELS[complaint.status][lang]}
@@ -297,7 +297,7 @@ export function TrackComplaintPage() {
                   key={stage}
                   className={`px-3 py-2.5 ${
                     isCurrent
-                      ? "bg-[#EBF3F7] font-bold text-water"
+                      ? "bg-water-wash font-bold text-water"
                       : reached
                       ? "bg-canvas font-medium text-ink"
                       : "bg-panel text-muted"
@@ -339,7 +339,7 @@ export function TrackComplaintPage() {
 
           <p className="text-sm leading-relaxed text-ink">{complaint.description}</p>
 
-          <p className="border-l-2 border-water bg-[#EBF3F7] px-3 py-1.5 text-xs text-ink">
+          <p className="border-l-2 border-water bg-water-wash px-3 py-1.5 text-xs text-ink">
             {t.identityNote}
           </p>
 

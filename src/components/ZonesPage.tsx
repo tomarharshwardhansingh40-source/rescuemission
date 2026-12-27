@@ -67,7 +67,7 @@ export function ZonesPage() {
                 layout="position"
                 transition={{ duration: 0.22 }}
                 key={zone.id}
-                className="px-4 py-3 hover:bg-[#F5F8F9]"
+                className="px-4 py-3 hover:bg-canvas"
               >
                 <div className="grid grid-cols-1 items-center gap-2.5 md:grid-cols-[40px_1.6fr_96px_96px_110px_86px_120px] md:gap-3">
                   <span className="font-display text-xl font-bold tabular-nums text-ink">
@@ -145,7 +145,7 @@ export function ZonesPage() {
                   <div className="md:text-right">
                     <Link
                       href={`/zones/${zone.id}`}
-                      className="inline-flex items-center gap-1 rounded-sm border border-water px-2.5 py-1.5 text-xs font-medium text-water hover:bg-[#EBF3F7]"
+                      className="inline-flex items-center gap-1 rounded-sm border border-water px-2.5 py-1.5 text-xs font-medium text-water hover:bg-water-wash"
                     >
                       Open {shortZoneLabel(zone.id)}
                       <ArrowRight className="h-3.5 w-3.5" />
