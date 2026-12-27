@@ -2,24 +2,22 @@
 
 **Simple AI-assisted flood rescue coordination dashboard for Indore district, India (Simulated Demo).**
 
-> **Notice:** All zones, reports, responder units, and alerts are **simulated**. This project does not replace official emergency services (dial **112** / **108** in India).
+> **Notice:** All zones, reports, responder units, and alerts are **simulated**. No external APIs are called by the dashboard and **no real authorities or emergency services are ever contacted**.
 
-## What It Shows (Single Dashboard Page)
+## Single-Page Demo Flow
 
-- **Dark Leaflet Map (OpenStreetMap tiles):** Shows all 8 Indore flood zones colored by priority (`Critical`, `High`, `Moderate`, `Low`), dashed outline for Silent Zones, plus toggleable report and responder unit markers.
-- **Ranked Zone List:** All 8 zones sorted by priority and score out of 100.
-- **Zone Details Panel:** Always visible beside the map, showing:
-  - Transparent score breakdown out of 100:
-    - Immediate threat to life: **35**
-    - People affected: **20**
-    - Vulnerable people: **15**
-    - Hazard severity & forecast: **15**
-    - Isolation & access difficulty: **10**
-    - Time without help: **5**
-  - Automatic escalation rule: **a verified life-threatening report marks a zone Critical**.
-  - Plain-language **score reasons**
-  - Recommended rescue resources for the selected zone
-  - Zone reports with one-click **Verify / Unverify** toggle to see scores update live
+1. **Submit SOS** — Fill in the top SOS bar (Zone, message, people count, and optional *Verified life threat* toggle) to add a report, immediately recalculate zone priority, and update the dark Leaflet map.
+2. **Inspect Priority & Score Reasons** — Click any zone in the Ranked Zones list or on the dark OpenStreetMap map to inspect its transparent score out of 100:
+   - Immediate threat to life: **35**
+   - People affected: **20**
+   - Vulnerable people: **15**
+   - Hazard severity & forecast: **15**
+   - Isolation & access difficulty: **10**
+   - Time without help: **5**
+   - Any **verified life-threatening report** automatically escalates the zone to **Critical**.
+3. **Recommend Resources** — Click **Recommend resources** in the selected zone's details panel. Busy units (`assigned`, `en_route`, `deployed`, `maintenance`) are **never** assigned.
+4. **Approve & Send Simulated Alert** — Click **Approve & Send Simulated Alert** to mark those recommended units busy (`en_route`) and display a **SIMULATED** alert banner and log entry.
+5. **Reset** — Click **Reset Demo** in the top header at any time to clear `localStorage` changes and restore the original simulated dataset.
 
 ## Tech Stack
 
@@ -28,7 +26,7 @@
 - **Framer Motion**
 - **lucide-react**
 - **react-leaflet** & **Leaflet** with OpenStreetMap tiles (dark-styled)
-- In-memory store with `localStorage` persistence (no database or login)
+- In-memory React store with `localStorage` persistence (no database or login)
 
 ## Simulated Demo Data
 
@@ -37,12 +35,21 @@
 - **21 Resources** (5 rescue teams, 5 boats, 4 ambulances, 5 supply caches, 2 emergency shelters)
 - **8 Alerts**
 
-## Run Locally
+## Run Steps
 
 ```bash
+# 1. Install dependencies
 npm install
-cp .env.example .env.local   # optional: GEMINI_API_KEY and GEMINI_MODEL
+
+# 2. (Optional) Copy env template (no keys are required for the demo)
+cp .env.example .env.local
+
+# 3. Start development server
 npm run dev
+
+# Or run the production build locally
+npm run build
+npm run start
 ```
 
 Open [http://localhost:3000](http://localhost:3000).

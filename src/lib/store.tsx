@@ -57,6 +57,7 @@ export interface NewReportInput {
   needs: ReportNeed[];
   waterDepthCm: number;
   immediateLifeThreat: boolean;
+  initialStatus?: VerificationStatus;
   lat?: number;
   lng?: number;
 }
@@ -97,6 +98,12 @@ type Action =
       id: string;
       status: ResourceStatus;
       assignedZoneId?: string;
+    }
+  | {
+      type: "APPROVE_ZONE_DISPATCH";
+      zoneId: string;
+      resourceIds: string[];
+      reason: string;
     }
   | { type: "SEND_ALERT"; payload: NewAlertInput }
   | { type: "ACK_ALERT"; id: string; by: string }
@@ -194,9 +201,14 @@ function reducer(state: RescueState, action: Action): RescueState {
           action.payload.needs.length > 0 ? action.payload.needs : ["evacuation"],
         waterDepthCm: Math.max(0, action.payload.waterDepthCm),
         immediateLifeThreat: action.payload.immediateLifeThreat,
-        status: "unverified",
+        status: action.payload.initialStatus ?? "unverified",
         offlineQueued: state.offlineMode,
-        confidence: action.payload.source === "field" ? 86 : 74,
+        confidence:
+          action.payload.initialStatus === "verified"
+            ? 95
+            : action.payload.source === "field"
+            ? 86
+            : 74,
         createdAt: now,
         updatedAt: now,
       };
@@ -464,6 +476,81 @@ function reducer(state: RescueState, action: Action): RescueState {
       });
     }
 
+    case "APPROVE_ZONE_DISPATCH": {
+      const zone = state.zones.find((z) => z.id === action.zoneId);
+      if (!zone) return state;
+
+      // Never assign a busy unit — strictly filter to currently available units
+      const validIds = action.resourceIds.filter((id) =>
+        state.resources.some((r) => r.id === id && r.status === "available")
+      );
+      if (validIds.length === 0) return state;
+
+      const assignedNames = state.resources
+        .filter((r) => validIds.includes(r.id))
+        .map((r) => r.name);
+      const now = new Date().toISOString();
+
+      const resources = state.resources.map((res) =>
+        validIds.includes(res.id)
+          ? {
+              ...res,
+              status: "en_route" as const,
+              assignedZoneId: zone.id,
+              etaMinutes: 14,
+            }
+          : res
+      );
+
+      const recommendations = state.recommendations.map((rec) =>
+        rec.zoneId === zone.id && validIds.includes(rec.resourceId)
+          ? {
+              ...rec,
+              status: "approved" as const,
+              decisionReason: action.reason,
+              decidedBy: "Control Room Officer (Demo)",
+              decidedAt: now,
+            }
+          : rec
+      );
+
+      const alertId = `A-${String(state.alerts.length + 1).padStart(2, "0")}`;
+      const simAlert: Alert = {
+        id: alertId,
+        zoneId: zone.id,
+        title: `SIMULATED ALERT → ${zone.name} (${validIds.length} unit${
+          validIds.length > 1 ? "s" : ""
+        } dispatched)`,
+        message: `Assigned ${assignedNames.join(
+          ", "
+        )}. Officer approved in demo mode — no real authorities or services contacted.`,
+        severity: zone.severity,
+        channels: ["app", "sms"],
+        recipientGroup: "Indore District EOC (Simulated)",
+        status: "delivered",
+        createdAt: now,
+        deliveredAt: now,
+        escalationLevel: 0,
+        relatedResourceIds: validIds,
+      };
+
+      return recomputeDerived({
+        ...state,
+        resources,
+        recommendations,
+        alerts: [simAlert, ...state.alerts],
+        auditLog: [
+          makeAudit(
+            "dispatch",
+            `Approved simulated dispatch for ${zone.id}`,
+            `Marked busy: ${assignedNames.join(", ")}. Reason: ${action.reason}`,
+            alertId
+          ),
+          ...state.auditLog,
+        ],
+      });
+    }
+
     case "SEND_ALERT": {
       const id = `A-${String(state.alerts.length + 1).padStart(2, "0")}`;
       const now = new Date().toISOString();
@@ -583,6 +670,7 @@ interface RescueStoreValue {
       status: ResourceStatus,
       assignedZoneId?: string
     ) => void;
+    approveZoneDispatch: (zoneId: string, resourceIds: string[], reason: string) => void;
     sendAlert: (payload: NewAlertInput) => void;
     acknowledgeAlert: (id: string, by?: string) => void;
     escalateAlert: (id: string) => void;
@@ -661,6 +749,8 @@ export function RescueStoreProvider({ children }: { children: React.ReactNode })
         status: ResourceStatus,
         assignedZoneId?: string
       ) => dispatch({ type: "UPDATE_RESOURCE_STATUS", id, status, assignedZoneId }),
+      approveZoneDispatch: (zoneId: string, resourceIds: string[], reason: string) =>
+        dispatch({ type: "APPROVE_ZONE_DISPATCH", zoneId, resourceIds, reason }),
       sendAlert: (payload: NewAlertInput) => dispatch({ type: "SEND_ALERT", payload }),
       acknowledgeAlert: (id: string, by = "Control Room Officer") =>
         dispatch({ type: "ACK_ALERT", id, by }),
