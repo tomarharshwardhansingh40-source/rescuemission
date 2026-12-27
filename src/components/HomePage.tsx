@@ -1,9 +1,40 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, PhoneCall } from "lucide-react";
+
+function ResponsivePhoto({
+  name,
+  alt,
+  sizes,
+  className,
+  priority = false,
+}: {
+  name: string;
+  alt: string;
+  sizes: string;
+  className: string;
+  priority?: boolean;
+}) {
+  return (
+    <picture className="absolute inset-0 block h-full w-full">
+      <source
+        type="image/webp"
+        srcSet={`/images/${name}-640.webp 640w, /images/${name}-1280.webp 1280w, /images/${name}-1920.webp 1920w`}
+        sizes={sizes}
+      />
+      <img
+        src={`/images/${name}.jpg`}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        decoding={priority ? "sync" : "async"}
+        fetchPriority={priority ? "high" : "auto"}
+        className={`h-full w-full ${className}`}
+      />
+    </picture>
+  );
+}
 
 const HERO_CREDIT = {
   author: "Jocelyn Augustino / FEMA · Public domain",
@@ -17,7 +48,7 @@ const PHOTO_SECTIONS = {
     hindi: "मदद चाहिए",
     title: "Ask for rescue in plain words.",
     body: "Choose the emergency type—flood, earthquake, cyclone, landslide, fire, building collapse, heatwave, or industrial accident—answer two short questions, and get a tracking ID. Life-threatening cases always show Call 112 first.",
-    image: "/images/sec-help-heli.jpg",
+    image: "sec-help-heli",
     alt: "Evacuees awaiting a flash-flood rescue helicopter in Grand Canyon",
     creditName: "Grand Canyon NPS · Public domain",
     creditUrl:
@@ -31,7 +62,7 @@ const PHOTO_SECTIONS = {
     hindi: "समस्या बताएं",
     title: "Flag fires, rising water, blocked roads, or unsafe zones.",
     body: "Field volunteers and residents submit incident reports with people affected and access difficulty. Duplicates are grouped without double-counting, and officers verify before moving teams.",
-    image: "/images/sec-report-fire.jpg",
+    image: "sec-report-fire",
     alt: "Firefighters of the Paris Fire Brigade on duty in full turnout gear",
     creditName: "Ibex73 · CC BY 4.0",
     creditUrl:
@@ -45,7 +76,7 @@ const PHOTO_SECTIONS = {
     hindi: "स्थिति देखें",
     title: "Follow your report or complaint with one ID.",
     body: "Enter a report ID (R-...) or complaint ID (CMP-...) to check live status—Received, Under review, Replied, or Closed. Private contact details are never displayed publicly.",
-    image: "/images/sec-track-quake.jpg",
+    image: "sec-track-quake",
     alt: "Search and rescue teams working through rubble after the 2020 Aegean Sea earthquake",
     creditName: "Oğulcan Bakiler (VOA) · Public domain",
     creditUrl:
@@ -59,7 +90,7 @@ const PHOTO_SECTIONS = {
     hindi: "शिकायत दर्ज करें",
     title: "Raise delayed help or unfair response in three steps.",
     body: "File anonymously or leave a contact number, in English or Hindi. Complaints cannot be deleted by officers, closing requires a written reason, and unanswered cases escalate after 30 seconds in demo mode.",
-    image: "/images/sec-complaint-landslide.jpg",
+    image: "sec-complaint-landslide",
     alt: "Major landslide blocking a mountain road in Himachal Pradesh, India",
     creditName: "Sridhar Rao · CC BY-SA 4.0",
     creditUrl:
@@ -72,15 +103,13 @@ const PHOTO_SECTIONS = {
 export function HomePage() {
   return (
     <div className="w-full overflow-x-hidden bg-canvas text-ink">
-      {/* FULL-SCREEN RESCUE HERO (4288x2848 native original served via next/image) */}
+      {/* FULL-SCREEN RESCUE HERO (3840x2550 progressive JPEG + responsive WebP sizes) */}
       <section className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-espresso text-panel">
-        <Image
-          src="/images/hero-rescue.jpg"
+        <ResponsivePhoto
+          name="hero-rescue"
           alt="Emergency water rescue team launching a boat onto a flooded road"
-          fill
-          priority
           sizes="100vw"
-          quality={85}
+          priority
           className="object-cover object-center"
         />
         {/* Warm sunlit espresso scrim for crisp contrast */}
@@ -204,12 +233,10 @@ export function HomePage() {
           <section aria-labelledby="sec-help" className="space-y-6">
             <figure className="space-y-2">
               <div className="relative aspect-[16/9] max-h-[520px] w-full overflow-hidden rounded-sm border border-rule bg-linen">
-                <Image
-                  src={PHOTO_SECTIONS.help.image}
+                <ResponsivePhoto
+                  name={PHOTO_SECTIONS.help.image}
                   alt={PHOTO_SECTIONS.help.alt}
-                  fill
                   sizes="(max-width: 768px) 100vw, 1160px"
-                  quality={82}
                   className="object-cover"
                 />
               </div>
@@ -292,12 +319,10 @@ export function HomePage() {
 
             <figure className="space-y-2 lg:col-span-7">
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-rule bg-linen">
-                <Image
-                  src={PHOTO_SECTIONS.report.image}
+                <ResponsivePhoto
+                  name={PHOTO_SECTIONS.report.image}
                   alt={PHOTO_SECTIONS.report.alt}
-                  fill
                   sizes="(max-width: 1024px) 100vw, 660px"
-                  quality={82}
                   className="object-cover object-top"
                 />
               </div>
@@ -322,12 +347,10 @@ export function HomePage() {
           >
             <figure className="flex flex-col justify-between space-y-2 lg:col-span-7">
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-rule bg-linen">
-                <Image
-                  src={PHOTO_SECTIONS.track.image}
+                <ResponsivePhoto
+                  name={PHOTO_SECTIONS.track.image}
                   alt={PHOTO_SECTIONS.track.alt}
-                  fill
                   sizes="(max-width: 1024px) 100vw, 660px"
-                  quality={82}
                   className="object-cover"
                 />
               </div>
@@ -426,12 +449,10 @@ export function HomePage() {
 
             <figure className="space-y-2 lg:col-span-6">
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-rule bg-linen">
-                <Image
-                  src={PHOTO_SECTIONS.complaint.image}
+                <ResponsivePhoto
+                  name={PHOTO_SECTIONS.complaint.image}
                   alt={PHOTO_SECTIONS.complaint.alt}
-                  fill
                   sizes="(max-width: 1024px) 100vw, 560px"
-                  quality={82}
                   className="object-cover"
                 />
               </div>
