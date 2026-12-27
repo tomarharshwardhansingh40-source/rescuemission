@@ -10,107 +10,100 @@ import {
   TileLayer,
   useMap,
 } from "react-leaflet";
-import { Layers, Radio } from "lucide-react";
 import { RESOURCE_TYPE_LABELS } from "@/lib/format";
 import type { RescueMapProps } from "./RescueMap";
 import type { ResourceType, SeverityLevel } from "@/types/rescue";
 
-const INDORE_CENTER: [number, number] = [22.712, 75.864];
+// Framed tightly on Indore urban flood zones so labels spread clearly
+const INDORE_CENTER: [number, number] = [22.712, 75.862];
 
-const ZONE_COLORS: Record<SeverityLevel, { stroke: string; fill: string }> = {
-  critical: { stroke: "#f87171", fill: "#ef4444" },
-  high: { stroke: "#fb923c", fill: "#f97316" },
-  moderate: { stroke: "#facc15", fill: "#eab308" },
-  low: { stroke: "#4ade80", fill: "#22c55e" },
+const MAP_PRIORITY_COLORS: Record<
+  SeverityLevel,
+  { stroke: string; fill: string; text: string; label: string }
+> = {
+  critical: { stroke: "#C62828", fill: "#C62828", text: "#C62828", label: "Critical" },
+  high: { stroke: "#E8A317", fill: "#E8A317", text: "#8C5E00", label: "High" },
+  moderate: { stroke: "#2F6F8F", fill: "#2F6F8F", text: "#2F6F8F", label: "Moderate" },
+  low: { stroke: "#4A5D67", fill: "#4A5D67", text: "#4A5D67", label: "Low" },
 };
 
-const RESOURCE_BADGE_COLORS: Record<ResourceType, { bg: string; label: string }> = {
-  team: { bg: "#38bdf8", label: "T" },
-  boat: { bg: "#0ea5e9", label: "B" },
-  ambulance: { bg: "#f43f5e", label: "A" },
-  supply: { bg: "#10b981", label: "S" },
-  shelter: { bg: "#a78bfa", label: "H" },
+const RESOURCE_BADGES: Record<ResourceType, { bg: string; label: string }> = {
+  team: { bg: "#14232B", label: "T" },
+  boat: { bg: "#2F6F8F", label: "B" },
+  ambulance: { bg: "#2F6F8F", label: "A" },
+  supply: { bg: "#4A5D67", label: "S" },
+  shelter: { bg: "#14232B", label: "H" },
 };
 
 function FlyToZone({ center }: { center: [number, number] | null }) {
   const map = useMap();
   useEffect(() => {
     if (center) {
-      map.flyTo(center, 13, { duration: 0.65 });
+      map.flyTo(center, 13.5, { duration: 0.45 });
     }
   }, [center, map]);
   return null;
 }
 
-function makeZoneLabelIcon(
+function makeZoneTagIcon(
   id: string,
   score: number,
   severity: SeverityLevel,
   isSilent: boolean,
   selected: boolean
 ) {
-  const stroke = ZONE_COLORS[severity].stroke;
-  const isCritical = severity === "critical";
-  const bg = selected ? "rgba(15, 23, 42, 0.98)" : "rgba(6, 11, 22, 0.88)";
-  const ring = selected
-    ? `0 0 0 2px ${stroke}, 0 0 22px ${stroke}66`
-    : isCritical
-    ? `0 0 14px rgba(239,68,68,0.45), 0 2px 10px rgba(0,0,0,0.6)`
-    : "0 2px 8px rgba(0,0,0,0.55)";
+  const c = MAP_PRIORITY_COLORS[severity];
+  const border = selected ? "#14232B" : c.stroke;
+  const borderWidth = selected ? "2px" : "1.5px";
+  const bg = selected ? "#14232B" : "#FFFFFF";
+  const idColor = selected ? "#FFFFFF" : "#14232B";
+  const metaColor = selected ? "#FFFFFF" : c.text;
+  const zoneNum = id.replace(/^Z-0?/, "Z");
+  const checkChip = isSilent
+    ? `<span style="color:#8C5E00;background:#FDF5E1;border:1px solid #E8A317;padding:0 3px;font-size:10px;font-weight:600;border-radius:2px;">Check</span>`
+    : "";
 
   return L.divIcon({
-    className: "custom-zone-label",
-    html: `<div class="${
-      isCritical ? "critical-zone-beacon" : ""
-    }">
-      <div style="background:${bg};border:1.5px solid ${stroke};color:#f8fafc;box-shadow:${ring};white-space:nowrap;backdrop-filter:blur(8px);" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
-        ${
-          isCritical
-            ? '<span style="background:#ef4444;box-shadow:0 0 8px #ef4444;" class="h-1.5 w-1.5 rounded-full"></span>'
-            : ""
-        }
-        <span style="color:#cbd5e1;font-family:monospace;">${id}</span>
-        <span style="color:${stroke};font-weight:800;font-family:monospace;">${score}</span>
-        ${isSilent ? '<span style="color:#fbbf24;font-weight:900;">!</span>' : ""}
-      </div>
+    className: "survey-zone-tag",
+    html: `<div class="survey-zone-tag-inner" style="background:${bg};border:${borderWidth} solid ${border};">
+      <span style="color:${idColor};font-weight:700;font-size:12px;">${zoneNum}</span>
+      <span style="color:${metaColor};font-weight:700;font-size:12px;">${score}</span>
+      <span style="color:${metaColor};font-weight:600;font-size:11px;">${c.label}</span>
+      ${checkChip}
     </div>`,
-    iconSize: [74, 24],
-    iconAnchor: [37, 12],
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
   });
 }
 
-function makeReportIcon(lifeThreat: boolean, status: string) {
+function makeReportDotIcon(lifeThreat: boolean, status: string) {
   const color = lifeThreat
-    ? "#ef4444"
+    ? "#C62828"
     : status === "verified"
-    ? "#38bdf8"
+    ? "#2F6F8F"
     : status === "duplicate"
-    ? "#c084fc"
-    : "#f59e0b";
+    ? "#4A5D67"
+    : "#E8A317";
   return L.divIcon({
-    className: "custom-report-marker",
-    html: `<div class="relative flex h-3.5 w-3.5 items-center justify-center ${
-      lifeThreat ? "marker-pulse" : ""
-    }">
-      <span style="background:${color};border:1.5px solid #030712;box-shadow:0 1px 6px rgba(0,0,0,.7);" class="block h-3 w-3 rounded-full"></span>
-    </div>`,
-    iconSize: [14, 14],
-    iconAnchor: [7, 7],
+    className: "survey-report-dot",
+    html: `<span style="display:block;width:8px;height:8px;border-radius:2px;background:${color};border:1px solid #FFFFFF;outline:1px solid #14232B;"></span>`,
+    iconSize: [8, 8],
+    iconAnchor: [4, 4],
   });
 }
 
-function makeResourceIcon(type: ResourceType, status: string) {
-  const cfg = RESOURCE_BADGE_COLORS[type];
+function makeResourceSquareIcon(type: ResourceType, status: string) {
+  const cfg = RESOURCE_BADGES[type];
   const opacity = status === "maintenance" ? "0.45" : "1";
   const ring =
     status === "en_route" || status === "deployed"
-      ? `0 0 0 2px ${cfg.bg}88, 0 0 12px ${cfg.bg}88`
-      : "0 2px 6px rgba(0,0,0,0.6)";
+      ? "outline:2px solid #2F6F8F;outline-offset:1px;"
+      : "";
   return L.divIcon({
-    className: "custom-resource-marker",
-    html: `<div style="background:${cfg.bg};opacity:${opacity};border:1.5px solid #030712;color:#030712;font-size:10px;font-weight:800;box-shadow:${ring};" class="flex h-5 w-5 items-center justify-center rounded-md">${cfg.label}</div>`,
-    iconSize: [20, 20],
-    iconAnchor: [10, 10],
+    className: "survey-resource-pin",
+    html: `<div style="width:16px;height:16px;background:${cfg.bg};opacity:${opacity};color:#FFFFFF;border:1px solid #FFFFFF;${ring}border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:var(--font-barlow-condensed),system-ui,sans-serif;font-size:10px;font-weight:700;">${cfg.label}</div>`,
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
   });
 }
 
@@ -120,7 +113,7 @@ export default function RescueMapInner({
   resources,
   selectedZoneId,
   onSelectZone,
-  heightClassName = "h-[360px] sm:h-[460px] lg:h-[580px]",
+  heightClassName = "h-[46vh] min-h-[300px] lg:h-full",
 }: RescueMapProps) {
   const [showReports, setShowReports] = useState(true);
   const [showResources, setShowResources] = useState(true);
@@ -137,25 +130,16 @@ export default function RescueMapInner({
   );
 
   return (
-    <div className="glass-panel relative flex flex-col overflow-hidden rounded-2xl">
-      {/* Top Overlay Header */}
-      <div className="pointer-events-none absolute left-3 top-3 z-[30] hidden items-center gap-2 rounded-full border border-white/10 bg-slate-950/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-300 backdrop-blur-md sm:inline-flex">
-        <Radio className="h-3 w-3 animate-pulse text-sky-400" />
-        Indore Tactical Sector · Live Sim
-      </div>
-
-      {/* Compact Layer Toggles */}
-      <div className="absolute right-3 top-3 z-[30] flex items-center gap-1 rounded-xl border border-white/10 bg-slate-950/80 p-1 shadow-xl backdrop-blur-md">
-        <span className="inline-flex items-center px-1.5 text-[10px] font-medium text-slate-400">
-          <Layers className="h-3 w-3" />
-        </span>
+    <div className="relative flex h-full w-full min-w-0 flex-col overflow-hidden bg-[#DFE6E9]">
+      {/* Layer controls strip (flat, crisp, no blur) */}
+      <div className="absolute right-2 top-2 z-[30] flex max-w-[calc(100%-56px)] flex-wrap items-center gap-1 rounded-sm border border-rule bg-panel p-0.5">
         <button
           type="button"
           onClick={() => setShowReports((v) => !v)}
-          className={`rounded-lg px-2 py-1 text-[10px] font-semibold transition ${
+          className={`rounded-sm border px-2 py-1 text-[11px] font-medium transition-colors ${
             showReports
-              ? "bg-sky-500 text-slate-950 shadow-sm shadow-sky-500/30"
-              : "text-slate-400 hover:bg-white/10 hover:text-slate-200"
+              ? "border-water bg-water text-panel"
+              : "border-transparent text-muted hover:bg-canvas hover:text-ink"
           }`}
         >
           Reports ({activeReports.length})
@@ -163,33 +147,34 @@ export default function RescueMapInner({
         <button
           type="button"
           onClick={() => setShowResources((v) => !v)}
-          className={`rounded-lg px-2 py-1 text-[10px] font-semibold transition ${
+          className={`rounded-sm border px-2 py-1 text-[11px] font-medium transition-colors ${
             showResources
-              ? "bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/30"
-              : "text-slate-400 hover:bg-white/10 hover:text-slate-200"
+              ? "border-ink bg-ink text-panel"
+              : "border-transparent text-muted hover:bg-canvas hover:text-ink"
           }`}
         >
           Units ({resources.length})
         </button>
       </div>
 
-      {/* Map */}
-      <div className={`w-full ${heightClassName}`}>
+      {/* Map canvas */}
+      <div className={`w-full min-w-0 ${heightClassName}`}>
         <MapContainer
           center={INDORE_CENTER}
-          zoom={12}
+          zoom={12.5}
+          zoomSnap={0.5}
           scrollWheelZoom
           className="h-full w-full"
         >
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            className="dark-osm-tiles"
+            className="survey-osm-tiles"
           />
           <FlyToZone center={selectedCenter} />
 
           {zones.map((zone) => {
-            const colors = ZONE_COLORS[zone.severity];
+            const c = MAP_PRIORITY_COLORS[zone.severity];
             const isSelected = zone.id === selectedZoneId;
             return (
               <React.Fragment key={zone.id}>
@@ -197,19 +182,21 @@ export default function RescueMapInner({
                   center={[zone.center.lat, zone.center.lng]}
                   radius={zone.radiusMeters}
                   pathOptions={{
-                    color: colors.stroke,
-                    weight: isSelected ? 3 : zone.isSilentZone ? 2.5 : zone.severity === "critical" ? 2.2 : 1.6,
-                    dashArray: zone.isSilentZone ? "6 6" : undefined,
-                    fillColor: colors.fill,
-                    fillOpacity: isSelected ? 0.36 : zone.severity === "critical" ? 0.26 : 0.17,
+                    color: isSelected ? "#14232B" : c.stroke,
+                    weight: isSelected ? 2.5 : zone.isSilentZone ? 2 : 1.5,
+                    dashArray: zone.isSilentZone ? "5 5" : undefined,
+                    fillColor: c.fill,
+                    fillOpacity: isSelected ? 0.25 : zone.severity === "critical" ? 0.16 : 0.1,
                   }}
                   eventHandlers={{
                     click: () => onSelectZone(zone.id),
                   }}
                 />
+                {/* High zIndexOffset keeps zone tags crisp and legible above pins */}
                 <Marker
                   position={[zone.center.lat, zone.center.lng]}
-                  icon={makeZoneLabelIcon(
+                  zIndexOffset={isSelected ? 1000 : zone.severity === "critical" ? 800 : 600}
+                  icon={makeZoneTagIcon(
                     zone.id,
                     zone.score,
                     zone.severity,
@@ -229,28 +216,29 @@ export default function RescueMapInner({
               <Marker
                 key={report.id}
                 position={[report.location.lat, report.location.lng]}
-                icon={makeReportIcon(report.immediateLifeThreat, report.status)}
+                zIndexOffset={150}
+                icon={makeReportDotIcon(report.immediateLifeThreat, report.status)}
                 eventHandlers={{
                   click: () => onSelectZone(report.zoneId),
                 }}
               >
                 <Popup>
-                  <div className="min-w-[195px] space-y-1 text-xs">
+                  <div className="min-w-[180px] space-y-1 text-xs text-ink">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold text-slate-400">
-                        {report.id} · {report.source.toUpperCase()}
+                      <span className="font-display text-xs font-semibold tabular-nums text-muted">
+                        {report.id} · {report.source}
                       </span>
                       {report.immediateLifeThreat && (
-                        <span className="rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
-                          Life Threat
+                        <span className="rounded-sm border border-critical bg-critical px-1.5 py-0.5 text-[11px] font-semibold text-panel">
+                          Life threat
                         </span>
                       )}
                     </div>
-                    <p className="font-semibold text-slate-100">{report.title}</p>
-                    <p className="text-[11px] text-slate-400">{report.landmark}</p>
-                    <p className="text-[11px] text-slate-300">
-                      {report.peopleAffected} affected · {report.vulnerableCount} vulnerable ·{" "}
-                      {(report.waterDepthCm / 100).toFixed(1)} m
+                    <p className="font-semibold leading-snug">{report.title}</p>
+                    <p className="text-muted">{report.landmark}</p>
+                    <p className="tabular-nums text-ink">
+                      {report.peopleAffected} people · {report.vulnerableCount} vulnerable ·{" "}
+                      {(report.waterDepthCm / 100).toFixed(1)} m water
                     </p>
                   </div>
                 </Popup>
@@ -262,22 +250,26 @@ export default function RescueMapInner({
               <Marker
                 key={res.id}
                 position={[res.location.lat, res.location.lng]}
-                icon={makeResourceIcon(res.type, res.status)}
+                zIndexOffset={220}
+                icon={makeResourceSquareIcon(res.type, res.status)}
               >
                 <Popup>
-                  <div className="min-w-[180px] space-y-1 text-xs">
+                  <div className="min-w-[170px] space-y-1 text-xs text-ink">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold text-slate-400">
+                      <span className="font-display font-semibold tabular-nums text-muted">
                         {res.callsign}
                       </span>
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-200">
+                      <span className="rounded-sm border border-rule bg-canvas px-1.5 py-0.5 text-[11px] text-ink">
                         {RESOURCE_TYPE_LABELS[res.type]}
                       </span>
                     </div>
-                    <p className="font-semibold text-slate-100">{res.name}</p>
-                    <p className="text-[11px] text-slate-400">{res.baseName}</p>
-                    <p className="text-[11px] text-slate-300">
-                      Status: <strong className="capitalize">{res.status.replace("_", " ")}</strong>
+                    <p className="font-semibold">{res.name}</p>
+                    <p className="text-muted">{res.baseName}</p>
+                    <p>
+                      Status:{" "}
+                      <strong className="capitalize">
+                        {res.status.replace("_", " ")}
+                      </strong>
                     </p>
                   </div>
                 </Popup>
@@ -286,33 +278,37 @@ export default function RescueMapInner({
         </MapContainer>
       </div>
 
-      {/* Priority Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-slate-950/75 px-3.5 py-2 text-[11px] text-slate-400 backdrop-blur-md">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
-            </span>
+      {/* Survey Map Legend Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-rule bg-panel px-3 py-1.5 text-[11px] text-muted sm:text-xs">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-1.5 text-ink">
+            <span className="h-2.5 w-2.5 rounded-sm bg-critical" />
             Critical
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-orange-500" /> High
+          <span className="inline-flex items-center gap-1.5 text-ink">
+            <span className="h-2.5 w-2.5 rounded-sm bg-warning" />
+            High
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" /> Moderate
+          <span className="inline-flex items-center gap-1.5 text-ink">
+            <span className="h-2.5 w-2.5 rounded-sm bg-water" />
+            Moderate
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> Low
+          <span className="inline-flex items-center gap-1.5 text-ink">
+            <span className="h-2.5 w-2.5 rounded-sm bg-muted" />
+            Low
           </span>
-          <span className="inline-flex items-center gap-1.5 border-l border-white/10 pl-3">
-            <span className="h-3 w-3 rounded-full border-2 border-dashed border-orange-400" />
-            Silent Zone
+          <span className="inline-flex items-center gap-1.5 text-ink">
+            <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-warning" />
+            Silent zone
           </span>
         </div>
-        <span className="hidden text-[10px] text-slate-500 sm:inline">
-          Tap any zone beacon to inspect
-        </span>
+        <div className="hidden items-center gap-2 text-[11px] text-muted md:flex">
+          <span>T Team</span>
+          <span>B Boat</span>
+          <span>A Ambulance</span>
+          <span>S Supply</span>
+          <span>H Shelter</span>
+        </div>
       </div>
     </div>
   );

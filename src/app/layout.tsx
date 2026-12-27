@@ -1,24 +1,33 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Barlow, Barlow_Condensed, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { RescueStoreProvider } from "@/lib/store";
 
-const inter = Inter({
+const barlow = Barlow({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-barlow",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  weight: ["500", "600", "700"],
+  variable: "--font-barlow-condensed",
+  display: "swap",
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-devanagari",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "RescueMission — Indore Flood Coordination (Simulated)",
+  title: "RescueMission — Indore district flood duty board (Simulated)",
   description:
-    "AI-assisted flood rescue coordination dashboard for Indore district, India. Simulated demo data with transparent zone scoring, human-approved dispatch, and live OpenStreetMap view.",
+    "Survey map and duty board for simulated flood rescue coordination in Indore district, India.",
 };
 
 export default function RootLayout({
@@ -27,8 +36,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans antialiased">
+    <html
+      lang="en"
+      className={`${barlow.variable} ${barlowCondensed.variable} ${notoDevanagari.variable}`}
+    >
+      <body className="bg-canvas font-sans text-ink antialiased">
         <RescueStoreProvider>{children}</RescueStoreProvider>
       </body>
     </html>

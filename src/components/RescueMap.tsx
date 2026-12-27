@@ -15,8 +15,8 @@ export interface RescueMapProps {
 const RescueMapInner = dynamic(() => import("./RescueMapInner"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full min-h-[420px] w-full items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-sm text-slate-400">
-      Loading dark Indore map...
+    <div className="flex h-full min-h-[320px] w-full items-center justify-center bg-[#DFE6E9] text-sm text-muted">
+      Loading Indore survey map...
     </div>
   ),
 });

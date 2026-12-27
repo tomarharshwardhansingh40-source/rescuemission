@@ -9,16 +9,35 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        command: {
-          950: "#070c17",
-          900: "#0f172a",
-          800: "#1e293b",
-          700: "#334155",
-        },
+        canvas: "#E9EEF0",
+        panel: "#FFFFFF",
+        ink: "#14232B",
+        muted: "#4A5D67",
+        rule: "#C9D4D9",
+        water: "#2F6F8F",
+        critical: "#C62828",
+        warning: "#E8A317",
+        "warning-ink": "#8C5E00",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["var(--font-jetbrains-mono)", "ui-monospace", "monospace"],
+        sans: [
+          "var(--font-barlow)",
+          "var(--font-noto-devanagari)",
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
+        display: [
+          "var(--font-barlow-condensed)",
+          "var(--font-noto-devanagari)",
+          "system-ui",
+          "sans-serif",
+        ],
+      },
+      borderRadius: {
+        sm: "2px",
+        DEFAULT: "3px",
+        md: "4px",
       },
     },
   },
